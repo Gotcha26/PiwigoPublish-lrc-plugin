@@ -3995,28 +3995,33 @@ function PiwigoAPI.listFormatMismatches(propertyTable, imageIds)
 end
 
 -- *************************************************
+-- lightroom_companion #304: the companion write methods (enableVideoSupport,
+-- setRepresentative, setVideoInfo, setVideoMeta) are POST-only and require pwg_token
+-- (CSRF guard). The token is appended at send time, inside withTokenRetry, so a retry
+-- after re-login carries the renewed token. Older companions ignore the extra parameter.
+local function companionWrite(propertyTable, label, params)
+    return PiwigoAPI.withTokenRetry(propertyTable, label, function()
+        local sent = {}
+        for _, p in ipairs(params) do table.insert(sent, p) end
+        table.insert(sent, { name = "pwg_token", value = propertyTable.token })
+        return PiwigoAPI.httpPostMultiPart(propertyTable, sent)
+    end)
+end
+
 -- *************************************************
 function PiwigoAPI.enableVideoSupport(propertyTable)
     -- Call pwg.companion.enableVideoSupport to auto-configure video uploads on the server
     log:info("PiwigoAPI.enableVideoSupport")
-    local params = { {
-        name = "method",
-        value = "pwg.companion.enableVideoSupport"
-    } }
-    local headers = {}
-    if propertyTable.cookieHeader ~= nil then
-        headers = {
-            ["Cookie"] = propertyTable.cookieHeader
-        }
-    end
-    local getResponse = httpGet(propertyTable.pwurl, params, headers)
-    if getResponse.status == "ok" and getResponse.response and getResponse.response.result then
-        local apiResult = getResponse.response.result
-        log:info("PiwigoAPI.enableVideoSupport - result: " .. utils.serialiseVar(apiResult))
-        return apiResult
+    local postResp = companionWrite(propertyTable, "enableVideoSupport", {
+        { name = "method", value = "pwg.companion.enableVideoSupport" },
+    })
+    if postResp.status and type(postResp.result) == "table" then
+        log:info("PiwigoAPI.enableVideoSupport - result: " .. utils.serialiseVar(postResp.result))
+        return postResp.result
     else
-        log:info("PiwigoAPI.enableVideoSupport - failed: " .. (getResponse.errorMessage or "unknown error"))
-        return { status = "error", message = getResponse.errorMessage or "unknown error" }
+        local msg = (postResp.statusMsg ~= nil and postResp.statusMsg ~= "") and postResp.statusMsg or "unknown error"
+        log:info("PiwigoAPI.enableVideoSupport - failed: " .. msg)
+        return { status = "error", message = msg }
     end
 end
 
@@ -4188,7 +4193,7 @@ function PiwigoAPI.setRepresentative(propertyTable, imageId, posterPath)
         },
     }
 
-    local postResp = PiwigoAPI.httpPostMultiPart(propertyTable, params)
+    local postResp = companionWrite(propertyTable, "setRepresentative " .. tostring(imageId), params)
     if postResp.status then
         callStatus.status = true
         log:info("PiwigoAPI.setRepresentative - ok for image_id=" .. tostring(imageId))
@@ -4221,7 +4226,7 @@ function PiwigoAPI.setVideoInfo(propertyTable, imageId, width, height, filesize)
         table.insert(params, { name = "filesize", value = tostring(filesize) })
     end
 
-    local postResp = PiwigoAPI.httpPostMultiPart(propertyTable, params)
+    local postResp = companionWrite(propertyTable, "setVideoInfo " .. tostring(imageId), params)
     if postResp.status then
         callStatus.status = true
         log:info("PiwigoAPI.setVideoInfo - ok for image_id=" .. tostring(imageId)
@@ -4269,7 +4274,7 @@ function PiwigoAPI.setVideoMeta(propertyTable, imageId, origData, convData)
         addField("conv", "filesize", convData.filesize)
     end
 
-    local postResp = PiwigoAPI.httpPostMultiPart(propertyTable, params)
+    local postResp = companionWrite(propertyTable, "setVideoMeta " .. tostring(imageId), params)
     if postResp.status then
         callStatus.status = true
         log:info("PiwigoAPI.setVideoMeta - ok for image_id=" .. tostring(imageId))
