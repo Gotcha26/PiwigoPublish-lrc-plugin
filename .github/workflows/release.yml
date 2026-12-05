@@ -26,14 +26,16 @@ jobs:
             echo "::error::Release tag '$TAG' must look like vX.Y.Z (no suffix)"
             exit 1
           fi
-          if [[ "$TAG" == "v0.0.0" ]]; then
-            echo "::error::v0.0.0 is reserved for development builds"
+          MA=$((10#${BASH_REMATCH[1]})); MI=$((10#${BASH_REMATCH[2]})); PA=$((10#${BASH_REMATCH[3]}))
+          # Compare numbers, not text: v00.0.0 would otherwise publish a 0.0.0 (dev) build
+          if (( MA == 0 && MI == 0 && PA == 0 )); then
+            echo "::error::version 0.0.0 is reserved for development builds"
             exit 1
           fi
           {
-            echo "major=$((10#${BASH_REMATCH[1]}))"
-            echo "minor=$((10#${BASH_REMATCH[2]}))"
-            echo "patch=$((10#${BASH_REMATCH[3]}))"
+            echo "major=$MA"
+            echo "minor=$MI"
+            echo "patch=$PA"
           } >> "$GITHUB_OUTPUT"
 
       - name: Inject version
