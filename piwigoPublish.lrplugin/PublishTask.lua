@@ -548,30 +548,46 @@ function PublishTask.reparentPublishedCollection(publishSettings, info)
     -- check for special collections and do not delete Piwigo album if so
     -- can't check remote id against parent remote id as parent will be new parent not current
     -- so just check name format
+    -- #21 (upstream #79): Lightroom runs this callback in a task and reverts the move in the
+    -- catalog when it throws. So the Piwigo move is done here, synchronously, and every refusal
+    -- throws; it used to run in a separate task, and Lightroom kept moves that Piwigo refused.
     local thisName = info.name
     if string.sub(thisName, 1, 1) == "[" and string.sub(thisName, -1) == "]" then
         LrErrors.throwUserError("Cannot re-parent a special collection")
-        return false
     end
 
-    local callStatus = {}
-    local allParents = info.parents
     local myCat = info.remoteId
+    if utils.nilOrEmpty(myCat) then
+        -- no Piwigo album yet: nothing to move on Piwigo
+        log:info("PublishTask.reparentPublishedCollection - " .. tostring(thisName) ..
+            " has no Piwigo album, nothing to move")
+        return
+    end
+
+    local allParents = info.parents
     local parentCat
     -- which collection is being moved and to where
     if utils.nilOrEmpty(allParents) then
         parentCat = 0 -- move to root
     else
         parentCat = allParents[#allParents].remoteCollectionId
-    end
-    LrTasks.startAsyncTask(function()
-        callStatus = PiwigoAPI.pwCategoriesMove(publishSettings, info, myCat, parentCat, callStatus)
-        if not (callStatus.status) then
-            LrErrors.throwUserError("Error moving album: " .. callStatus.statusMsg)
-            return false
+        if utils.nilOrEmpty(parentCat) then
+            LrErrors.throwUserError("Cannot move " .. tostring(thisName) .. ": the destination " ..
+                tostring(allParents[#allParents].name) .. " has no Piwigo album.")
         end
-        return true
-    end)
+    end
+
+    local ok, callStatus = LrTasks.pcall(PiwigoAPI.withTokenRetry, publishSettings, "move album " .. tostring(myCat),
+        function()
+            return PiwigoAPI.pwCategoriesMove(publishSettings, info, myCat, parentCat, {})
+        end)
+    if not ok then
+        LrErrors.throwUserError("Error moving album: " .. tostring(callStatus))
+    end
+    if not callStatus.status then
+        LrErrors.throwUserError("Error moving album: " ..
+            (utils.nilOrEmpty(callStatus.statusMsg) and "unknown error" or callStatus.statusMsg))
+    end
 end
 
 -- ************************************************
@@ -659,6 +675,56 @@ function PublishTask.renamePublishedCollection(publishSettings, info)
 end
 
 -- ************************************************
+-- #21: local ids of a published collection or set and of everything inside it
+local function addSubtreeIds(collOrSet, ids)
+    ids[collOrSet.localIdentifier] = true
+    if collOrSet:type() == "LrPublishedCollectionSet" then
+        for _, child in ipairs(collOrSet:getChildCollections()) do
+            addSubtreeIds(child, ids)
+        end
+        for _, child in ipairs(collOrSet:getChildCollectionSets()) do
+            addSubtreeIds(child, ids)
+        end
+    end
+end
+
+-- ************************************************
+-- #21: published collections and sets, in every publish service of this plug-in on the same
+-- Piwigo host, whose remote id is a key of albumIds (album ids as strings), except those whose
+-- local id is a key of excludeIds. Returns a list of { albumId = "<id>", usedBy = "<service> > <name>" }.
+local function findCollectionsUsingAlbums(albumIds, host, excludeIds)
+    local found = {}
+    local function check(collOrSet, serviceName)
+        local remoteId = collOrSet:getRemoteId()
+        if remoteId and albumIds[tostring(remoteId)] and not excludeIds[collOrSet.localIdentifier] then
+            found[#found + 1] = {
+                albumId = tostring(remoteId),
+                usedBy = serviceName .. " > " .. collOrSet:getName(),
+            }
+        end
+    end
+    local function visit(container, serviceName)
+        for _, coll in ipairs(container:getChildCollections()) do
+            check(coll, serviceName)
+        end
+        for _, set in ipairs(container:getChildCollectionSets()) do
+            check(set, serviceName)
+            visit(set, serviceName)
+        end
+    end
+    local function sameHost(h)
+        return string.lower((tostring(h or ""):gsub("/+$", "")))
+    end
+    local wanted = sameHost(host)
+    for _, service in ipairs(PiwigoAPI.getPublishServicesForPlugin(_PLUGIN.id)) do
+        if sameHost(service:getPublishSettings().host) == wanted then
+            visit(service, service:getName())
+        end
+    end
+    return found
+end
+
+-- ************************************************
 function PublishTask.deletePublishedCollection(publishSettings, info)
     log:info("PublishTask.deletePublishedCollection")
 
@@ -720,8 +786,62 @@ function PublishTask.deletePublishedCollection(publishSettings, info)
     }
     if utils.nilOrEmpty(catToDelete) then
         LrDialogs.message("Delete Album", "This collection has no associated Piwigo album to delete.", "warning")
-    else
-        rv = PiwigoAPI.pwCategoriesDelete(publishSettings, info, metaData, callStatus)
+        return true
+    end
+
+    -- #21 (upstream #80): pwg.categories.delete also deletes every sub-album on Piwigo, and the
+    -- photos that are in no other album. Keep the albums when another collection still uses one
+    -- of them (two collections linked to one album, a sub-album moved elsewhere in Lightroom,
+    -- another service on the same gallery). Lightroom reverts the delete when this throws.
+    if not PiwigoAPI.login(publishSettings) then
+        LrErrors.throwUserError("Cannot connect to Piwigo to delete album " .. tostring(catToDelete))
+    end
+    local gotCats, albumsToDelete, getError = PiwigoAPI.pwCategoriesGet(publishSettings, catToDelete, true)
+    if not gotCats then
+        LrErrors.throwUserError("Cannot read album " .. tostring(catToDelete) .. " from Piwigo: " ..
+            tostring(getError))
+    end
+    local albumNames = {} -- album id (string) -> name, for this album and its sub-albums
+    for _, cat in ipairs(albumsToDelete or {}) do
+        albumNames[tostring(cat.id)] = cat.name or ""
+    end
+    local excludeIds = {}
+    addSubtreeIds(publishCollection, excludeIds)
+    local usedBy = findCollectionsUsingAlbums(albumNames, publishSettings.host, excludeIds)
+    if #usedBy > 0 then
+        local lines = {}
+        for i, use in ipairs(usedBy) do
+            lines[i] = '"' .. albumNames[use.albumId] .. '" (' .. use.albumId .. "): " .. use.usedBy
+        end
+        local MAX_LISTED = 10
+        local listed = {}
+        for i = 1, math.min(#lines, MAX_LISTED) do
+            listed[i] = lines[i]
+        end
+        if #lines > MAX_LISTED then
+            listed[#listed + 1] = "... and " .. (#lines - MAX_LISTED) .. " more"
+        end
+        local thisAlbum = '"' .. (albumNames[tostring(catToDelete)] or "") .. '" (' .. tostring(catToDelete) .. ")"
+        log:info("PublishTask.deletePublishedCollection - keeping Piwigo album " .. thisAlbum ..
+            ", albums still used by other collections:\n" .. table.concat(lines, "\n"))
+        LrDialogs.message("Piwigo album kept",
+            "The collection " .. tostring(thisName) .. " is deleted in Lightroom only. Its Piwigo album " ..
+            thisAlbum .. " and all its sub-albums are kept, because other collections still use them:\n" ..
+            table.concat(listed, "\n"),
+            "warning")
+        return true
+    end
+
+    local ok, delStatus = LrTasks.pcall(PiwigoAPI.withTokenRetry, publishSettings, "delete album " .. tostring(catToDelete),
+        function()
+            return PiwigoAPI.pwCategoriesDelete(publishSettings, info, metaData, { status = false })
+        end)
+    if not ok then
+        LrErrors.throwUserError("Cannot delete Piwigo album " .. tostring(catToDelete) .. ": " .. tostring(delStatus))
+    end
+    if not delStatus.status then
+        LrErrors.throwUserError("Cannot delete Piwigo album " .. tostring(catToDelete) .. ": " ..
+            (utils.nilOrEmpty(delStatus.statusMsg) and "unknown error" or delStatus.statusMsg))
     end
     return true
 end
