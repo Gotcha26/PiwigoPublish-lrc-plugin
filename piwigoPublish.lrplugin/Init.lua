@@ -95,12 +95,13 @@ end
 
 -- Build version string from Info.lua VERSION table
 --local versionInfo = _PLUGIN.VERSION or { major = 0, minor = 0, revision = 0 }
--- _PLUGIN.VERSION is nil here for some reason, so hardcoding for now
--- just need to ensure both places are updated together
+-- _PLUGIN.VERSION is nil here for some reason, so the value is duplicated.
+-- #6: development version. The real one comes from the GitHub release tag, injected by
+-- .github/workflows/release.yml when a release is published. Do not edit by hand.
 
-_G.versionInfo = { major=20260920, minor=36, revision=0 }
+_G.versionInfo = { major=0, minor=0, revision=0 }
 
-_G.pluginVersion = string.format("%d.%d", versionInfo.major, versionInfo.minor)
+_G.pluginVersion = string.format("%d.%d.%d", versionInfo.major, versionInfo.minor, versionInfo.revision)
 -- Auto-update checker
 _G.UpdateChecker = require "UpdateChecker"
 
