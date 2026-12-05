@@ -72,37 +72,24 @@ function UpdateChecker.parseVersion(versionStr)
 end
 
 -- *************************************************
-function UpdateChecker.parseGitHubDate(dateStr)
-    -- Parses GitHub ISO 8601 date (e.g., "2026-01-21T15:30:00Z") to timestamp
-    if not dateStr then return 0 end
-    
-    local year, month, day, hour, min, sec = dateStr:match("(%d+)-(%d+)-(%d+)T(%d+):(%d+):(%d+)")
-    if not year then return 0 end
-    
-    -- Convert to comparable number: YYYYMMDDHHMMSS
-    return tonumber(string.format("%04d%02d%02d%02d%02d%02d", 
-        year, month, day, hour, min, sec)) or 0
+function UpdateChecker.isDevBuild(info)
+    -- #6: the repository carries version 0.0.0; the release workflow injects the real one.
+    -- A 0.0.0 install is a development checkout: no update check.
+    info = info or _G.versionInfo
+    if not info then return true end
+    return (info.major or 0) == 0 and (info.minor or 0) == 0 and (info.revision or 0) == 0
 end
 
 -- *************************************************
-function UpdateChecker.getInstalledVersionDate()
-    -- Returns the install/build date from the version info
-    -- For date-based: extracts YYYYMMDD from "20260111.26"
-    -- For semver: uses a stored build date or returns 0
-    
-    --local versionInfo = _PLUGIN.VERSION or { major = 0, minor = 0, revision = 0 }
-    -- _PLUGIN.VERSION is nil here for some reason
-    -- use _G.versionInfo set in Init.lua 
-    log:info("UpdateChecker.getInstalledVersionDate - versionInfo\n" .. utils.serialiseForLog(versionInfo))
-    local major = versionInfo.major or 0
-    log:info("UpdateChecker.getInstalledVersionDate - major: " .. tostring(major))
-    if major >= 20000000 then
-        -- Date-based: major IS the date
-        return major
-    else
-        -- SemVer: check if we have a build date stored
-        return prefs.pluginBuildDate or 0
-    end
+function UpdateChecker.isNewer(remoteVersion, currentVersion)
+    -- True if remoteVersion (a release tag) is newer than currentVersion.
+    -- Old date-based numbers (pre-#6) always rank below any semantic version.
+    local remoteNum, remoteFormat = UpdateChecker.parseVersion(remoteVersion)
+    local currentNum, currentFormat = UpdateChecker.parseVersion(currentVersion)
+    if remoteFormat == "unknown" then return false end
+    if currentFormat == "unknown" then return true end
+    if remoteFormat == currentFormat then return remoteNum > currentNum end
+    return remoteFormat == "semver"
 end
 
 -- *************************************************
@@ -120,7 +107,19 @@ end
 -- *************************************************
 function UpdateChecker.checkForUpdates(silent)
     log:info("UpdateChecker.checkForUpdates - silent: " .. tostring(silent))
-    
+
+    if UpdateChecker.isDevBuild() then
+        log:info("UpdateChecker.checkForUpdates - development build (0.0.0), update check disabled")
+        if not silent then
+            LrDialogs.message(
+                "Update Check",
+                "Development build (0.0.0): update check is disabled.",
+                "info"
+            )
+        end
+        return
+    end
+
     LrTasks.startAsyncTask(function()
         -- Build GitHub API URL
         local url = string.format(
@@ -191,36 +190,8 @@ function UpdateChecker.checkForUpdates(silent)
         log:info("UpdateChecker.checkForUpdates - published_at: " .. tostring(publishedAt))
         log:info("UpdateChecker.checkForUpdates - current version: " .. pluginVersion)
         
-        -- Determine comparison method based on version formats
-        local currentNum, currentFormat = UpdateChecker.parseVersion(pluginVersion)
-        local remoteNum, remoteFormat = UpdateChecker.parseVersion(remoteVersion)
-        
-        log:info("UpdateChecker.checkForUpdates - currentNum: " .. currentNum .. " (" .. currentFormat .. ")")
-        log:info("UpdateChecker.checkForUpdates - remoteNum: " .. remoteNum .. " (" .. remoteFormat .. ")")
-        
-        local updateAvailable = false
-        
-        if currentFormat == remoteFormat then
-            -- Same format: direct comparison
-            updateAvailable = (remoteNum > currentNum)
-            log:info("UpdateChecker.checkForUpdates - same format comparison: " .. tostring(updateAvailable))
-        else
-            -- Different formats: compare by GitHub publish date vs installed version date
-            local remoteDate = UpdateChecker.parseGitHubDate(publishedAt)
-            local installedDate = UpdateChecker.getInstalledVersionDate()
-            
-            log:info("UpdateChecker.checkForUpdates - cross-format: remoteDate=" .. remoteDate .. ", installedDate=" .. installedDate)
-            
-            -- If we can't determine installed date, fall back to assuming update is available
-            if installedDate == 0 then
-                updateAvailable = true
-                log:info("UpdateChecker.checkForUpdates - unknown install date, assuming update available")
-            else
-                -- Compare: remoteDate is YYYYMMDDHHMMSS, installedDate is YYYYMMDD
-                -- Normalize installedDate to same format (assume 00:00:00)
-                updateAvailable = (remoteDate > installedDate * 1000000)
-            end
-        end
+        local updateAvailable = UpdateChecker.isNewer(remoteVersion, pluginVersion)
+        log:info("UpdateChecker.checkForUpdates - update available: " .. tostring(updateAvailable))
         
         if updateAvailable then
             -- New version available
@@ -291,11 +262,12 @@ end
 -- *************************************************
 function UpdateChecker.getUpdateStatus()
     -- Returns a status string for display in Plugin Manager
+    if UpdateChecker.isDevBuild() then
+        return "Development build - update check disabled"
+    end
     local latestVersion = prefs.latestVersion
-    local currentNum, currentFormat = UpdateChecker.parseVersion(pluginVersion)
-    local latestNum, latestFormat = UpdateChecker.parseVersion(latestVersion or "")
-    
-    if latestVersion and latestNum > currentNum and currentFormat == latestFormat then
+
+    if latestVersion and UpdateChecker.isNewer(latestVersion, pluginVersion) then
         return string.format("Update available: %s", latestVersion)
     elseif latestVersion then
         return "Up to date"
