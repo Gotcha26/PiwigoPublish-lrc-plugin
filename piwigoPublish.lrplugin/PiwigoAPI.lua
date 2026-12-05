@@ -1733,9 +1733,10 @@ function PiwigoAPI.pwCategoriesGetThis(propertyTable, thisCat)
 end
 
 -- *************************************************
-function PiwigoAPI.pwCategoriesGet(propertyTable, thisCat)
+function PiwigoAPI.pwCategoriesGet(propertyTable, thisCat, quiet)
     -- get list of categories from Piwigo
     -- if thisCat is set then return this category and children, otherwise all categories
+    -- quiet: no dialog on failure (the caller reports it); the error text is returned instead
     log:info("PiwigoAPI.pwCategoriesGet")
     local Params = { {
         name = "method",
@@ -1760,17 +1761,15 @@ function PiwigoAPI.pwCategoriesGet(propertyTable, thisCat)
         }
     end
     local getResponse = httpGet(propertyTable.pwurl, Params, headers)
-    if getResponse.errorMessage or (not getResponse.response) then
-        LrDialogs.message("Cannot get categories from Piwigo - ", (getResponse.errorMessage or "Unknown error"))
-        return false
-    end
-    if getResponse.status == "ok" then
+    if getResponse.status == "ok" and getResponse.response and not getResponse.errorMessage then
         local allCats = getResponse.response.result.categories
         return true, allCats
-    else
-        LrDialogs.message("Cannot get categories from Piwigo - ", (getResponse.errorMessage or "Unknown error"))
-        return false
     end
+    local errorText = getResponse.errorMessage or "Unknown error"
+    if not quiet then
+        LrDialogs.message("Cannot get categories from Piwigo - ", errorText)
+    end
+    return false, nil, errorText
 end
 
 -- *************************************************
@@ -1983,7 +1982,7 @@ function PiwigoAPI.pwCategoriesDelete(propertyTable, info, metaData, callStatus)
         name = "category_id",
         value = metaData.catToDelete
     }, {
-        name = "photo_delete_mode",
+        name = "photo_deletion_mode", -- #21: was "photo_delete_mode", ignored by Piwigo (same default)
         value = "delete_orphans"
     }, {
         name = "pwg_token",
