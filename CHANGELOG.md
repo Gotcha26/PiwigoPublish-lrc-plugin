@@ -1,4 +1,9 @@
 # Changelog
+
+From v3.0.0 on, changes are described in the release notes: https://github.com/Gotcha26/PiwigoPublish-lrc-plugin/releases
+
+The history below (upstream era) is kept as is.
+
 ## [20260327.35]
 ### Fixed
 Plugin extra options consolidated to single menu item in Library -> Plug-in Extras -> Piwigo Publisher Extra Options

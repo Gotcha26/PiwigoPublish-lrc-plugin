@@ -56,5 +56,7 @@ return {
     
 	LrPluginInfoProvider = 'PluginInfo.lua',
 
-    VERSION = { major=20260920, minor=36, revision=0 },
+    -- #6: development version. The real one comes from the GitHub release tag, injected by
+    -- .github/workflows/release.yml when a release is published. Do not edit by hand.
+    VERSION = { major=0, minor=0, revision=0 },
 }
