@@ -3728,23 +3728,25 @@ end
 function PiwigoAPI.refreshServerPluginStatus(propertyTable, forceRefresh)
     local effectivePT, originalPT = utils.getEffectivePropertyTable(propertyTable)
 
-    if not effectivePT.Connected then
-        effectivePT.ServerPluginAvailable = false
-        effectivePT.ServerPluginStatus = "Server plugin: unavailable (not connected)"
+    -- Write through the observable table first (#29): writing the raw "< contents >" table
+    -- first made the observable assignment a no-op (same value), so the dialog was never
+    -- notified and kept the "unknown" status set by startDialog. The raw table is aligned after.
+    local function setStatus(available, text)
+        originalPT.ServerPluginAvailable = available
+        originalPT.ServerPluginStatus = text
         if originalPT ~= effectivePT then
-            originalPT.ServerPluginAvailable = false
-            originalPT.ServerPluginStatus = "Server plugin: unavailable (not connected)"
+            effectivePT.ServerPluginAvailable = available
+            effectivePT.ServerPluginStatus = text
         end
+    end
+
+    if not effectivePT.Connected then
+        setStatus(false, "Server plugin: unavailable (not connected)")
         return false
     end
 
     local available = PiwigoAPI.hasPiwigoPublishServerPlugin(propertyTable, forceRefresh)
-    effectivePT.ServerPluginAvailable = available
-    effectivePT.ServerPluginStatus = PiwigoAPI.serverPluginStatusText(effectivePT, available)
-    if originalPT ~= effectivePT then
-        originalPT.ServerPluginAvailable = effectivePT.ServerPluginAvailable
-        originalPT.ServerPluginStatus = effectivePT.ServerPluginStatus
-    end
+    setStatus(available, PiwigoAPI.serverPluginStatusText(effectivePT, available))
 
     return available
 end
