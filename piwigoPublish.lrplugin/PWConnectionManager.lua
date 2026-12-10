@@ -86,7 +86,7 @@ local function adopt(pt, s)
     pt.pwVersion = s.pwVersion
     pt.Connected = true
     pt.ConCheck = false
-    pt.ConStatus = "Connected to your Piwigo gallery v" .. tostring(s.pwVersion or "unknown")
+    pt.ConStatus = LOC("$$$/Piwigo/PiwigoAPI/ConnectedPiwigoGalleryV=Connected to your Piwigo gallery v^1", tostring(s.pwVersion or "unknown"))
 end
 
 -- *************************************************

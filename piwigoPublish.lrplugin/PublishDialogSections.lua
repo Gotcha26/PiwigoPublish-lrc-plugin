@@ -35,9 +35,9 @@ function PublishDialogSections.startDialog(propertyTable)
 		propertyTable.host = nil
 		propertyTable.Connected = false
 		propertyTable.ConCheck = true
-		propertyTable.ConStatus = "Not Connected"
+		propertyTable.ConStatus = LOC "$$$/Piwigo/PiwigoAPI/NotConnected=Not Connected"
 	end
-	propertyTable.ServerPluginStatus = propertyTable.ServerPluginStatus or "Server plugin: unknown"
+	propertyTable.ServerPluginStatus = propertyTable.ServerPluginStatus or LOC "$$$/Piwigo/PiwigoAPI/ServerPluginUnknown=Server plugin: unknown"
 	-- Store the last saved connection details
 	propertyTable.savedHost = propertyTable.host or ""
 	propertyTable.savedUsername = propertyTable.userName or ""
@@ -390,15 +390,15 @@ local function prefsDialog(f, propertyTable)
 										width = colName - indent, truncation = 'middle',
 									},
 									dlgF:static_text {
-										title = pub, font = pubFont or LOC "$$$/Piwigo/PublishDialogSections/System=<system>",
+										title = pub, font = pubFont or "<system>",
 										width = colNum, alignment = 'right',
 									},
 									dlgF:static_text {
-										title = mod, font = modFont or LOC "$$$/Piwigo/PublishDialogSections/System=<system>",
+										title = mod, font = modFont or "<system>",
 										width = colNum, alignment = 'right',
 									},
 									dlgF:static_text {
-										title = new, font = newFont or LOC "$$$/Piwigo/PublishDialogSections/System=<system>",
+										title = new, font = newFont or "<system>",
 										width = colNum, alignment = 'right',
 									},
 								}
@@ -473,7 +473,7 @@ local function prefsDialog(f, propertyTable)
 								title = LOC "$$$/Piwigo/PublishDialogSections/AlbumSummary3=Album Summary —" .. " " .. (propertyTable.LR_publish_connectionName or ""),
 								contents = scrolled,
 								actionVerb = "OK",
-								cancelVerb = LOC "$$$/Piwigo/PublishDialogSections/Exclude=< exclude >",
+								cancelVerb = "< exclude >",
 							})
 						end)
 					end,
@@ -788,7 +788,7 @@ local function prefsDialog(f, propertyTable)
 								title = LOC "$$$/Piwigo/PublishDialogSections/ServerInfo3=Server Info —" .. " " .. (propertyTable.host or ""),
 								contents = scrolled,
 								actionVerb = "OK",
-								cancelVerb = LOC "$$$/Piwigo/PublishDialogSections/Exclude=< exclude >",
+								cancelVerb = "< exclude >",
 							})
 						end)
 					end,
@@ -832,7 +832,7 @@ function PublishDialogSections.sectionsForTopOfDialog(f, propertyTable)
 	if utils.nilOrEmpty(propertyTable.host) or utils.nilOrEmpty(propertyTable.userName) or utils.nilOrEmpty(propertyTable.userPW) then
 		propertyTable.Connected = false
 		propertyTable.ConCheck = true
-		propertyTable.ConStatus = "Not Connected"
+		propertyTable.ConStatus = LOC "$$$/Piwigo/PiwigoAPI/NotConnected=Not Connected"
 	else
 
 	end

@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Plugin Localization - EN
 -- Generated: 2026-12-09 00:01:36
--- Total keys: 561
+-- Total keys: 576
 -- SOURCE: Extractor
 -- =============================================================================
 
@@ -163,14 +163,17 @@
 "$$$/Piwigo/PiwigoAPI/CannotGetHostInformation=Cannot get host information from Piwigo"
 "$$$/Piwigo/PiwigoAPI/CannotGetUserStatus=Cannot get user status from Piwigo"
 "$$$/Piwigo/PiwigoAPI/CannotLogPiwigo=Cannot log in to Piwigo"
+"$$$/Piwigo/PiwigoAPI/CannotReachPiwigoServer=Cannot reach the Piwigo server:\n^1\n\nCheck the address (typo? https/http? server online?) and your network connection."
 "$$$/Piwigo/PiwigoAPI/CannotUpload=Cannot upload"
 "$$$/Piwigo/PiwigoAPI/Category=Category"
 "$$$/Piwigo/PiwigoAPI/CheckFileSettingsPublishing=). Check file settings in Publishing Manager."
 "$$$/Piwigo/PiwigoAPI/CheckPiwigoStructure=Check Piwigo Structure"
 "$$$/Piwigo/PiwigoAPI/CommentAddedPiwigo=Comment added to Piwigo"
+"$$$/Piwigo/PiwigoAPI/ConnectedPiwigoGalleryV=Connected to your Piwigo gallery v^1"
 "$$$/Piwigo/PiwigoAPI/CreateSpecialCollections=Create Special Collections"
 "$$$/Piwigo/PiwigoAPI/CreatingMissingPiwigoAlbums=Creating missing Piwigo albums"
 "$$$/Piwigo/PiwigoAPI/CurrentlySelected=currently selected)"
+"$$$/Piwigo/PiwigoAPI/DetailsColon=\n\nDetails: ^1"
 "$$$/Piwigo/PiwigoAPI/DissociationFailed=Dissociation failed"
 "$$$/Piwigo/PiwigoAPI/DownloadAllTags=to download all tags"
 "$$$/Piwigo/PiwigoAPI/EditLocalConfigConfig=1. Edit local/config/config.inc.php\n"
@@ -186,6 +189,7 @@
 "$$$/Piwigo/PiwigoAPI/FailedCreateSpecialCollection=Failed to create special collection for"
 "$$$/Piwigo/PiwigoAPI/FailedDeleteOrphanedImage=Failed to delete orphaned image"
 "$$$/Piwigo/PiwigoAPI/Http=HTTP"
+"$$$/Piwigo/PiwigoAPI/HttpErrorStatus=HTTP error ^1"
 "$$$/Piwigo/PiwigoAPI/ImageRemovedFromCategory=Image removed from category and deleted (was orphaned)"
 "$$$/Piwigo/PiwigoAPI/ImportAlbums=Import albums"
 "$$$/Piwigo/PiwigoAPI/ImportPiwigoAlbums=Import Piwigo Albums"
@@ -196,6 +200,7 @@
 "$$$/Piwigo/PiwigoAPI/NoAlbumsFoundImport=No albums found to import."
 "$$$/Piwigo/PiwigoAPI/NoCollectionSetsFound=No collection sets found so no special collections created"
 "$$$/Piwigo/PiwigoAPI/NoResponseFromServer=no response from server"
+"$$$/Piwigo/PiwigoAPI/NotConnected=Not Connected"
 "$$$/Piwigo/PiwigoAPI/Piwigo=in Piwigo"
 "$$$/Piwigo/PiwigoAPI/Piwigo2=on Piwigo ("
 "$$$/Piwigo/PiwigoAPI/Piwigo3=to Piwigo"
@@ -243,6 +248,11 @@
 "$$$/Piwigo/PiwigoAPI/S=%s+$"
 "$$$/Piwigo/PiwigoAPI/SCollectionSetsProcessed=%s collection sets processed"
 "$$$/Piwigo/PiwigoAPI/SNewCollectionsS=%s new collections, %s new collection sets, %s existing, %s errors"
+"$$$/Piwigo/PiwigoAPI/ServerPluginDetected=Server plugin: ^1 detected"
+"$$$/Piwigo/PiwigoAPI/ServerPluginNotDetected=Server plugin: not detected"
+"$$$/Piwigo/PiwigoAPI/ServerPluginUnavailableNot=Server plugin: unavailable (not connected)"
+"$$$/Piwigo/PiwigoAPI/ServerPluginUnknown=Server plugin: unknown"
+"$$$/Piwigo/PiwigoAPI/ServerUnreachableCheckHost=Server unreachable - check the Piwigo Host address"
 "$$$/Piwigo/PiwigoAPI/SetAlbumCover=to set album cover"
 "$$$/Piwigo/PiwigoAPI/SetPhotoSortOrder=to set photo sort order"
 "$$$/Piwigo/PiwigoAPI/SetPiwigoAlbumCover=Set Piwigo Album Cover"
@@ -328,7 +338,6 @@
 "$$$/Piwigo/PublishDialogSections/EnableVideoSupport=Enable Video Support"
 "$$$/Piwigo/PublishDialogSections/EnteredUrlAutocorrected=Entered URL was autocorrected to"
 "$$$/Piwigo/PublishDialogSections/EntirePiwigoPublishService=For entire Piwigo Publish Service"
-"$$$/Piwigo/PublishDialogSections/Exclude=< exclude >"
 "$$$/Piwigo/PublishDialogSections/FailedEnableVideoSupport=Failed to enable video support."
 "$$$/Piwigo/PublishDialogSections/ImportExistingAlbumsFrom=Import existing albums from Piwigo"
 "$$$/Piwigo/PublishDialogSections/NoAlbumsWithPhotos=No albums with photos found."
@@ -347,7 +356,6 @@
 "$$$/Piwigo/PublishDialogSections/ShowServerCapabilitiesVideo=Show server capabilities and video support status"
 "$$$/Piwigo/PublishDialogSections/ShowSummaryAllAlbums=Show a summary of all albums with photo counts (published, modified, new to publish)"
 "$$$/Piwigo/PublishDialogSections/ShowSummaryAllAlbums2=Show a summary of all albums with photo counts\n(published, modified, new to publish)"
-"$$$/Piwigo/PublishDialogSections/System=<system>"
 "$$$/Piwigo/PublishDialogSections/UnsavedConnectionChanges=Unsaved Connection Changes"
 "$$$/Piwigo/PublishDialogSections/UserNameColon=User Name:"
 "$$$/Piwigo/PublishDialogSections/VideoSupport=Video Support"
@@ -359,6 +367,11 @@
 "$$$/Piwigo/PublishDialogSections/YouSureYouWant=Are you sure you want to import the album structure from Piwigo?\nExisting collections will be unaffected."
 "$$$/Piwigo/PublishDialogSections/YouSureYouWant2=Are you sure you want to check / link Piwigo Structure?\nExisting collections will be unaffected."
 "$$$/Piwigo/PublishDialogSections/YouSureYouWant3=Are you sure you want to create Special Collections?\nExisting collections may be updated and missing Piwigo albums will be created."
+
+-- PublishServiceProvider
+"$$$/Piwigo/PublishServiceProvider/PiwigoAlbum=Piwigo album"
+"$$$/Piwigo/PublishServiceProvider/PiwigoAlbumSetSubAlbums=Piwigo album (Set for sub-albums)"
+"$$$/Piwigo/PublishServiceProvider/PiwigoAlbumSmartCollection=Piwigo album (Smart collection)"
 
 -- PublishTask
 "$$$/Piwigo/PublishTask/AllItsSubAlbumsColon=and all its sub-albums are kept, because other collections still use them:\n"
@@ -534,6 +547,10 @@
 "$$$/Piwigo/UpdateChecker/QuitLightroomClassic=1. Quit Lightroom Classic\n"
 "$$$/Piwigo/UpdateChecker/ReplacePluginFolderWith=2. Replace the plugin folder with the new version\n"
 "$$$/Piwigo/UpdateChecker/RestartLightroomClassic=3. Restart Lightroom Classic"
+"$$$/Piwigo/UpdateChecker/StatusDevelopmentBuild=Development build\nUpdate check disabled"
+"$$$/Piwigo/UpdateChecker/StatusNotChecked=Not checked yet"
+"$$$/Piwigo/UpdateChecker/StatusUpToDate=Up to date"
+"$$$/Piwigo/UpdateChecker/StatusUpdateAvailable=Update available: ^1"
 "$$$/Piwigo/UpdateChecker/UpdateAvailable=Update Available"
 "$$$/Piwigo/UpdateChecker/UpdateCheck=Update Check"
 "$$$/Piwigo/UpdateChecker/UpdateCheckFailed=Update Check Failed"

@@ -10,6 +10,12 @@ import = function() return {} end
 log = { info = function() end, warn = function() end }
 utils = { serialiseForLog = tostring }
 prefs = {}
+-- LOC stub: English default text after "=", with ^1..^9 replaced by the arguments
+LOC = function(s, ...)
+    local args = { ... }
+    local text = s:match("^%$%$%$/[^=]*=(.*)$") or s
+    return (text:gsub("%^(%d)", function(n) return tostring(args[tonumber(n)]) end))
+end
 versionInfo = { major = 3, minor = 0, revision = 0 }
 pluginVersion = "3.0.0"
 

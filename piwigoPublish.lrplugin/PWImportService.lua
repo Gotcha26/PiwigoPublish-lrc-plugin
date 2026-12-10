@@ -887,7 +887,7 @@ local function importServicePrelim(propertyTable, thisService, impService)
             title = LOC "$$$/Piwigo/PWImportService/DetailsPublishService=Details of Publish Service to be cloned",
             contents = c,
             actionVerb = LOC "$$$/Piwigo/PWImportService/CancelClone=Cancel Clone",
-            cancelVerb = LOC "$$$/Piwigo/PublishDialogSections/Exclude=< exclude >",
+            cancelVerb = "< exclude >",
         })
     end
 end

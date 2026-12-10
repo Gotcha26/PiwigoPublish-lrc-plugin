@@ -105,7 +105,7 @@ function UIHelpers.createPiwigoAlbumSettingsUI(f, share, bind, collectionSetting
 
 			f:row {
 				fill_horizontal = 1,
-				f:static_text { title = LOC "$$$/Piwigo/UIHelpers/AlbumDescriptionColon=Album Description:", font = LOC "$$$/Piwigo/PublishDialogSections/System=<system>", alignment = 'right', width = share 'label_width', },
+				f:static_text { title = LOC "$$$/Piwigo/UIHelpers/AlbumDescriptionColon=Album Description:", font = "<system>", alignment = 'right', width = share 'label_width', },
 				f:edit_field {
 					enabled = bind {
 						key = 'syncAlbumDescriptions',

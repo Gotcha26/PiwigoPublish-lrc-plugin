@@ -103,9 +103,9 @@ return {
 
 	-- UI Settings
 	small_icon                          = '/icons/icon_small.png',
-	titleForPublishedCollection         = 'Piwigo album',
-	titleForPublishedCollectionSet      = 'Piwigo album (Set for sub-albums)',
-	titleForPublishedSmartCollection    = 'Piwigo album (Smart collection)',
+	titleForPublishedCollection         = LOC "$$$/Piwigo/PublishServiceProvider/PiwigoAlbum=Piwigo album",
+	titleForPublishedCollectionSet      = LOC "$$$/Piwigo/PublishServiceProvider/PiwigoAlbumSetSubAlbums=Piwigo album (Set for sub-albums)",
+	titleForPublishedSmartCollection    = LOC "$$$/Piwigo/PublishServiceProvider/PiwigoAlbumSmartCollection=Piwigo album (Smart collection)",
 	titleForGoToPublishedCollection     = "Go to Album in Piwigo",
 	titleForGoToPublishedPhoto          = "Go to Photo in Piwigo",
 	-- titleForPublishedCollectionSet_standalone = ""

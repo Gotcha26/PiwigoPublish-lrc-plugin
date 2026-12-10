@@ -282,13 +282,13 @@ end
 -- Label shown in the Plug-in Manager for an update state
 function UpdateChecker.getUpdateStatusLabel(state)
     if state == "dev" then
-        return "Development build\nUpdate check disabled" -- own line: keeps the header column narrow
+        return LOC "$$$/Piwigo/UpdateChecker/StatusDevelopmentBuild=Development build\nUpdate check disabled" -- own line: keeps the header column narrow
     elseif state == "available" then
-        return string.format("Update available: %s", tostring(prefs.latestVersion))
+        return LOC("$$$/Piwigo/UpdateChecker/StatusUpdateAvailable=Update available: ^1", tostring(prefs.latestVersion))
     elseif state == "uptodate" then
-        return "Up to date"
+        return LOC "$$$/Piwigo/UpdateChecker/StatusUpToDate=Up to date"
     end
-    return "Not checked yet"
+    return LOC "$$$/Piwigo/UpdateChecker/StatusNotChecked=Not checked yet"
 end
 
 return UpdateChecker

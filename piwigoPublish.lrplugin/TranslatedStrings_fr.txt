@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Plugin Localization - FR
 -- Generated: 2026-12-09 00:01:36
--- Total keys: 561
+-- Total keys: 576
 -- Source: SYNC
 -- =============================================================================
 
@@ -166,14 +166,17 @@
 "$$$/Piwigo/PiwigoAPI/CannotGetHostInformation=Impossible d'obtenir les informations de l'hôte depuis Piwigo"
 "$$$/Piwigo/PiwigoAPI/CannotGetUserStatus=Impossible d'obtenir le statut de l'utilisateur depuis Piwigo"
 "$$$/Piwigo/PiwigoAPI/CannotLogPiwigo=Impossible de se connecter à Piwigo"
+"$$$/Piwigo/PiwigoAPI/CannotReachPiwigoServer=Impossible de joindre le serveur Piwigo :\n^1\n\nVérifiez l'adresse (faute de frappe ? https/http ? serveur en ligne ?) et votre connexion réseau."
 "$$$/Piwigo/PiwigoAPI/CannotUpload=Impossible d'envoyer"
 "$$$/Piwigo/PiwigoAPI/Category=Catégorie"
 "$$$/Piwigo/PiwigoAPI/CheckFileSettingsPublishing=). Vérifiez les paramètres de fichier dans le gestionnaire de publication."
 "$$$/Piwigo/PiwigoAPI/CheckPiwigoStructure=Vérifier la structure Piwigo"
 "$$$/Piwigo/PiwigoAPI/CommentAddedPiwigo=Commentaire ajouté à Piwigo"
+"$$$/Piwigo/PiwigoAPI/ConnectedPiwigoGalleryV=Connecté à votre galerie Piwigo v^1"
 "$$$/Piwigo/PiwigoAPI/CreateSpecialCollections=Créer les collections spéciales"
 "$$$/Piwigo/PiwigoAPI/CreatingMissingPiwigoAlbums=Création des albums Piwigo manquants"
 "$$$/Piwigo/PiwigoAPI/CurrentlySelected=actuellement sélectionnée(s))"
+"$$$/Piwigo/PiwigoAPI/DetailsColon=\n\nDétails : ^1"
 "$$$/Piwigo/PiwigoAPI/DissociationFailed=Échec de la dissociation"
 "$$$/Piwigo/PiwigoAPI/DownloadAllTags=pour télécharger tous les tags"
 "$$$/Piwigo/PiwigoAPI/EditLocalConfigConfig=1. Modifiez local/config/config.inc.php\n"
@@ -190,6 +193,7 @@
 "$$$/Piwigo/PiwigoAPI/FailedDeleteOrphanedImage=Échec de la suppression de l'image orpheline"
 -- [NEW] À traduire
 "$$$/Piwigo/PiwigoAPI/Http=HTTP"
+"$$$/Piwigo/PiwigoAPI/HttpErrorStatus=Erreur HTTP ^1"
 "$$$/Piwigo/PiwigoAPI/ImageRemovedFromCategory=Image retirée de la catégorie et supprimée (elle était orpheline)"
 "$$$/Piwigo/PiwigoAPI/ImportAlbums=Importer les albums"
 "$$$/Piwigo/PiwigoAPI/ImportPiwigoAlbums=Importer les albums Piwigo"
@@ -201,6 +205,7 @@
 "$$$/Piwigo/PiwigoAPI/NoAlbumsFoundImport=Aucun album trouvé à importer."
 "$$$/Piwigo/PiwigoAPI/NoCollectionSetsFound=Aucun ensemble de collections trouvé, donc aucune collection spéciale créée"
 "$$$/Piwigo/PiwigoAPI/NoResponseFromServer=aucune réponse du serveur"
+"$$$/Piwigo/PiwigoAPI/NotConnected=Non connecté"
 "$$$/Piwigo/PiwigoAPI/Piwigo=dans Piwigo"
 "$$$/Piwigo/PiwigoAPI/Piwigo2=sur Piwigo ("
 "$$$/Piwigo/PiwigoAPI/Piwigo3=vers Piwigo"
@@ -250,6 +255,11 @@
 "$$$/Piwigo/PiwigoAPI/S=%s+$"
 "$$$/Piwigo/PiwigoAPI/SCollectionSetsProcessed=%s ensembles de collections traités"
 "$$$/Piwigo/PiwigoAPI/SNewCollectionsS=%s nouvelles collections, %s nouveaux ensembles de collections, %s existants, %s erreurs"
+"$$$/Piwigo/PiwigoAPI/ServerPluginDetected=Plugin serveur détecté : ^1"
+"$$$/Piwigo/PiwigoAPI/ServerPluginNotDetected=Plugin serveur : non détecté"
+"$$$/Piwigo/PiwigoAPI/ServerPluginUnavailableNot=Plugin serveur : indisponible (non connecté)"
+"$$$/Piwigo/PiwigoAPI/ServerPluginUnknown=Plugin serveur : inconnu"
+"$$$/Piwigo/PiwigoAPI/ServerUnreachableCheckHost=Serveur injoignable - vérifiez l'adresse de l'hôte Piwigo"
 "$$$/Piwigo/PiwigoAPI/SetAlbumCover=pour définir l'image de couverture de l'album"
 "$$$/Piwigo/PiwigoAPI/SetPhotoSortOrder=pour définir l'ordre de tri des photos"
 "$$$/Piwigo/PiwigoAPI/SetPiwigoAlbumCover=Définir l'image de couverture de l'album Piwigo"
@@ -339,7 +349,6 @@
 "$$$/Piwigo/PublishDialogSections/EnableVideoSupport=Activer la prise en charge vidéo"
 "$$$/Piwigo/PublishDialogSections/EnteredUrlAutocorrected=L'URL saisie a été corrigée automatiquement en"
 "$$$/Piwigo/PublishDialogSections/EntirePiwigoPublishService=Pour l'ensemble du service de publication Piwigo"
-"$$$/Piwigo/PublishDialogSections/Exclude=< exclure >"
 "$$$/Piwigo/PublishDialogSections/FailedEnableVideoSupport=Échec de l'activation de la prise en charge vidéo."
 "$$$/Piwigo/PublishDialogSections/ImportExistingAlbumsFrom=Importer les albums existants depuis Piwigo"
 "$$$/Piwigo/PublishDialogSections/NoAlbumsWithPhotos=Aucun album contenant des photos trouvé."
@@ -358,7 +367,6 @@
 "$$$/Piwigo/PublishDialogSections/ShowServerCapabilitiesVideo=Afficher les capacités du serveur et l'état de la prise en charge vidéo"
 "$$$/Piwigo/PublishDialogSections/ShowSummaryAllAlbums=Afficher un résumé de tous les albums avec le nombre de photos (publiées, modifiées, nouvelles à publier)"
 "$$$/Piwigo/PublishDialogSections/ShowSummaryAllAlbums2=Afficher un résumé de tous les albums avec le nombre de photos\n(publiées, modifiées, nouvelles à publier)"
-"$$$/Piwigo/PublishDialogSections/System=<système>"
 "$$$/Piwigo/PublishDialogSections/UnsavedConnectionChanges=Modifications de connexion non enregistrées"
 "$$$/Piwigo/PublishDialogSections/UserNameColon=Nom d'utilisateur :"
 "$$$/Piwigo/PublishDialogSections/VideoSupport=Prise en charge vidéo"
@@ -370,6 +378,11 @@
 "$$$/Piwigo/PublishDialogSections/YouSureYouWant=Voulez-vous vraiment importer la structure des albums depuis Piwigo ?\nLes collections existantes ne seront pas modifiées."
 "$$$/Piwigo/PublishDialogSections/YouSureYouWant2=Voulez-vous vraiment vérifier / lier la structure Piwigo ?\nLes collections existantes ne seront pas modifiées."
 "$$$/Piwigo/PublishDialogSections/YouSureYouWant3=Voulez-vous vraiment créer les collections spéciales ?\nLes collections existantes pourront être mises à jour et les albums Piwigo manquants seront créés."
+
+-- PublishServiceProvider
+"$$$/Piwigo/PublishServiceProvider/PiwigoAlbum=Album Piwigo"
+"$$$/Piwigo/PublishServiceProvider/PiwigoAlbumSetSubAlbums=Album Piwigo (ensemble pour sous-albums)"
+"$$$/Piwigo/PublishServiceProvider/PiwigoAlbumSmartCollection=Album Piwigo (collection dynamique)"
 
 -- PublishTask
 "$$$/Piwigo/PublishTask/AllItsSubAlbumsColon=et tous ses sous-albums sont conservés, car d'autres collections les utilisent encore :\n"
@@ -547,6 +560,10 @@
 "$$$/Piwigo/UpdateChecker/QuitLightroomClassic=1. Quittez Lightroom Classic\n"
 "$$$/Piwigo/UpdateChecker/ReplacePluginFolderWith=2. Remplacez le dossier du plugin par la nouvelle version\n"
 "$$$/Piwigo/UpdateChecker/RestartLightroomClassic=3. Redémarrez Lightroom Classic"
+"$$$/Piwigo/UpdateChecker/StatusDevelopmentBuild=Version de développement\nVérification des mises à jour désactivée"
+"$$$/Piwigo/UpdateChecker/StatusNotChecked=Pas encore vérifié"
+"$$$/Piwigo/UpdateChecker/StatusUpToDate=À jour"
+"$$$/Piwigo/UpdateChecker/StatusUpdateAvailable=Mise à jour disponible : ^1"
 "$$$/Piwigo/UpdateChecker/UpdateAvailable=Mise à jour disponible"
 "$$$/Piwigo/UpdateChecker/UpdateCheck=Vérification des mises à jour"
 "$$$/Piwigo/UpdateChecker/UpdateCheckFailed=Échec de la vérification des mises à jour"

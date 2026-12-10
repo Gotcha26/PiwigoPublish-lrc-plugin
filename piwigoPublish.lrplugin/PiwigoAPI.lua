@@ -255,7 +255,7 @@ local function pwGetSessionStatus(propertyTable)
             propertyTable.Connected = true
             propertyTable.ConCheck = false
             -- keep it short: host and user are already shown above, a long line truncates the version (#42)
-            propertyTable.ConStatus = "Connected to your Piwigo gallery v" .. propertyTable.pwVersion
+            propertyTable.ConStatus = LOC("$$$/Piwigo/PiwigoAPI/ConnectedPiwigoGalleryV=Connected to your Piwigo gallery v^1", propertyTable.pwVersion)
             return true
         else
             propertyTable.Connected = false
@@ -1094,8 +1094,8 @@ end
 -- *************************************************
 function PiwigoAPI.ConnectionChange(propertyTable)
     log:info('PublishDialogSections.ConnectionChange')
-    propertyTable.ConStatus = "Not Connected"
-    propertyTable.ServerPluginStatus = "Server plugin: unknown"
+    propertyTable.ConStatus = LOC "$$$/Piwigo/PiwigoAPI/NotConnected=Not Connected"
+    propertyTable.ServerPluginStatus = LOC "$$$/Piwigo/PiwigoAPI/ServerPluginUnknown=Server plugin: unknown"
     propertyTable.ServerPluginAvailable = false
     propertyTable.piwigoPublishServerPluginAvailable = nil
     propertyTable.Connected = false
@@ -1334,7 +1334,7 @@ function PiwigoAPI.pwConnect(propertyTable)
     propertyTable.pwurl = propertyTable.host .. "/ws.php?format=json"
     propertyTable.Connected = false
     propertyTable.ConCheck = true
-    propertyTable.ConStatus = "Not Connected"
+    propertyTable.ConStatus = LOC "$$$/Piwigo/PiwigoAPI/NotConnected=Not Connected"
     propertyTable.userStatus = ""
 
     -- Try to login using pwg.session.login
@@ -1418,20 +1418,20 @@ function PiwigoAPI.pwConnect(propertyTable)
             -- aucune réponse HTTP : le serveur n'a pas pu être joint
             local errCode = httpHeaders and httpHeaders.error and httpHeaders.error.errorCode
             local errName = httpHeaders and httpHeaders.error and httpHeaders.error.name
-            local msg = "Cannot reach the Piwigo server:\n" .. tostring(propertyTable.host) ..
-                "\n\nCheck the address (typo? https/http? server online?) and your network connection."
+            local msg = LOC("$$$/Piwigo/PiwigoAPI/CannotReachPiwigoServer=Cannot reach the Piwigo server:\n^1\n\nCheck the address (typo? https/http? server online?) and your network connection.",
+                tostring(propertyTable.host))
             if errCode or errName then
-                msg = msg .. "\n\nDetails: " .. tostring(errCode or "?") ..
-                    (errName and (", " .. tostring(errName)) or "")
+                msg = msg .. LOC("$$$/Piwigo/PiwigoAPI/DetailsColon=\n\nDetails: ^1", tostring(errCode or "?") ..
+                    (errName and (", " .. tostring(errName)) or ""))
             end
-            propertyTable.ConStatus = "Server unreachable - check the Piwigo Host address"
+            propertyTable.ConStatus = LOC "$$$/Piwigo/PiwigoAPI/ServerUnreachableCheckHost=Server unreachable - check the Piwigo Host address"
             LrDialogs.message(LOC "$$$/Piwigo/PiwigoAPI/CannotLogPiwigo=Cannot log in to Piwigo", msg)
             return false
         end
         statusCode = status
         statusDesc = (httpHeaders.statusDes or httpHeaders.statusDesc) or ""
 
-        propertyTable.ConStatus = "HTTP error " .. tostring(statusCode)
+        propertyTable.ConStatus = LOC("$$$/Piwigo/PiwigoAPI/HttpErrorStatus=HTTP error ^1", tostring(statusCode))
         LrDialogs.message(LOC "$$$/Piwigo/PiwigoAPI/CannotLogPiwigo=Cannot log in to Piwigo",
             tostring(statusCode) .. (statusDesc ~= "" and (", " .. statusDesc) or ""))
         return false
@@ -3719,9 +3719,9 @@ function PiwigoAPI.serverPluginStatusText(propertyTable, piwigoPublishAvailable)
         table.insert(found, "Lightroom Companion")
     end
     if #found == 0 then
-        return "Server plugin: not detected"
+        return LOC "$$$/Piwigo/PiwigoAPI/ServerPluginNotDetected=Server plugin: not detected"
     end
-    return "Server plugin: " .. table.concat(found, " + ") .. " detected"
+    return LOC("$$$/Piwigo/PiwigoAPI/ServerPluginDetected=Server plugin: ^1 detected", table.concat(found, " + "))
 end
 
 -- *************************************************
@@ -3730,10 +3730,10 @@ function PiwigoAPI.refreshServerPluginStatus(propertyTable, forceRefresh)
 
     if not effectivePT.Connected then
         effectivePT.ServerPluginAvailable = false
-        effectivePT.ServerPluginStatus = "Server plugin: unavailable (not connected)"
+        effectivePT.ServerPluginStatus = LOC "$$$/Piwigo/PiwigoAPI/ServerPluginUnavailableNot=Server plugin: unavailable (not connected)"
         if originalPT ~= effectivePT then
             originalPT.ServerPluginAvailable = false
-            originalPT.ServerPluginStatus = "Server plugin: unavailable (not connected)"
+            originalPT.ServerPluginStatus = LOC "$$$/Piwigo/PiwigoAPI/ServerPluginUnavailableNot=Server plugin: unavailable (not connected)"
         end
         return false
     end

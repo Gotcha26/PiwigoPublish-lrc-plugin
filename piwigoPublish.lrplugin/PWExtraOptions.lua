@@ -1182,7 +1182,7 @@ local function main()
             title = LOC "$$$/Piwigo/Info/PiwigoPublisherExtraOptions=Piwigo Publisher Extra Options",
             contents = c,
             actionVerb = "Close",
-            cancelVerb = LOC "$$$/Piwigo/PublishDialogSections/Exclude=< exclude >",
+            cancelVerb = "< exclude >",
         }
     end)
 end
