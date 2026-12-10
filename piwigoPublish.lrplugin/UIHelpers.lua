@@ -24,6 +24,22 @@
 
 UIHelpers = {}
 
+-- *************************************************
+-- Wrapping explanatory text (#25)
+-- The Publishing Manager does not grow with its content: a static_text without a width keeps
+-- its natural (single-line) width and anything beyond the frame is clipped. A fixed width
+-- + height_in_lines = -1 makes the text wrap, the height follows.
+-- Widths in pixels: adjust here if the layout still overflows.
+-- *************************************************
+UIHelpers.TEXT_WIDTH = 560      -- paragraph spanning a whole section
+UIHelpers.SIDE_TEXT_WIDTH = 380 -- description to the right of a button
+
+function UIHelpers.wrappedText(f, args)
+	args.width = args.width or UIHelpers.TEXT_WIDTH
+	args.height_in_lines = -1
+	return f:static_text(args)
+end
+
 -- Functions for UI Management
 -- *************************************************
 local function valueEqual(a, b)
@@ -198,6 +214,10 @@ function UIHelpers.createKeywordFilteringFields(f, bind, options)
 		f:static_text {
 			title = "Exclusion Rules\n(keywords matching these rules will not be sent to Piwigo)",
 			font = "<system/bold>",
+			-- Wraps at the field width, otherwise the header widens the column (#25)
+			width_in_chars = widthInChars,
+			height_in_lines = -1,
+			fill_horizontal = fillColumns and 1 or nil,
 		},
 		f:edit_field {
 			value = bind 'KwFilterExclude',
@@ -217,6 +237,9 @@ function UIHelpers.createKeywordFilteringFields(f, bind, options)
 		f:static_text {
 			title = "Inclusion Rules\n(only keywords matching these rules will be sent to Piwigo)",
 			font = "<system/bold>",
+			width_in_chars = widthInChars,
+			height_in_lines = -1,
+			fill_horizontal = fillColumns and 1 or nil,
 		},
 		f:edit_field {
 			value = bind 'KwFilterInclude',
@@ -239,43 +262,43 @@ function UIHelpers.createKeywordFilteringFields(f, bind, options)
 			font = "<system/bold>",
 		}
 	end
-	elements[#elements + 1] = f:static_text {
+	elements[#elements + 1] = UIHelpers.wrappedText(f, {
 		--title = "Use these rules to filter photos based on their keywords when publishing.",
 		title = "Use these rules remove keywords from photos in Piwigo when published. ",
 		font = "<system>",
-	}
+	})
 
-	elements[#elements + 1] = f:static_text {
+	elements[#elements + 1] = UIHelpers.wrappedText(f, {
 		title = "One rule per line. Use Option+Enter (Mac) or Alt+Enter (Windows) to add a new line.",
 		font = "<system>",
-	}
+	})
 
-	elements[#elements + 1] = f:static_text {
+	elements[#elements + 1] = UIHelpers.wrappedText(f, {
 		title = "Wildcards: * matches any number of characters, ? matches exactly one character.",
 		font = "<system>",
-	}
+	})
 
-	elements[#elements + 1] = f:static_text {
+	elements[#elements + 1] = UIHelpers.wrappedText(f, {
 		title = "Examples: nature* (nature, natureza, etc.), *photo* (photograph, photoshop, etc.), ?at (bat, cat, hat, etc.)",
 		font = "<system>",
-	}
+	})
 
-	elements[#elements + 1] = f:static_text {
+	elements[#elements + 1] = UIHelpers.wrappedText(f, {
 		title = "All levels of hierarchy are considered. If a keyword matches both exclusion and inclusion rules, it will be excluded.",
 		font = "<system>",
-	}
+	})
 	if options.allowCustomAlbumSettings then
 		if not options.showOverrideHint then
-			elements[#elements + 1] = f:static_text {
+			elements[#elements + 1] = UIHelpers.wrappedText(f, {
 				title = "Rules can also be set for individual albums, overriding these global settings.",
 				font = "<system>",
-			}
+			})
 		end
 		if options.showOverrideHint then
-			elements[#elements + 1] = f:static_text {
+			elements[#elements + 1] = UIHelpers.wrappedText(f, {
 				title = "Leave empty to use global settings from Publish Settings.",
 				font = "<system>",
-			}
+			})
 		end
 	end
 	elements[#elements + 1] = f:spacer { height = 2 }
@@ -378,13 +401,13 @@ function UIHelpers.createMetaDataGroupBox(f, bind)
 				title = "Title: ",
 				font = "<system>",
 				alignment = 'right',
-				width_in_chars = 8,
+				width = LrView.share "mdLabelWidth", -- column aligned on the longest label (#24)
 			},
 			f:edit_field {
 				value = bind 'mdTitle',
 				font = "<system>",
 				alignment = 'left',
-				width_in_chars = 60,
+				width_in_chars = 48, -- fits the Publishing Manager (about 690 px visible) (#25)
 				height_in_lines = 3,
 			},
 		},
@@ -393,13 +416,13 @@ function UIHelpers.createMetaDataGroupBox(f, bind)
 				title = "Description: ",
 				font = "<system>",
 				alignment = 'right',
-				width_in_chars = 8,
+				width = LrView.share "mdLabelWidth",
 			},
 			f:edit_field {
 				value = bind 'mdDescription',
 				font = "<system>",
 				alignment = 'left',
-				width_in_chars = 60,
+				width_in_chars = 48,
 				height_in_lines = 3,
 			},
 		},
@@ -429,7 +452,7 @@ function UIHelpers.createMetaDataUI(f, bind, collectionSettings, publishSettings
 				title = "Title: ",
 				font = "<system>",
 				alignment = 'right',
-				width_in_chars = 8,
+				width = LrView.share "mdLabelWidth", -- column aligned on the longest label (#24)
 			},
 			f:edit_field {
 				value = bind 'mdTitle',
@@ -444,7 +467,7 @@ function UIHelpers.createMetaDataUI(f, bind, collectionSettings, publishSettings
 				title = "Description: ",
 				font = "<system>",
 				alignment = 'right',
-				width_in_chars = 8,
+				width = LrView.share "mdLabelWidth",
 			},
 			f:edit_field {
 				value = bind 'mdDescription',
@@ -506,15 +529,12 @@ function UIHelpers.createAlbumSettingsGroupBox(f, bind, propertyTable)
 				alignment = 'right',
 				width_in_chars = 7,
 			},
-			f:static_text {
+			UIHelpers.wrappedText(f, {
 				title = "When enabled, if the same image is uploaded to multiple albums, a single copy will be uploaded and associated with the other albums in Piwigo." ..
 					"\nWhen disabled (album association not used), if the same image is uploaded to multiple albums, a separate copy will be uploaded in each album." ..
 					"\nAlbum association is not compatible with per-album custom settings - if album association is enabled, per-album custom settings will be disabled.",
-
 				font = "<system>",
-				wrap = true,
-
-			},
+			}),
 		},
 
 		f:spacer { height = 1 },
@@ -549,14 +569,12 @@ function UIHelpers.createAlbumSettingsGroupBox(f, bind, propertyTable)
 				alignment = 'right',
 				width_in_chars = 7,
 			},
-			f:static_text {
+			UIHelpers.wrappedText(f, {
 				title = "When enabled, custom settings for each album can be set. If disabled, the global settings will be used for all albums." ..
 					"\nThese settings include metadata templates for title and description, sorting options, keyword filtering rules and export settings (resizing, metadata stripping etc.)." ..
 					"\nPer-album custom settings are not compatible with album association - if per-album custom settings are enabled, album association will be disabled.",
 				font = "<system>",
-				wrap = true,
-
-			},
+			}),
 		},
 
 	}
@@ -648,7 +666,7 @@ end
 function UIHelpers.createKeywordSettingsGroupBox(f, bind)
 	local filterFields = UIHelpers.createKeywordFilteringFields(f, bind, {
 		showOverrideHint = false,
-		widthInChars = 30,
+		widthInChars = 26, -- two columns within about 690 px visible (#25)
 		heightInLines = 8,
 		fillColumns = false,
 	})
@@ -797,7 +815,7 @@ function UIHelpers.createExportSettingsGroupBox(f, bind, collectionSettings, pro
 						f:static_text {
 							title = "Resize Method:",
 							alignment = 'right',
-							width_in_chars = 14,
+							width = LrView.share "reSizeLabelWidth", -- column aligned on the longest label (#24)
 						},
 						f:popup_menu {
 							value = bind 'reSizeParam',
@@ -829,7 +847,7 @@ function UIHelpers.createExportSettingsGroupBox(f, bind, collectionSettings, pro
 						f:static_text {
 							title = "Long Edge (px):",
 							alignment = 'right',
-							width_in_chars = 14,
+							width = LrView.share "reSizeLabelWidth", -- column aligned on the longest label (#24)
 						},
 						f:edit_field {
 							value = bind 'reSizeLongEdge',
@@ -850,7 +868,7 @@ function UIHelpers.createExportSettingsGroupBox(f, bind, collectionSettings, pro
 						f:static_text {
 							title = "Short Edge (px):",
 							alignment = 'right',
-							width_in_chars = 14,
+							width = LrView.share "reSizeLabelWidth", -- column aligned on the longest label (#24)
 						},
 						f:edit_field {
 							value = bind 'reSizeShortEdge',
@@ -871,7 +889,7 @@ function UIHelpers.createExportSettingsGroupBox(f, bind, collectionSettings, pro
 						f:static_text {
 							title = "Dimensions (px):",
 							alignment = 'right',
-							width_in_chars = 14,
+							width = LrView.share "reSizeLabelWidth", -- column aligned on the longest label (#24)
 						},
 						f:edit_field {
 							value = bind 'reSizeW',
@@ -903,7 +921,7 @@ function UIHelpers.createExportSettingsGroupBox(f, bind, collectionSettings, pro
 						f:static_text {
 							title = "Megapixels:",
 							alignment = 'right',
-							width_in_chars = 14,
+							width = LrView.share "reSizeLabelWidth", -- column aligned on the longest label (#24)
 						},
 						f:edit_field {
 							value = bind 'reSizeMP',
@@ -924,7 +942,7 @@ function UIHelpers.createExportSettingsGroupBox(f, bind, collectionSettings, pro
 						f:static_text {
 							title = "Scale Percent:",
 							alignment = 'right',
-							width_in_chars = 14,
+							width = LrView.share "reSizeLabelWidth", -- column aligned on the longest label (#24)
 						},
 						f:edit_field {
 							value = bind 'reSizePC',

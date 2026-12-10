@@ -33,6 +33,14 @@ PluginInfoDialogSections = {}
 -- *************************************************
 local GITHUB_URL = "https://github.com/Gotcha26/PiwigoPublish-lrc-plugin"
 
+-- The Plug-in Manager does not grow with its content: long texts get a fixed width (pixels)
+-- + height_in_lines = -1 so they wrap instead of being clipped (#25)
+-- Visible frame measured at about 580 px: no row may exceed it, otherwise the whole section
+-- widens and right-aligned buttons are clipped
+local TEXT_WIDTH = 520       -- text spanning a whole group box
+local RADIO_TEXT_WIDTH = 360 -- radio button label followed by a push button on the same row
+local CREDIT_TEXT_WIDTH = 300 -- left column of the header ("Made in England...")
+
 -- *************************************************
 -- HELPER FUNCTIONS
 -- *************************************************
@@ -174,7 +182,7 @@ function PluginInfoDialogSections.sectionsForTopOfDialog(f, propertyTable)
                             font = "<system/small>",
                             text_color = LrColor(0.5, 0.5, 0.5),
                             alignment = 'center',
-                            fill_horizontal = 1,
+                            width = CREDIT_TEXT_WIDTH,
                             height_in_lines = -1,
                         },
                     },
@@ -294,8 +302,8 @@ function PluginInfoDialogSections.sectionsForTopOfDialog(f, propertyTable)
                     f:static_text {
                         title = "If you experience a problem, enable logging below and reproduce the issue.\n" ..
                             "You can then share the log with support.",
-                        fill_horizontal = 1,
-                        height_in_lines = 2,
+                        width = TEXT_WIDTH,
+                        height_in_lines = -1,
                         alignment = 'left',
                         text_color = LrColor(0.02, 0.15, 0.39),
                     },
@@ -311,10 +319,18 @@ function PluginInfoDialogSections.sectionsForTopOfDialog(f, propertyTable)
                 },
 
                 f:row {
+                    -- A radio button title does not wrap: label moved to a neighbouring
+                    -- static_text, as for the checkboxes below (#25)
                     f:radio_button {
                         value = bind 'debugEnabled',
                         checked_value = true,
+                        title = "",
+                    },
+                    f:static_text {
                         title = "Logging on (to Lightroom Console unless 'Log to file' is enabled)",
+                        alignment = 'left',
+                        width = RADIO_TEXT_WIDTH,
+                        height_in_lines = -1,
                     },
                     f:spacer { fill_horizontal = 1 },
                     f:push_button {
@@ -334,8 +350,8 @@ function PluginInfoDialogSections.sectionsForTopOfDialog(f, propertyTable)
                     f:static_text {
                         title = "Log to file on disk (recommended for sharing with support)",
                         alignment = 'left',
-                        fill_horizontal = 1,
-                        width_in_chars = 40,
+                        width = TEXT_WIDTH,
+                        height_in_lines = -1,
                     },
                 },
 
@@ -347,8 +363,8 @@ function PluginInfoDialogSections.sectionsForTopOfDialog(f, propertyTable)
                     f:static_text {
                         title = "Log extra information for failed uploads (creates PiwigoPublishDebug folder on your desktop)",
                         alignment = 'left',
-                        fill_horizontal = 1,
-                        width_in_chars = 40,
+                        width = TEXT_WIDTH,
+                        height_in_lines = -1,
                     },
                 },
 

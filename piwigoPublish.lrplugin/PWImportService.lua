@@ -979,9 +979,9 @@ function PWIMportService.selectService(propertyTable)
                     alignment = 'left',
                 },
                 f:static_text {
+                    -- No fixed width: the label follows its translation (#24)
                     title = "Select Publish Service to clone:",
                     alignment = 'right',
-                    width = 200,
                 },
 
                 f:popup_menu {

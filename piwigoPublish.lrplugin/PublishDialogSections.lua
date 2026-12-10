@@ -92,7 +92,8 @@ local function connectionDialog(f, propertyTable, pwInstance)
 				title = "Piwigo Host:",
 				font = "<system/bold>",
 				alignment = 'left',
-				width_in_chars = 8,
+				-- Width shared by the three labels: the column follows the longest one, whatever the language (#24)
+				width = share 'connectionLabelWidth',
 			},
 			f:edit_field {
 				value = bind 'host',
@@ -123,7 +124,7 @@ local function connectionDialog(f, propertyTable, pwInstance)
 				title = "User Name:",
 				font = "<system/bold>",
 				alignment = 'left',
-				width_in_chars = 8,
+				width = share 'connectionLabelWidth',
 				visible = bind 'hasNoError',
 			},
 			f:edit_field {
@@ -145,7 +146,7 @@ local function connectionDialog(f, propertyTable, pwInstance)
 				title = "Password:",
 				font = "<system/bold>",
 				alignment = 'left',
-				width_in_chars = 8,
+				width = share 'connectionLabelWidth',
 				visible = bind 'hasNoError',
 			},
 			f:password_field {
@@ -228,14 +229,14 @@ local function prefsDialog(f, propertyTable)
 						end
 					end,
 				},
-				f:static_text {
+				-- Descriptions to the right of the buttons wrap (#25)
+				UIHelpers.wrappedText(f, {
 					title = "Import existing albums from Piwigo",
 					font = "<system>",
 					alignment = 'left',
-					-- width = share 'labelWidth',
-					width_in_chars = 50,
+					width = UIHelpers.SIDE_TEXT_WIDTH,
 					tooltip = "Click to fetch the current album structure from the Piwigo Host above. Only albums the user has permission to see will be included",
-				},
+				}),
 			},
 
 
@@ -266,14 +267,13 @@ local function prefsDialog(f, propertyTable)
 						end
 					end,
 				},
-				f:static_text {
+				UIHelpers.wrappedText(f, {
 					title = "Piwigo structure will be checked against local collection / set structure.\nMissing Piwigo albums will be created and links checked / updated",
 					font = "<system>",
 					alignment = 'left',
-					-- width = share 'labelWidth',
-					-- width_in_chars = 50,
+					width = UIHelpers.SIDE_TEXT_WIDTH,
 					tooltip = "Piwigo structure will be checked against local collection / set structure. Missing Piwigo albums will be created and links checked / updated"
-				},
+				}),
 			},
 
 			f:spacer { height = 1 },
@@ -297,14 +297,13 @@ local function prefsDialog(f, propertyTable)
 						end)
 					end,
 				},
-				f:static_text {
+				UIHelpers.wrappedText(f, {
 					title = "Collection/Set structure and images of selected Publish Service will be cloned to this one.",
 					font = "<system>",
 					alignment = 'left',
-					-- width = share 'labelWidth',
-					-- width_in_chars = 50,
+					width = UIHelpers.SIDE_TEXT_WIDTH,
 					tooltip = "Selected Collection/Set structure and images of selected Publish Service will be cloned to this one."
-				},
+				}),
 			},
 
 			f:spacer { height = 1 },
@@ -334,14 +333,13 @@ local function prefsDialog(f, propertyTable)
 						end
 					end,
 				},
-				f:static_text {
+				UIHelpers.wrappedText(f, {
 					title = "Create special publish collections to allow images to be published to albums with sub-albums on Piwigo",
 					alignment = 'left',
 					font = "<system>",
-					-- width = share 'labelWidth',
-					-- width_in_chars = 50,
+					width = UIHelpers.SIDE_TEXT_WIDTH,
 					tooltip = "Create special collections to allow images to be published to Piwigo albums with sub-albums - which is not natively supported on LrC"
-				},
+				}),
 			},
 			f:spacer { height = 1 },
 

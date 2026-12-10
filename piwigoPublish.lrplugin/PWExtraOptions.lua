@@ -988,9 +988,9 @@ local function main()
                 spacing = f:label_spacing(),
 
                 f:static_text {
+                    -- No fixed width: the label follows its translation (#24)
                     title = "Select publish service:",
                     alignment = 'right',
-                    width = 150,
                 },
 
                 f:popup_menu {
