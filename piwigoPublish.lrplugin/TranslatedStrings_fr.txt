@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Plugin Localization - FR
--- Generated: 2026-12-10 11:38:59
+-- Generated: 2026-12-10 11:53:07
 -- Total keys: 623
 -- Source: SYNC
 -- =============================================================================
@@ -380,7 +380,7 @@
 "$$$/Piwigo/PublishDialogSections/ImportExistingAlbumsFrom=Importer les albums existants depuis Piwigo"
 "$$$/Piwigo/PublishDialogSections/NoAlbumsWithPhotos=Aucun album contenant des photos trouvé."
 "$$$/Piwigo/PublishDialogSections/PasswordColon=Mot de passe :"
-"$$$/Piwigo/PublishDialogSections/PiwigoHostColon=Hôte Piwigo :"
+"$$$/Piwigo/PublishDialogSections/PiwigoHostColon=Galerie Piwigo :"
 "$$$/Piwigo/PublishDialogSections/PiwigoHostSettings=Paramètres de l'hôte Piwigo"
 "$$$/Piwigo/PublishDialogSections/PiwigoPublishServiceConfiguration=Configuration et paramètres du service de publication Piwigo"
 "$$$/Piwigo/PublishDialogSections/PiwigoServiceViewCollection=Vue du service Piwigo pour les paramètres de collection"
