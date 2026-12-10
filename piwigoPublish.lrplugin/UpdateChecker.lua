@@ -260,20 +260,35 @@ function UpdateChecker.openDownloadPage(url)
 end
 
 -- *************************************************
-function UpdateChecker.getUpdateStatus()
-    -- Returns a status string for display in Plugin Manager
+-- Update state, a stable code meant to be tested by the code (#26):
+-- "dev", "available", "uptodate" or "unchecked". Never compare the displayed label,
+-- which is translatable: use getUpdateStatusLabel(state) to show it.
+function UpdateChecker.getUpdateState()
     if UpdateChecker.isDevBuild() then
-        return "Development build - update check disabled"
+        return "dev"
     end
     local latestVersion = prefs.latestVersion
 
     if latestVersion and UpdateChecker.isNewer(latestVersion, pluginVersion) then
-        return string.format("Update available: %s", latestVersion)
+        return "available"
     elseif latestVersion then
-        return "Up to date"
+        return "uptodate"
     else
-        return "Not checked yet"
+        return "unchecked"
     end
+end
+
+-- *************************************************
+-- Label shown in the Plug-in Manager for an update state
+function UpdateChecker.getUpdateStatusLabel(state)
+    if state == "dev" then
+        return "Development build\nUpdate check disabled" -- own line: keeps the header column narrow
+    elseif state == "available" then
+        return string.format("Update available: %s", tostring(prefs.latestVersion))
+    elseif state == "uptodate" then
+        return "Up to date"
+    end
+    return "Not checked yet"
 end
 
 return UpdateChecker

@@ -62,8 +62,8 @@ end
 -- DIALOG LIFECYCLE
 -- *************************************************
 function PluginInfoDialogSections.startDialog(propertyTable)
-    -- Initialize update status
-    propertyTable.updateStatus = UpdateChecker.getUpdateStatus()
+    -- Initialize update state (stable code; its label is derived for display)
+    propertyTable.updateState = UpdateChecker.getUpdateState()
 
     -- Initialize debug preferences
     if prefs.debugEnabled == nil then
@@ -140,27 +140,32 @@ function PluginInfoDialogSections.sectionsForTopOfDialog(f, propertyTable)
                                 width = 250,
                             },
 
-                            -- Version @ UpdateStatus on one line, red if not up to date
+                            -- Version @ UpdateStatus, red if not up to date. Wraps at the title width:
+                            -- a longer (translated) status would widen this column and push the
+                            -- credits column out of the frame (#25)
                             f:view {
                                 bind_to_object = propertyTable,
                                 f:static_text {
                                     title = LrView.bind {
-                                        key = 'updateStatus',
+                                        key = 'updateState',
                                         transform = function(value)
-                                            return pluginVersion .. "  @  " .. (value or "")
+                                            return pluginVersion .. "  @  " .. UpdateChecker.getUpdateStatusLabel(value)
                                         end,
                                     },
                                     font = "<system/small>",
                                     text_color = LrView.bind {
-                                        key = 'updateStatus',
+                                        key = 'updateState',
                                         transform = function(value)
-                                            if value and value ~= "Up to date" then
+                                            -- Test the state, never the (translatable) label (#26)
+                                            if value and value ~= "uptodate" then
                                                 return LrColor(0.8, 0, 0)
                                             end
                                             return LrColor(0.5, 0.5, 0.5)
                                         end,
                                     },
                                     alignment = 'left',
+                                    width = 250,
+                                    height_in_lines = -1,
                                 },
                             },
                         },

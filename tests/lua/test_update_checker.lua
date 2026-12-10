@@ -2,7 +2,7 @@
     Tests for UpdateChecker version logic (issue #6).
     Run from the repository root:
         luajit tests/lua/test_update_checker.lua
-    Lightroom globals are stubbed; only pure functions and getUpdateStatus are exercised.
+    Lightroom globals are stubbed; only pure functions, getUpdateState and getUpdateStatusLabel are exercised.
 ]]
 
 -- Lightroom / plugin globals stubs
@@ -56,18 +56,24 @@ check("0.0.0 is dev", dev({ major = 0, minor = 0, revision = 0 }), true)
 check("3.0.0 is not dev", dev({ major = 3, minor = 0, revision = 0 }), false)
 check("0.0.1 is not dev", dev({ major = 0, minor = 0, revision = 1 }), false)
 
--- getUpdateStatus
+-- getUpdateState (stable codes, tested by the Plug-in Manager colour) + getUpdateStatusLabel
 versionInfo = { major = 0, minor = 0, revision = 0 }
 pluginVersion = "0.0.0"
 prefs.latestVersion = "v3.0.1"
-check("status dev build", UC.getUpdateStatus(), "Development build - update check disabled")
+check("state dev build", UC.getUpdateState(), "dev")
+check("label dev build", UC.getUpdateStatusLabel("dev"), "Development build\nUpdate check disabled")
 
 versionInfo = { major = 3, minor = 0, revision = 0 }
 pluginVersion = "3.0.0"
 prefs.latestVersion = "v3.0.1"
-check("status update available", UC.getUpdateStatus(), "Update available: v3.0.1")
+check("state update available", UC.getUpdateState(), "available")
+check("label update available", UC.getUpdateStatusLabel("available"), "Update available: v3.0.1")
 prefs.latestVersion = "20260121.1"
-check("status old date tag is up to date", UC.getUpdateStatus(), "Up to date")
+check("state old date tag is up to date", UC.getUpdateState(), "uptodate")
+check("label up to date", UC.getUpdateStatusLabel("uptodate"), "Up to date")
+prefs.latestVersion = nil
+check("state not checked", UC.getUpdateState(), "unchecked")
+check("label not checked", UC.getUpdateStatusLabel("unchecked"), "Not checked yet")
 
 print(string.format("%d/%d passed, %d failure(s)", total - failures, total, failures))
 if failures > 0 then os.exit(1) end
