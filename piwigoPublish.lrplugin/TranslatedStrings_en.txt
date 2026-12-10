@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Plugin Localization - EN
 -- Generated: 2026-12-09 00:01:36
--- Total keys: 576
+-- Total keys: 575
 -- SOURCE: Extractor
 -- =============================================================================
 
@@ -245,7 +245,6 @@
 "$$$/Piwigo/PiwigoAPI/Process2=to process"
 "$$$/Piwigo/PiwigoAPI/PwgCategoriesSetsortorderFailedColon=pwg.categories.setSortOrder failed:"
 "$$$/Piwigo/PiwigoAPI/ReorderAlbums=to reorder albums"
-"$$$/Piwigo/PiwigoAPI/S=%s+$"
 "$$$/Piwigo/PiwigoAPI/SCollectionSetsProcessed=%s collection sets processed"
 "$$$/Piwigo/PiwigoAPI/SNewCollectionsS=%s new collections, %s new collection sets, %s existing, %s errors"
 "$$$/Piwigo/PiwigoAPI/ServerPluginDetected=Server plugin: ^1 detected"

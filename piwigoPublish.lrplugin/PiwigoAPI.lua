@@ -3485,7 +3485,7 @@ function PiwigoAPI.httpPostMultiPart(propertyTable, params)
             -- no HTTP status: network error reported by LrHttp (httpHeaders.error)
             local netErr = httpHeaders and httpHeaders.error or {}
             postResponse.statusMsg = LOC "$$$/Piwigo/PiwigoAPI/NetworkError=Network error" .. " " .. tostring(netErr.nativeCode or netErr.errorCode or "?") ..
-                " - " .. (tostring(netErr.name or LOC "$$$/Piwigo/PiwigoAPI/NoResponseFromServer=no response from server"):gsub(LOC "$$$/Piwigo/PiwigoAPI/S=%s+$", ""))
+                " - " .. (tostring(netErr.name or LOC "$$$/Piwigo/PiwigoAPI/NoResponseFromServer=no response from server"):gsub("%s+$", ""))
         end
         return postResponse
     end

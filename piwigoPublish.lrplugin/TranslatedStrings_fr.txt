@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Plugin Localization - FR
 -- Generated: 2026-12-09 00:01:36
--- Total keys: 576
+-- Total keys: 575
 -- Source: SYNC
 -- =============================================================================
 
@@ -252,7 +252,6 @@
 "$$$/Piwigo/PiwigoAPI/PwgCategoriesSetsortorderFailedColon=pwg.categories.setSortOrder a échoué :"
 "$$$/Piwigo/PiwigoAPI/ReorderAlbums=pour réordonner les albums"
 -- [NEW] À traduire
-"$$$/Piwigo/PiwigoAPI/S=%s+$"
 "$$$/Piwigo/PiwigoAPI/SCollectionSetsProcessed=%s ensembles de collections traités"
 "$$$/Piwigo/PiwigoAPI/SNewCollectionsS=%s nouvelles collections, %s nouveaux ensembles de collections, %s existants, %s erreurs"
 "$$$/Piwigo/PiwigoAPI/ServerPluginDetected=Plugin serveur détecté : ^1"
