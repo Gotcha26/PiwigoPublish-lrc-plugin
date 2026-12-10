@@ -3728,23 +3728,24 @@ end
 function PiwigoAPI.refreshServerPluginStatus(propertyTable, forceRefresh)
     local effectivePT, originalPT = utils.getEffectivePropertyTable(propertyTable)
 
-    if not effectivePT.Connected then
-        effectivePT.ServerPluginAvailable = false
-        effectivePT.ServerPluginStatus = LOC "$$$/Piwigo/PiwigoAPI/ServerPluginUnavailableNot=Server plugin: unavailable (not connected)"
+    -- #29: write through originalPT first. In the dialog it is the observable table: a value
+    -- already put in "< contents >" would not be seen as a change, and the UI not refreshed.
+    local function publish(available, statusText)
+        originalPT.ServerPluginAvailable = available
+        originalPT.ServerPluginStatus = statusText
         if originalPT ~= effectivePT then
-            originalPT.ServerPluginAvailable = false
-            originalPT.ServerPluginStatus = LOC "$$$/Piwigo/PiwigoAPI/ServerPluginUnavailableNot=Server plugin: unavailable (not connected)"
+            effectivePT.ServerPluginAvailable = available
+            effectivePT.ServerPluginStatus = statusText
         end
+    end
+
+    if not effectivePT.Connected then
+        publish(false, LOC "$$$/Piwigo/PiwigoAPI/ServerPluginUnavailableNot=Server plugin: unavailable (not connected)")
         return false
     end
 
     local available = PiwigoAPI.hasPiwigoPublishServerPlugin(propertyTable, forceRefresh)
-    effectivePT.ServerPluginAvailable = available
-    effectivePT.ServerPluginStatus = PiwigoAPI.serverPluginStatusText(effectivePT, available)
-    if originalPT ~= effectivePT then
-        originalPT.ServerPluginAvailable = effectivePT.ServerPluginAvailable
-        originalPT.ServerPluginStatus = effectivePT.ServerPluginStatus
-    end
+    publish(available, PiwigoAPI.serverPluginStatusText(effectivePT, available))
 
     return available
 end
