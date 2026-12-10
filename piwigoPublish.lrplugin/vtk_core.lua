@@ -108,10 +108,10 @@ function vtk_core.checkServerSupport(propertyTable, videoPhotos, batchVideoCount
         end
         if batchVideoCount >= batchTotalCount then
             log:info("vtk_core.checkServerSupport - batch contained only videos, all disabled")
-            LrDialogs.message("Video Publishing Disabled",
-                "Video inclusion is disabled in this publish service settings.\n\n"
-                .. "Enable 'Include video files' in the Video section to publish videos.\n\n"
-                .. "No photos to publish in this batch.",
+            LrDialogs.message(LOC "$$$/Piwigo/vtk_core/VideoPublishingDisabled=Video Publishing Disabled",
+                LOC "$$$/Piwigo/vtk_core/VideoInclusionDisabled=Video inclusion is disabled in this publish service settings.\n\n"
+                .. LOC "$$$/Piwigo/vtk_core/EnableIncludeVideoFiles=Enable 'Include video files' in the Video section to publish videos.\n\n"
+                .. LOC "$$$/Piwigo/vtk_core/NoPhotosPublish=No photos to publish in this batch.",
                 "info")
             PWStatusManager.setRenderPhotos(publishService, false)
             return videoUploadBlocked, serverMaxBytes, companionAvailable, true  -- true = abort
@@ -204,14 +204,14 @@ function vtk_core.checkServerSupport(propertyTable, videoPhotos, batchVideoCount
                 and ("Video upload is not authorized:\n\n" .. table.concat(warnings, "\n") .. "\n\nNo photos to publish in this batch.")
                 or "Video inclusion is disabled in this publish service settings.\n\nNo photos to publish in this batch."
             log:info("vtk_core.checkServerSupport - batch contained only videos, all blocked")
-            LrDialogs.message("Video Upload Blocked", reason, "critical")
+            LrDialogs.message(LOC "$$$/Piwigo/vtk_core/VideoUploadBlocked=Video Upload Blocked", reason, "critical")
             PWStatusManager.setRenderPhotos(publishService, false)
             return videoUploadBlocked, serverMaxBytes, companionAvailable, true  -- abort
         else
             local reason = (#warnings > 0)
                 and ("Video upload is not authorized:\n\n" .. table.concat(warnings, "\n") .. "\n\n" .. batchVideoCount .. " video(s) skipped.\nPhotos will still be published.")
                 or ("Video inclusion is disabled.\n\n" .. batchVideoCount .. " video(s) skipped.\nPhotos will still be published.")
-            LrDialogs.message("Video Upload Blocked", reason, "critical")
+            LrDialogs.message(LOC "$$$/Piwigo/vtk_core/VideoUploadBlocked=Video Upload Blocked", reason, "critical")
         end
     else
         -- Per-file size check (only when VTK is disabled)
@@ -238,19 +238,19 @@ function vtk_core.checkServerSupport(propertyTable, videoPhotos, batchVideoCount
             end
             if #oversizedVideos > 0 then
                 local limitMB = string.format("%.1f", serverMaxBytes / (1024*1024))
-                LrDialogs.message("Video Too Large",
-                    "The following video(s) exceed the server upload limit (" .. limitMB .. " MB):\n\n"
+                LrDialogs.message(LOC "$$$/Piwigo/vtk_core/VideoTooLarge=Video Too Large",
+                    LOC "$$$/Piwigo/vtk_core/FollowingVideoSExceed=The following video(s) exceed the server upload limit (" .. limitMB .. " " .. LOC "$$$/Piwigo/vtk_core/MbColon=MB):\n\n"
                     .. "- " .. table.concat(oversizedVideos, "\n- ")
-                    .. "\n\nThese videos will be skipped. Other files will still be published.",
+                    .. LOC "$$$/Piwigo/vtk_core/TheseVideosSkippedOther=\n\nThese videos will be skipped. Other files will still be published.",
                     "warning")
             end
         end
 
         if #warnings > 0 then
             local warningText = table.concat(warnings, "\n")
-            LrDialogs.message("Video Support Warning",
-                "Issues detected on your Piwigo server:\n\n" .. warningText ..
-                "\n\nVideo upload will proceed.",
+            LrDialogs.message(LOC "$$$/Piwigo/vtk_core/VideoSupportWarning=Video Support Warning",
+                LOC "$$$/Piwigo/vtk_core/IssuesDetectedYourPiwigoColon=Issues detected on your Piwigo server:\n\n" .. warningText ..
+                LOC "$$$/Piwigo/vtk_core/VideoUploadProceed=\n\nVideo upload will proceed.",
                 "warning")
         end
     end
@@ -374,10 +374,10 @@ function vtk_core.runBatch(videoPhotos, batchVideoCount, propertyTable, collecti
     progressScope:setCaption("Video Toolkit — Processing " .. batchVideoCount .. " video(s)...")
 
     LrDialogs.message(
-        "Video Toolkit — Processing",
-        "Video Toolkit is about to process " .. batchVideoCount .. " video(s).\n\n"
-        .. "HDR videos will be transcoded to SDR — this can take several minutes per video.\n\n"
-        .. "Lightroom will appear frozen during processing. Please wait.",
+        LOC "$$$/Piwigo/vtk_core/VideoToolkitProcessing=Video Toolkit — Processing",
+        LOC "$$$/Piwigo/vtk_core/VideoToolkitAboutProcess=Video Toolkit is about to process" .. " " .. batchVideoCount .. " " .. LOC "$$$/Piwigo/vtk_core/VideoS=video(s).\n\n"
+        .. LOC "$$$/Piwigo/vtk_core/HdrVideosTranscoded=HDR videos will be transcoded to SDR — this can take several minutes per video.\n\n"
+        .. LOC "$$$/Piwigo/vtk_core/LightroomAppearFrozenDuring=Lightroom will appear frozen during processing. Please wait.",
         "info")
 
     -- #16: transcoding may run far longer than the busy-lock heartbeat delay. Run it in a side
@@ -467,8 +467,8 @@ function vtk_core.runBatch(videoPhotos, batchVideoCount, propertyTable, collecti
     else
         local reason = (vtkOutput and vtkOutput.status) or "no output"
         log:warn("vtk_core.runBatch - VTK failed: " .. reason)
-        LrDialogs.message("Video Toolkit Error",
-            "Video Toolkit failed.\n\nCheck the plugin log for details.\n\nVideos will be skipped.",
+        LrDialogs.message(LOC "$$$/Piwigo/vtk_core/VideoToolkitError=Video Toolkit Error",
+            LOC "$$$/Piwigo/vtk_core/VideoToolkitFailedCheck=Video Toolkit failed.\n\nCheck the plugin log for details.\n\nVideos will be skipped.",
             "critical")
     end
 
@@ -618,11 +618,11 @@ function vtk_core.uploadVariants(vtkResults, propertyTable, collectionSettings,
     end
 
     if #vtkFailedVideos > 0 then
-        LrDialogs.message("Video Toolkit — Processing Errors",
-            #vtkFailedVideos .. " video(s) could not be processed by the Video Toolkit "
-            .. "and were skipped:\n\n"
+        LrDialogs.message(LOC "$$$/Piwigo/vtk_core/VideoToolkitProcessingErrors=Video Toolkit — Processing Errors",
+            #vtkFailedVideos .. " " .. LOC "$$$/Piwigo/vtk_core/VideoSCouldProcessed=video(s) could not be processed by the Video Toolkit" .. " "
+            .. LOC "$$$/Piwigo/vtk_core/SkippedColon=and were skipped:\n\n"
             .. table.concat(vtkFailedVideos, "\n\n")
-            .. "\n\nCheck the Video Toolkit log for details.",
+            .. LOC "$$$/Piwigo/vtk_core/CheckVideoToolkitLog=\n\nCheck the Video Toolkit log for details.",
             "warning")
     end
 end

@@ -209,16 +209,16 @@ end
 -- Video preset override per collection (Video Toolkit)
 local function buildVideoPresetUI(f, bind, collectionSettings)
     local vtkPresetItems = {
-        { title = "Use service default",   value = "" },
-        { title = "Small (480p)",          value = "small" },
-        { title = "Medium (720p)",         value = "medium" },
-        { title = "Large (1080p)",         value = "large" },
-        { title = "XLarge (1440p)",        value = "xlarge" },
-        { title = "XXL (2160p)",           value = "xxl" },
-        { title = "Origin (no transcode)", value = "origin" },
+        { title = LOC "$$$/Piwigo/PublishTask/UseServiceDefault=Use service default",   value = "" },
+        { title = LOC "$$$/Piwigo/PublishTask/SmallP=Small (480p)",          value = "small" },
+        { title = LOC "$$$/Piwigo/PublishTask/MediumP=Medium (720p)",         value = "medium" },
+        { title = LOC "$$$/Piwigo/PublishTask/LargeP=Large (1080p)",         value = "large" },
+        { title = LOC "$$$/Piwigo/PublishTask/XlargeP=XLarge (1440p)",        value = "xlarge" },
+        { title = LOC "$$$/Piwigo/PublishTask/XxlP=XXL (2160p)",           value = "xxl" },
+        { title = LOC "$$$/Piwigo/PublishTask/OriginNoTranscode=Origin (no transcode)", value = "origin" },
     }
     return f:group_box {
-        title = "Video Preset Override",
+        title = LOC "$$$/Piwigo/PublishTask/VideoPresetOverride=Video Preset Override",
         font = "<system/bold>",
         size = 'regular',
         fill_horizontal = 1,
@@ -227,14 +227,14 @@ local function buildVideoPresetUI(f, bind, collectionSettings)
         f:row {
             fill_horizontal = 1,
             f:static_text {
-                title = "Video preset:",
+                title = LOC "$$$/Piwigo/PublishTask/VideoPresetColon=Video preset:",
                 font = "<system>",
                 alignment = 'right',
             },
             f:popup_menu {
                 value = bind 'vtkPresetOverride',
                 items = vtkPresetItems,
-                tooltip = "Override the service-level video preset for this album only. 'Use service default' keeps the global setting.",
+                tooltip = LOC "$$$/Piwigo/PublishTask/OverrideServiceLevelVideo=Override the service-level video preset for this album only. 'Use service default' keeps the global setting.",
             },
         },
         f:spacer { height = 2 },
@@ -248,8 +248,8 @@ function PublishTask.viewForCollectionSettings(f, publishSettings, info)
     local thisName = info.name or ""
     if string.sub(thisName, 1, 1) == "[" and string.sub(thisName, -1) == "]" then
         LrDialogs.message(
-            "Edit Piwigo Album",
-            "Cannot edit special collection " .. thisName .. " created by Piwigo Publisher plugin",
+            LOC "$$$/Piwigo/PublishTask/EditPiwigoAlbum=Edit Piwigo Album",
+            LOC "$$$/Piwigo/PublishTask/CannotEditSpecialCollection=Cannot edit special collection" .. " " .. thisName .. " " .. LOC "$$$/Piwigo/PublishTask/CreatedByPiwigoPublisher=created by Piwigo Publisher plugin",
             "info"
         )
         return false
@@ -373,8 +373,8 @@ function PublishTask.updateCollectionSettings(publishSettings, info)
             Collection:setRemoteUrl(publishSettings.host .. "/index.php?/category/" .. callStatus.newCatId)
         end, { timeout = 120 })
         LrDialogs.message(
-            "New Piwigo Album",
-            "New Piwigo Album " .. metaData.name .. " created with Piwigo Cat Id " .. callStatus.newCatId,
+            LOC "$$$/Piwigo/PublishTask/NewPiwigoAlbum=New Piwigo Album",
+            LOC "$$$/Piwigo/PublishTask/NewPiwigoAlbum=New Piwigo Album" .. " " .. metaData.name .. " " .. LOC "$$$/Piwigo/PublishTask/CreatedWithPiwigoCat=created with Piwigo Cat Id" .. " " .. callStatus.newCatId,
             "info"
         )
     end
@@ -512,8 +512,8 @@ function PublishTask.updateCollectionSetSettings(publishSettings, info)
             Collection:setRemoteUrl(publishSettings.host .. "/index.php?/category/" .. callStatus.newCatId)
         end, { timeout = 120 })
         LrDialogs.message(
-            "New Piwigo Album",
-            "New Piwigo Album " .. metaData.name .. " created with id " .. callStatus.newCatId,
+            LOC "$$$/Piwigo/PublishTask/NewPiwigoAlbum=New Piwigo Album",
+            LOC "$$$/Piwigo/PublishTask/NewPiwigoAlbum=New Piwigo Album" .. " " .. metaData.name .. " " .. LOC "$$$/Piwigo/PublishTask/CreatedWithId=created with id" .. " " .. callStatus.newCatId,
             "info"
         )
     end
@@ -553,7 +553,7 @@ function PublishTask.reparentPublishedCollection(publishSettings, info)
     -- throws; it used to run in a separate task, and Lightroom kept moves that Piwigo refused.
     local thisName = info.name
     if string.sub(thisName, 1, 1) == "[" and string.sub(thisName, -1) == "]" then
-        LrErrors.throwUserError("Cannot re-parent a special collection")
+        LrErrors.throwUserError(LOC "$$$/Piwigo/PublishTask/CannotReParentSpecial=Cannot re-parent a special collection")
     end
 
     local myCat = info.remoteId
@@ -572,8 +572,8 @@ function PublishTask.reparentPublishedCollection(publishSettings, info)
     else
         parentCat = allParents[#allParents].remoteCollectionId
         if utils.nilOrEmpty(parentCat) then
-            LrErrors.throwUserError("Cannot move " .. tostring(thisName) .. ": the destination " ..
-                tostring(allParents[#allParents].name) .. " has no Piwigo album.")
+            LrErrors.throwUserError(LOC "$$$/Piwigo/PublishTask/CannotMove=Cannot move" .. " " .. tostring(thisName) .. LOC "$$$/Piwigo/PublishTask/Destination=: the destination" .. " " ..
+                tostring(allParents[#allParents].name) .. " " .. LOC "$$$/Piwigo/PublishTask/NoPiwigoAlbum=has no Piwigo album.")
         end
     end
 
@@ -582,11 +582,11 @@ function PublishTask.reparentPublishedCollection(publishSettings, info)
             return PiwigoAPI.pwCategoriesMove(publishSettings, info, myCat, parentCat, {})
         end)
     if not ok then
-        LrErrors.throwUserError("Error moving album: " .. tostring(callStatus))
+        LrErrors.throwUserError(LOC "$$$/Piwigo/PublishTask/ErrorMovingAlbumColon=Error moving album:" .. " " .. tostring(callStatus))
     end
     if not callStatus.status then
-        LrErrors.throwUserError("Error moving album: " ..
-            (utils.nilOrEmpty(callStatus.statusMsg) and "unknown error" or callStatus.statusMsg))
+        LrErrors.throwUserError(LOC "$$$/Piwigo/PublishTask/ErrorMovingAlbumColon=Error moving album:" .. " " ..
+            (utils.nilOrEmpty(callStatus.statusMsg) and LOC "$$$/Piwigo/PiwigoAPI/UnknownError2=unknown error" or callStatus.statusMsg))
     end
 end
 
@@ -627,13 +627,13 @@ function PublishTask.renamePublishedCollection(publishSettings, info)
     end
     local serviceId = publishService.localIdentifier
     if string.sub(oldName, 1, 1) == "[" and string.sub(oldName, -1) == "]" then
-        callStatus.statusMsg = "Cannot re-name a special collection"
+        callStatus.statusMsg = LOC "$$$/Piwigo/PublishTask/CannotReNameSpecial=Cannot re-name a special collection"
     else
         if utils.nilOrEmpty(remoteId) then
-            callStatus.statusMsg = "no album found on Piwigo"
+            callStatus.statusMsg = LOC "$$$/Piwigo/PublishTask/NoAlbumFoundPiwigo=no album found on Piwigo"
         else
             if PWStatusManager.isPiwigoBusy() then
-                callStatus.statusMsg = "Piwigo Publisher is busy. Please try later."
+                callStatus.statusMsg = LOC "$$$/Piwigo/PublishTask/PiwigoPublisherBusyPlease=Piwigo Publisher is busy. Please try later."
             else
                 callStatus = PiwigoAPI.pwCategoriesSetinfo(publishSettings, info, metaData)
             end
@@ -667,8 +667,8 @@ function PublishTask.renamePublishedCollection(publishSettings, info)
             end)
         end)
         LrDialogs.message(
-            "Rename Failed",
-            "The Piwigo rename failed (" .. callStatus.statusMsg .. ").\nThe collection name has been reverted.",
+            LOC "$$$/Piwigo/PublishTask/RenameFailed=Rename Failed",
+            LOC "$$$/Piwigo/PublishTask/PiwigoRenameFailed=The Piwigo rename failed (" .. callStatus.statusMsg .. LOC "$$$/Piwigo/PublishTask/CollectionNameReverted=).\nThe collection name has been reverted.",
             "warning"
         )
     end
@@ -785,7 +785,7 @@ function PublishTask.deletePublishedCollection(publishSettings, info)
         publishService = publishService
     }
     if utils.nilOrEmpty(catToDelete) then
-        LrDialogs.message("Delete Album", "This collection has no associated Piwigo album to delete.", "warning")
+        LrDialogs.message(LOC "$$$/Piwigo/PublishTask/DeleteAlbum=Delete Album", LOC "$$$/Piwigo/PublishTask/CollectionNoAssociatedPiwigo=This collection has no associated Piwigo album to delete.", "warning")
         return true
     end
 
@@ -794,11 +794,11 @@ function PublishTask.deletePublishedCollection(publishSettings, info)
     -- of them (two collections linked to one album, a sub-album moved elsewhere in Lightroom,
     -- another service on the same gallery). Lightroom reverts the delete when this throws.
     if not PiwigoAPI.login(publishSettings) then
-        LrErrors.throwUserError("Cannot connect to Piwigo to delete album " .. tostring(catToDelete))
+        LrErrors.throwUserError(LOC "$$$/Piwigo/PublishTask/CannotConnectPiwigoDelete=Cannot connect to Piwigo to delete album" .. " " .. tostring(catToDelete))
     end
     local gotCats, albumsToDelete, getError = PiwigoAPI.pwCategoriesGet(publishSettings, catToDelete, true)
     if not gotCats then
-        LrErrors.throwUserError("Cannot read album " .. tostring(catToDelete) .. " from Piwigo: " ..
+        LrErrors.throwUserError(LOC "$$$/Piwigo/PublishTask/CannotReadAlbum=Cannot read album" .. " " .. tostring(catToDelete) .. " " .. LOC "$$$/Piwigo/PublishTask/FromPiwigoColon=from Piwigo:" .. " " ..
             tostring(getError))
     end
     local albumNames = {} -- album id (string) -> name, for this album and its sub-albums
@@ -824,9 +824,9 @@ function PublishTask.deletePublishedCollection(publishSettings, info)
         local thisAlbum = '"' .. (albumNames[tostring(catToDelete)] or "") .. '" (' .. tostring(catToDelete) .. ")"
         log:info("PublishTask.deletePublishedCollection - keeping Piwigo album " .. thisAlbum ..
             ", albums still used by other collections:\n" .. table.concat(lines, "\n"))
-        LrDialogs.message("Piwigo album kept",
-            "The collection " .. tostring(thisName) .. " is deleted in Lightroom only. Its Piwigo album " ..
-            thisAlbum .. " and all its sub-albums are kept, because other collections still use them:\n" ..
+        LrDialogs.message(LOC "$$$/Piwigo/PublishTask/PiwigoAlbumKept=Piwigo album kept",
+            LOC "$$$/Piwigo/PublishTask/Collection=The collection" .. " " .. tostring(thisName) .. " " .. LOC "$$$/Piwigo/PublishTask/DeletedLightroomOnlyIts=is deleted in Lightroom only. Its Piwigo album" .. " " ..
+            thisAlbum .. " " .. LOC "$$$/Piwigo/PublishTask/AllItsSubAlbumsColon=and all its sub-albums are kept, because other collections still use them:\n" ..
             table.concat(listed, "\n"),
             "warning")
         return true
@@ -837,11 +837,11 @@ function PublishTask.deletePublishedCollection(publishSettings, info)
             return PiwigoAPI.pwCategoriesDelete(publishSettings, info, metaData, { status = false })
         end)
     if not ok then
-        LrErrors.throwUserError("Cannot delete Piwigo album " .. tostring(catToDelete) .. ": " .. tostring(delStatus))
+        LrErrors.throwUserError(LOC "$$$/Piwigo/PublishTask/CannotDeletePiwigoAlbum=Cannot delete Piwigo album" .. " " .. tostring(catToDelete) .. ": " .. tostring(delStatus))
     end
     if not delStatus.status then
-        LrErrors.throwUserError("Cannot delete Piwigo album " .. tostring(catToDelete) .. ": " ..
-            (utils.nilOrEmpty(delStatus.statusMsg) and "unknown error" or delStatus.statusMsg))
+        LrErrors.throwUserError(LOC "$$$/Piwigo/PublishTask/CannotDeletePiwigoAlbum=Cannot delete Piwigo album" .. " " .. tostring(catToDelete) .. ": " ..
+            (utils.nilOrEmpty(delStatus.statusMsg) and LOC "$$$/Piwigo/PiwigoAPI/UnknownError2=unknown error" or delStatus.statusMsg))
     end
     return true
 end

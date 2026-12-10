@@ -1720,7 +1720,7 @@ end
 function utils.pwBusyMessage(callingFunction, displayFunction)
     -- display Piwigo Busy message
 
-    LrDialogs.message("Piwigo Publisher is busy. Please try " .. displayFunction .. " later.")
+    LrDialogs.message(LOC "$$$/Piwigo/utils/PiwigoPublisherBusyPlease=Piwigo Publisher is busy. Please try" .. " " .. displayFunction .. " " .. LOC "$$$/Piwigo/utils/Later=later.")
 end
 
 -- *************************************************
@@ -1840,7 +1840,7 @@ function utils.convertCollectionToSet(catalog, publishService, selectedCollectio
     if selectedCollection == nil then
         log:info("convertCollectionToSet - No collection selected.")
         if not silent then
-            LrDialogs.message("No collection selected.", "", "warning")
+            LrDialogs.message(LOC "$$$/Piwigo/utils/NoCollectionSelected=No collection selected.", "", "warning")
         end
 
         return false
@@ -1850,7 +1850,7 @@ function utils.convertCollectionToSet(catalog, publishService, selectedCollectio
 
         log:info("convertCollectionToSet - Selected item is a " .. selectedCollection.type() .. " - must be a published collection.")
         if not silent then
-            LrDialogs.message("Selected item is not a published collection.", "", "warning")
+            LrDialogs.message(LOC "$$$/Piwigo/utils/SelectedItemPublished=Selected item is not a published collection.", "", "warning")
         end
         return false
     end
@@ -1871,7 +1871,7 @@ function utils.convertCollectionToSet(catalog, publishService, selectedCollectio
     if not newCollSet then
         log:info("convertCollectionToSet - Can't create new collection set " .. selCollName)
         if not silent then
-            LrDialogs.message("CollToSet - Can't create new collection set " .. selCollName, "", "warning")
+            LrDialogs.message(LOC "$$$/Piwigo/utils/ColltosetTCreateNew=CollToSet - Can't create new collection set" .. " " .. selCollName, "", "warning")
         end
         return false
     end

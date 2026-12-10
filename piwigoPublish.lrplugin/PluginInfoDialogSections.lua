@@ -109,7 +109,7 @@ function PluginInfoDialogSections.sectionsForTopOfDialog(f, propertyTable)
         -- ===================================
         {
             bind_to_object = propertyTable,
-            title = "Plug-in Info",
+            title = LOC "$$$/Piwigo/PluginInfoDialogSections/PlugInfo=Plug-in Info",
             synopsis = "Piwigo Publisher Plugin  •  Version " .. pluginVersion,
             fill = 1,
             spacing = f:control_spacing(),
@@ -134,7 +134,7 @@ function PluginInfoDialogSections.sectionsForTopOfDialog(f, propertyTable)
                             spacing = f:label_spacing(),
 
                             f:static_text {
-                                title = "Piwigo Publisher",
+                                title = LOC "$$$/Piwigo/Info/PiwigoPublisher=Piwigo Publisher",
                                 font = "<system/bold>",
                                 alignment = 'left',
                                 width = 250,
@@ -173,7 +173,7 @@ function PluginInfoDialogSections.sectionsForTopOfDialog(f, propertyTable)
 
                     f:row {
                         f:push_button {
-                            title = "Visit Plugin Page…",
+                            title = LOC "$$$/Piwigo/PluginInfoDialogSections/VisitPluginPage=Visit Plugin Page…",
                             action = function()
                                 LrHttp.openUrlInBrowser(GITHUB_URL)
                             end,
@@ -182,8 +182,8 @@ function PluginInfoDialogSections.sectionsForTopOfDialog(f, propertyTable)
 
                     f:row {
                         f:static_text {
-                            title = "Made in England with cider and cheddar cheese in Somerset,\n" ..
-                                "the Land of the Summer People.",
+                            title = LOC "$$$/Piwigo/PluginInfoDialogSections/MadeEnglandWithCider=Made in England with cider and cheddar cheese in Somerset,\n" ..
+                                LOC "$$$/Piwigo/PluginInfoDialogSections/LandSummerPeople=the Land of the Summer People.",
                             font = "<system/small>",
                             text_color = LrColor(0.5, 0.5, 0.5),
                             alignment = 'center',
@@ -203,18 +203,18 @@ function PluginInfoDialogSections.sectionsForTopOfDialog(f, propertyTable)
                     f:row {
                         spacing = f:control_spacing(),
                         f:static_text {
-                            title = "Developer:",
+                            title = LOC "$$$/Piwigo/PluginInfoDialogSections/DeveloperColon=Developer:",
                             width = share 'credit_label_width',
                             alignment = 'right',
                         },
                         f:column {
                             spacing = f:label_spacing(),
                             f:static_text {
-                                title = "Fiona Boston",
+                                title = LOC "$$$/Piwigo/PluginInfoDialogSections/FionaBoston=Fiona Boston",
                                 alignment = 'left',
                             },
                             f:static_text {
-                                title = "fiona@fbphotography.uk",
+                                title = LOC "$$$/Piwigo/PluginInfoDialogSections/FionaFbphotographyUk=fiona@fbphotography.uk",
                                 alignment = 'left',
                                 text_color = LrColor("blue"),
                                 mouse_down = function()
@@ -222,7 +222,7 @@ function PluginInfoDialogSections.sectionsForTopOfDialog(f, propertyTable)
                                 end,
                             },
                             f:push_button {
-                                title = "Visit website…",
+                                title = LOC "$$$/Piwigo/PluginInfoDialogSections/VisitWebsite=Visit website…",
                                 action = function()
                                     LrHttp.openUrlInBrowser("https://gallery.coastwisesomerset.org.uk/")
                                 end,
@@ -236,18 +236,18 @@ function PluginInfoDialogSections.sectionsForTopOfDialog(f, propertyTable)
                     f:row {
                         spacing = f:control_spacing(),
                         f:static_text {
-                            title = "Contributor:",
+                            title = LOC "$$$/Piwigo/PluginInfoDialogSections/ContributorColon=Contributor:",
                             width = share 'credit_label_width',
                             alignment = 'right',
                         },
                         f:column {
                             spacing = f:label_spacing(),
                             f:static_text {
-                                title = "Julien Moreau",
+                                title = LOC "$$$/Piwigo/PluginInfoDialogSections/JulienMoreau=Julien Moreau",
                                 alignment = 'left',
                             },
                             f:static_text {
-                                title = "contact@julien-moreau.fr",
+                                title = LOC "$$$/Piwigo/PluginInfoDialogSections/ContactJulienMoreauFr=contact@julien-moreau.fr",
                                 alignment = 'left',
                                 text_color = LrColor("blue"),
                                 mouse_down = function()
@@ -255,7 +255,7 @@ function PluginInfoDialogSections.sectionsForTopOfDialog(f, propertyTable)
                                 end,
                             },
                             f:push_button {
-                                title = "Visit website…",
+                                title = LOC "$$$/Piwigo/PluginInfoDialogSections/VisitWebsite=Visit website…",
                                 action = function()
                                     LrHttp.openUrlInBrowser("https://julien-moreau.fr")
                                 end,
@@ -271,24 +271,24 @@ function PluginInfoDialogSections.sectionsForTopOfDialog(f, propertyTable)
         -- ===================================
         {
             bind_to_object = propertyTable,
-            title = "Plug-in Preferences",
+            title = LOC "$$$/Piwigo/PluginInfoDialogSections/PlugPreferences=Plug-in Preferences",
             fill = 1,
             spacing = f:control_spacing(),
 
             -- Updates group box
             f:group_box {
-                title = "Updates ",
+                title = LOC "$$$/Piwigo/PluginInfoDialogSections/Updates=Updates" .. " ",
                 fill_horizontal = 1,
                 spacing = f:control_spacing(),
 
                 f:row {
                     f:checkbox {
                         value = bind 'checkUpdatesOnStartup',
-                        title = "Check for updates when Lightroom starts",
+                        title = LOC "$$$/Piwigo/PluginInfoDialogSections/CheckUpdatesWhenLightroom=Check for updates when Lightroom starts",
                     },
                     f:spacer { fill_horizontal = 1 },
                     f:push_button {
-                        title = "Check now",
+                        title = LOC "$$$/Piwigo/PluginInfoDialogSections/CheckNow=Check now",
                         action = function()
                             UpdateChecker.checkForUpdates(false)
                         end,
@@ -298,15 +298,15 @@ function PluginInfoDialogSections.sectionsForTopOfDialog(f, propertyTable)
 
             -- Debug logging group box
             f:group_box {
-                title = "Diagnostic Logging ",
+                title = LOC "$$$/Piwigo/PluginInfoDialogSections/DiagnosticLogging=Diagnostic Logging" .. " ",
                 fill_horizontal = 1,
                 spacing = f:control_spacing(),
 
                 f:row {
                     fill_horizontal = 1,
                     f:static_text {
-                        title = "If you experience a problem, enable logging below and reproduce the issue.\n" ..
-                            "You can then share the log with support.",
+                        title = LOC "$$$/Piwigo/PluginInfoDialogSections/YouExperienceProblemEnable=If you experience a problem, enable logging below and reproduce the issue.\n" ..
+                            LOC "$$$/Piwigo/PluginInfoDialogSections/YouThenShareLog=You can then share the log with support.",
                         width = TEXT_WIDTH,
                         height_in_lines = -1,
                         alignment = 'left',
@@ -318,7 +318,7 @@ function PluginInfoDialogSections.sectionsForTopOfDialog(f, propertyTable)
                     f:radio_button {
                         value = bind 'debugEnabled',
                         checked_value = false,
-                        title = "Logging off",
+                        title = LOC "$$$/Piwigo/PluginInfoDialogSections/LoggingOff=Logging off",
                     },
                     f:spacer { fill_horizontal = 1 },
                 },
@@ -332,14 +332,14 @@ function PluginInfoDialogSections.sectionsForTopOfDialog(f, propertyTable)
                         title = "",
                     },
                     f:static_text {
-                        title = "Logging on (to Lightroom Console unless 'Log to file' is enabled)",
+                        title = LOC "$$$/Piwigo/PluginInfoDialogSections/LoggingLightroomConsoleUnless=Logging on (to Lightroom Console unless 'Log to file' is enabled)",
                         alignment = 'left',
                         width = RADIO_TEXT_WIDTH,
                         height_in_lines = -1,
                     },
                     f:spacer { fill_horizontal = 1 },
                     f:push_button {
-                        title = "Open log file",
+                        title = LOC "$$$/Piwigo/PluginInfoDialogSections/OpenLogFile=Open log file",
                         enabled = bind 'debugEnabled',
                         action = function()
                             LrShell.revealInShell(utils.getLogfilePath())
@@ -353,7 +353,7 @@ function PluginInfoDialogSections.sectionsForTopOfDialog(f, propertyTable)
                         enabled = bind 'debugEnabled',
                     },
                     f:static_text {
-                        title = "Log to file on disk (recommended for sharing with support)",
+                        title = LOC "$$$/Piwigo/PluginInfoDialogSections/LogFileDiskRecommended=Log to file on disk (recommended for sharing with support)",
                         alignment = 'left',
                         width = TEXT_WIDTH,
                         height_in_lines = -1,
@@ -366,7 +366,7 @@ function PluginInfoDialogSections.sectionsForTopOfDialog(f, propertyTable)
                         enabled = bind 'debugEnabled',
                     },
                     f:static_text {
-                        title = "Log extra information for failed uploads (creates PiwigoPublishDebug folder on your desktop)",
+                        title = LOC "$$$/Piwigo/PluginInfoDialogSections/LogExtraInformationFailed=Log extra information for failed uploads (creates PiwigoPublishDebug folder on your desktop)",
                         alignment = 'left',
                         width = TEXT_WIDTH,
                         height_in_lines = -1,
@@ -378,33 +378,33 @@ function PluginInfoDialogSections.sectionsForTopOfDialog(f, propertyTable)
 
             -- Unsafe / developer group box
             f:group_box {
-                title = "Unsafe area — Development only ",
+                title = LOC "$$$/Piwigo/PluginInfoDialogSections/UnsafeAreaDevelopmentOnly=Unsafe area — Development only" .. " ",
                 fill_horizontal = 1,
                 spacing = f:control_spacing(),
 
                 f:row {
                     fill_horizontal = 1,
                     f:static_text {
-                        title = "Intended for plugin development and troubleshooting only.",
+                        title = LOC "$$$/Piwigo/PluginInfoDialogSections/IntendedPluginDevelopmentTroubleshooting=Intended for plugin development and troubleshooting only.",
                         fill_horizontal = 1,
                         alignment = 'left',
                         text_color = LrColor(0.85, 0.45, 0),
                     },
                     f:push_button {
-                        title = "Reset Preferences…",
+                        title = LOC "$$$/Piwigo/PluginInfoDialogSections/ResetPreferences=Reset Preferences…",
                         action = function()
                             local result = LrDialogs.confirm(
-                                "Reset Plugin Preferences",
-                                "This will delete all saved settings for this plugin.\n\n" ..
-                                "This cannot be undone.",
+                                LOC "$$$/Piwigo/PluginInfoDialogSections/ResetPluginPreferences=Reset Plugin Preferences",
+                                LOC "$$$/Piwigo/PluginInfoDialogSections/DeleteAllSavedSettings=This will delete all saved settings for this plugin.\n\n" ..
+                                LOC "$$$/Piwigo/PluginInfoDialogSections/CannotUndone=This cannot be undone.",
                                 "Reset",
                                 "Cancel"
                             )
                             if result == "ok" then
                                 resetPluginPrefs()
                                 LrDialogs.message(
-                                    "Preferences Reset",
-                                    "Plugin preferences have been cleared.",
+                                    LOC "$$$/Piwigo/PluginInfoDialogSections/PreferencesReset=Preferences Reset",
+                                    LOC "$$$/Piwigo/PluginInfoDialogSections/PluginPreferencesCleared=Plugin preferences have been cleared.",
                                     "info"
                                 )
                             end

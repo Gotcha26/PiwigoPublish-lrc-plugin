@@ -95,7 +95,7 @@ return {
             searchable = false,
             browsable = false,
             id = 'pwVideoPreset',
-            title = "Video Preset",
+            title = LOC "$$$/Piwigo/CustomMetadata/VideoPreset=Video Preset",
             version = 6
         },
     }

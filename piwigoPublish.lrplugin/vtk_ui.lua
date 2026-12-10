@@ -48,7 +48,7 @@ function vtk_ui.videoDialog(f, propertyTable)
 	-- Helper: download button (small, opens URL)
 	local function dlButton(url, tip)
 		return f:push_button {
-			title = "Download",
+			title = LOC "$$$/Piwigo/UpdateChecker/Download=Download",
 			tooltip = tip,
 			width_in_chars = 9,
 			action = function() LrHttp.openUrlInBrowser(url) end,
@@ -56,11 +56,11 @@ function vtk_ui.videoDialog(f, propertyTable)
 	end
 
 	return {
-		title = "Video Settings",
+		title = LOC "$$$/Piwigo/vtk_ui/VideoSettings=Video Settings",
 		bind_to_object = propertyTable,
 
 		f:group_box {
-			title = "Video Toolkit",
+			title = LOC "$$$/Piwigo/vtk_ui/VideoToolkit=Video Toolkit",
 			fill_horizontal = 1,
 
 			f:spacer { height = 2 },
@@ -69,20 +69,20 @@ function vtk_ui.videoDialog(f, propertyTable)
 			f:row {
 				fill_horizontal = 1,
 				f:checkbox {
-					title = "Include video files in publications",
+					title = LOC "$$$/Piwigo/vtk_ui/IncludeVideoFilesPublications=Include video files in publications",
 					fill_horizontal = 1,
 					value = bind "vtkIncludeVideo",
-					tooltip = "Include video files in publications.",
+					tooltip = LOC "$$$/Piwigo/vtk_ui/IncludeVideoFilesPublications2=Include video files in publications.",
 				},
 			},
 
 			f:row {
 				fill_horizontal = 1,
 				f:checkbox {
-					title = "Enable Video Toolkit (local transcoding)",
+					title = LOC "$$$/Piwigo/vtk_ui/EnableVideoToolkitLocal=Enable Video Toolkit (local transcoding)",
 					fill_horizontal = 1,
 					value = bind "vtkEnabled",
-					tooltip = "When enabled, videos are transcoded locally by the Video Toolkit before upload.",
+					tooltip = LOC "$$$/Piwigo/vtk_ui/WhenEnabledVideosTranscoded=When enabled, videos are transcoded locally by the Video Toolkit before upload.",
 					enabled = bind "vtkIncludeVideo",
 				},
 			},
@@ -101,28 +101,28 @@ function vtk_ui.videoDialog(f, propertyTable)
 				-- Default preset + Hardware accel on same row
 				f:row {
 					f:static_text {
-						title = "Default preset:",
+						title = LOC "$$$/Piwigo/vtk_ui/DefaultPresetColon=Default preset:",
 						alignment = 'right',
 						width = share 'vtk_label_w',
 					},
 					f:popup_menu {
 						value = bind "vtkDefaultPreset",
 						items = presetItems,
-						tooltip = "Preset applied to all videos unless overridden per collection.",
+						tooltip = LOC "$$$/Piwigo/vtk_ui/PresetAppliedAllVideos=Preset applied to all videos unless overridden per collection.",
 					},
 					f:spacer { width = 16 },
 					f:static_text {
-						title = "Hardware accel:",
+						title = LOC "$$$/Piwigo/vtk_ui/HardwareAccelColon=Hardware accel:",
 						alignment = 'right',
 					},
 					f:popup_menu {
 						value = bind "vtkHardwareAccel",
 						items = {
-							{ title = "Auto (detect GPU)", value = "auto" },
-							{ title = "CPU only (libx264)", value = "cpu" },
-							{ title = "GPU (force)", value = "gpu" },
+							{ title = LOC "$$$/Piwigo/vtk_ui/AutoDetectGpu=Auto (detect GPU)", value = "auto" },
+							{ title = LOC "$$$/Piwigo/vtk_ui/CpuOnlyLibx=CPU only (libx264)", value = "cpu" },
+							{ title = LOC "$$$/Piwigo/vtk_ui/GpuForce=GPU (force)", value = "gpu" },
 						},
-						tooltip = "GPU hardware acceleration. Auto detects the best available encoder. HDR sources always use CPU (tonemap).",
+						tooltip = LOC "$$$/Piwigo/vtk_ui/GpuHardwareAccelerationAuto=GPU hardware acceleration. Auto detects the best available encoder. HDR sources always use CPU (tonemap).",
 					},
 				},
 
@@ -131,28 +131,28 @@ function vtk_ui.videoDialog(f, propertyTable)
 				-- Poster thumbnail + Poster at on same row
 				f:row {
 					f:static_text {
-						title = "Poster thumbnail:",
+						title = LOC "$$$/Piwigo/vtk_ui/PosterThumbnailColon=Poster thumbnail:",
 						alignment = 'right',
 						width = share 'vtk_label_w',
 					},
 					f:checkbox {
-						title = "Generate poster (JPG)",
+						title = LOC "$$$/Piwigo/vtk_ui/GeneratePosterJpg=Generate poster (JPG)",
 						value = bind "vtkGeneratePoster",
-						tooltip = "Extract a JPG thumbnail from the video and upload as representative image.",
+						tooltip = LOC "$$$/Piwigo/vtk_ui/ExtractJpgThumbnailFrom=Extract a JPG thumbnail from the video and upload as representative image.",
 					},
 					f:spacer { width = 16 },
 					f:static_text {
-						title = "Poster at:",
+						title = LOC "$$$/Piwigo/vtk_ui/PosterAtColon=Poster at:",
 						alignment = 'right',
 					},
 					f:edit_field {
 						value = bind "vtkPosterTimestamp",
 						width_in_chars = 4,
-						tooltip = "Percentage of video duration for the thumbnail frame (0-95).",
+						tooltip = LOC "$$$/Piwigo/vtk_ui/PercentageVideoDuration=Percentage of video duration for the thumbnail frame (0-95).",
 						enabled = bind "vtkGeneratePoster",
 					},
 					f:static_text {
-						title = "% of duration",
+						title = LOC "$$$/Piwigo/vtk_ui/Duration=% of duration",
 						alignment = 'left',
 					},
 				},
@@ -196,7 +196,7 @@ function vtk_ui.videoDialog(f, propertyTable)
 						title = "Check Tools...",
 						width = share 'buttonwidth',
 						enabled = bind "vtkEnabled",
-						tooltip = "Run Video Toolkit to verify Python, FFmpeg and ExifTool installations.",
+						tooltip = LOC "$$$/Piwigo/vtk_ui/RunVideoToolkitVerify=Run Video Toolkit to verify Python, FFmpeg and ExifTool installations.",
 						action = function(_)
 							LrTasks.startAsyncTask(function()
 								local python     = utils.resolveTool(propertyTable.vtkPythonPath, "python")
@@ -212,20 +212,20 @@ function vtk_ui.videoDialog(f, propertyTable)
 								}
 								for _, t in ipairs(tools) do
 									if t.val and t.val ~= "" and not utils.fileExists(t.val) then
-										LrDialogs.message("Video Toolkit - Invalid Path",
-											"The configured path for " .. t.name .. " is invalid:\n" .. t.val .. "\n\nFix the path in Advanced settings, or clear the field to let the toolkit detect it automatically.", "critical")
+										LrDialogs.message(LOC "$$$/Piwigo/vtk_ui/VideoToolkitInvalidPath=Video Toolkit - Invalid Path",
+											LOC "$$$/Piwigo/vtk_ui/ConfiguredPath=The configured path for" .. " " .. t.name .. " " .. LOC "$$$/Piwigo/vtk_ui/InvalidColon=is invalid:\n" .. t.val .. LOC "$$$/Piwigo/vtk_ui/FixPathAdvancedSettings=\n\nFix the path in Advanced settings, or clear the field to let the toolkit detect it automatically.", "critical")
 										return
 									end
 								end
 
 								if not utils.fileExists(python) then
-									LrDialogs.message("Video Toolkit - Python Not Found",
-										"Python was not found at:\n" .. python .. "\n\nFix the path in Advanced settings, or clear the field for auto-detect.", "critical")
+									LrDialogs.message(LOC "$$$/Piwigo/vtk_ui/VideoToolkitPythonFound=Video Toolkit - Python Not Found",
+										LOC "$$$/Piwigo/vtk_ui/PythonFoundAtColon=Python was not found at:\n" .. python .. LOC "$$$/Piwigo/vtk_ui/FixPathAdvancedSettings2=\n\nFix the path in Advanced settings, or clear the field for auto-detect.", "critical")
 									return
 								end
 								if not utils.fileExists(toolkitPath) then
-									LrDialogs.message("Video Toolkit - Script Not Found",
-										"video_toolkit.py not found at:\n" .. toolkitPath .. "\n\nFix the path in Advanced settings, or clear the field for auto-detect.", "critical")
+									LrDialogs.message(LOC "$$$/Piwigo/vtk_ui/VideoToolkitScriptFound=Video Toolkit - Script Not Found",
+										LOC "$$$/Piwigo/vtk_ui/VideoToolkitPyFoundColon=video_toolkit.py not found at:\n" .. toolkitPath .. LOC "$$$/Piwigo/vtk_ui/FixPathAdvancedSettings2=\n\nFix the path in Advanced settings, or clear the field for auto-detect.", "critical")
 									return
 								end
 
@@ -255,13 +255,13 @@ function vtk_ui.videoDialog(f, propertyTable)
 									if not (propertyTable.vtkToolkitPath and propertyTable.vtkToolkitPath ~= "") then
 										propertyTable.vtkToolkitPath = toolkitPath
 									end
-									LrDialogs.message("Video Toolkit - OK",
-										"All tools verified and working.\n\nDetected paths have been filled in Advanced settings.", "info")
+									LrDialogs.message(LOC "$$$/Piwigo/vtk_ui/VideoToolkitOk=Video Toolkit - OK",
+										LOC "$$$/Piwigo/vtk_ui/AllToolsVerifiedWorking=All tools verified and working.\n\nDetected paths have been filled in Advanced settings.", "info")
 								else
-									LrDialogs.message("Video Toolkit - FFprobe Not Found",
-										"Python and the toolkit are working, but ffprobe was not found.\n\n"
-										.. "Install FFmpeg (includes ffprobe):\n  " .. installCmd .. "\n\n"
-										.. "Or set the FFprobe path in Advanced settings.", "critical")
+									LrDialogs.message(LOC "$$$/Piwigo/vtk_ui/VideoToolkitFfprobeFound=Video Toolkit - FFprobe Not Found",
+										LOC "$$$/Piwigo/vtk_ui/PythonToolkitWorking=Python and the toolkit are working, but ffprobe was not found.\n\n"
+										.. LOC "$$$/Piwigo/vtk_ui/InstallFfmpegIncludesFfprobeColon=Install FFmpeg (includes ffprobe):\n" .. "  " .. installCmd .. "\n\n"
+										.. LOC "$$$/Piwigo/vtk_ui/SetFfprobePath=Or set the FFprobe path in Advanced settings.", "critical")
 								end
 							end)
 						end,
@@ -284,14 +284,14 @@ function vtk_ui.videoDialog(f, propertyTable)
 
 				f:row {
 					f:static_text {
-						title = "Python:",
+						title = LOC "$$$/Piwigo/vtk_ui/PythonColon=Python:",
 						alignment = 'right',
 						width = share 'vtk_label_w',
 					},
 					f:edit_field {
 						value = bind "vtkPythonPath",
 						fill_horizontal = 1,
-						tooltip = "Full path to python.exe (leave blank for auto-detect).",
+						tooltip = LOC "$$$/Piwigo/vtk_ui/FullPathPythonExe=Full path to python.exe (leave blank for auto-detect).",
 						placeholder_string = "(auto-detect)",
 					},
 					dlButton(DL_PYTHON, "Download Python from python.org"),
@@ -299,14 +299,14 @@ function vtk_ui.videoDialog(f, propertyTable)
 
 				f:row {
 					f:static_text {
-						title = "FFmpeg:",
+						title = LOC "$$$/Piwigo/vtk_ui/FfmpegColon=FFmpeg:",
 						alignment = 'right',
 						width = share 'vtk_label_w',
 					},
 					f:edit_field {
 						value = bind "vtkFFmpegPath",
 						fill_horizontal = 1,
-						tooltip = "Full path to ffmpeg.exe (leave blank for auto-detect).",
+						tooltip = LOC "$$$/Piwigo/vtk_ui/FullPathFfmpegExe=Full path to ffmpeg.exe (leave blank for auto-detect).",
 						placeholder_string = "(auto-detect)",
 					},
 					dlButton(DL_FFMPEG, "Download FFmpeg from ffmpeg.org (includes ffprobe)"),
@@ -314,14 +314,14 @@ function vtk_ui.videoDialog(f, propertyTable)
 
 				f:row {
 					f:static_text {
-						title = "FFprobe:",
+						title = LOC "$$$/Piwigo/vtk_ui/FfprobeColon=FFprobe:",
 						alignment = 'right',
 						width = share 'vtk_label_w',
 					},
 					f:edit_field {
 						value = bind "vtkFFprobePath",
 						fill_horizontal = 1,
-						tooltip = "Full path to ffprobe.exe (leave blank for auto-detect). Included in the FFmpeg package.",
+						tooltip = LOC "$$$/Piwigo/vtk_ui/FullPathFfprobeExe=Full path to ffprobe.exe (leave blank for auto-detect). Included in the FFmpeg package.",
 						placeholder_string = "(auto-detect)",
 					},
 					dlButton(DL_FFMPEG, "Download FFmpeg from ffmpeg.org (includes ffprobe)"),
@@ -329,14 +329,14 @@ function vtk_ui.videoDialog(f, propertyTable)
 
 				f:row {
 					f:static_text {
-						title = "ExifTool:",
+						title = LOC "$$$/Piwigo/vtk_ui/ExiftoolColon=ExifTool:",
 						alignment = 'right',
 						width = share 'vtk_label_w',
 					},
 					f:edit_field {
 						value = bind "vtkExifToolPath",
 						fill_horizontal = 1,
-						tooltip = "Full path to exiftool.exe (leave blank for auto-detect, optional).",
+						tooltip = LOC "$$$/Piwigo/vtk_ui/FullPathExiftoolExe=Full path to exiftool.exe (leave blank for auto-detect, optional).",
 						placeholder_string = "(auto-detect, optional)",
 					},
 					dlButton(DL_EXIFTOOL, "Download ExifTool from exiftool.org"),
@@ -344,14 +344,14 @@ function vtk_ui.videoDialog(f, propertyTable)
 
 				f:row {
 					f:static_text {
-						title = "Presets file:",
+						title = LOC "$$$/Piwigo/vtk_ui/PresetsFileColon=Presets file:",
 						alignment = 'right',
 						width = share 'vtk_label_w',
 					},
 					f:edit_field {
 						value = bind "vtkPresetsFile",
 						fill_horizontal = 1,
-						tooltip = "Path to a custom presets.json file (leave blank for built-in presets).",
+						tooltip = LOC "$$$/Piwigo/vtk_ui/PathCustomPresetsJson=Path to a custom presets.json file (leave blank for built-in presets).",
 						placeholder_string = "(built-in presets)",
 					},
 				},

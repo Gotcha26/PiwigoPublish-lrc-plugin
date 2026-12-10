@@ -65,7 +65,7 @@ function UIHelpers.createPluginHeader(f, share, iconPath, pluginVersion)
 			f:row {
 				f:spacer { width = INDENT_PIXELS },
 				f:static_text {
-					title = "Piwigo Publisher Plugin",
+					title = LOC "$$$/Piwigo/UIHelpers/PiwigoPublisherPlugin=Piwigo Publisher Plugin",
 					font = "<system/bold>",
 					alignment = 'left',
 					width = share 'labelWidth',
@@ -74,7 +74,7 @@ function UIHelpers.createPluginHeader(f, share, iconPath, pluginVersion)
 			f:row {
 				f:spacer { width = INDENT_PIXELS },
 				f:static_text {
-					title = "Plugin Version",
+					title = LOC "$$$/Piwigo/UIHelpers/PluginVersion=Plugin Version",
 					alignment = 'left',
 				},
 				f:static_text {
@@ -93,7 +93,7 @@ end
 -- *************************************************
 function UIHelpers.createPiwigoAlbumSettingsUI(f, share, bind, collectionSettings, publishSettings)
 	return f:group_box {
-		title = "Piwigo Album Settings",
+		title = LOC "$$$/Piwigo/UIHelpers/PiwigoAlbumSettings=Piwigo Album Settings",
 		font = "<system/bold>",
 		size = 'regular',
 		fill_horizontal = 1,
@@ -105,14 +105,14 @@ function UIHelpers.createPiwigoAlbumSettingsUI(f, share, bind, collectionSetting
 
 			f:row {
 				fill_horizontal = 1,
-				f:static_text { title = "Album Description:", font = "<system>", alignment = 'right', width = share 'label_width', },
+				f:static_text { title = LOC "$$$/Piwigo/UIHelpers/AlbumDescriptionColon=Album Description:", font = LOC "$$$/Piwigo/PublishDialogSections/System=<system>", alignment = 'right', width = share 'label_width', },
 				f:edit_field {
 					enabled = bind {
 						key = 'syncAlbumDescriptions',
 						bind_to_object = publishSettings,
 					},
 					font = "<system>",
-					tooltip = "If synchronising album descriptions, description entered here will be sent to Piwigo. If not synchronising album descriptions, description entered here will be ignored.",
+					tooltip = LOC "$$$/Piwigo/UIHelpers/SynchronisingAlbumDescriptionsDescription=If synchronising album descriptions, description entered here will be sent to Piwigo. If not synchronising album descriptions, description entered here will be ignored.",
 					value = bind 'albumDescription',
 					fill_horizontal = 1,
 					width_in_chars = 70,
@@ -130,7 +130,7 @@ function UIHelpers.createPiwigoAlbumSettingsUI(f, share, bind, collectionSetting
 					width = share 'label_width',
 				},
 				f:static_text {
-					title = "Disabled: enable \"Synchronise Album Descriptions\" in the Publish Service settings to edit this field.",
+					title = LOC "$$$/Piwigo/UIHelpers/DisabledEnableSynchroniseAlbum=Disabled: enable \"Synchronise Album Descriptions\" in the Publish Service settings to edit this field.",
 					font = "<system/small>",
 					text_color = LrColor(0.8, 0.4, 0),
 					visible = bind {
@@ -155,11 +155,11 @@ function UIHelpers.createPiwigoAlbumSettingsUI(f, share, bind, collectionSetting
 				},
 				f:checkbox {
 					title = "",
-					tooltip = "If checked, this album will be private on Piwigo",
+					tooltip = LOC "$$$/Piwigo/UIHelpers/CheckedAlbum=If checked, this album will be private on Piwigo",
 					value = bind 'albumPrivate',
 				},
 				f:static_text {
-					title = "Album is Private",
+					title = LOC "$$$/Piwigo/UIHelpers/AlbumPrivate=Album is Private",
 					font = "<system>",
 				}
 			},
@@ -174,9 +174,9 @@ function UIHelpers.createPiwigoAlbumSettingsUI(f, share, bind, collectionSetting
 					width = share 'label_width',
 				},]]
 				f:checkbox {
-					title = "Enable Custom Export Settings for this Album",
+					title = LOC "$$$/Piwigo/UIHelpers/EnableCustomExportSettings=Enable Custom Export Settings for this Album",
 					font = "<system>",
-					tooltip = "If checked, settings entered below will override the defaults set in Publish Settings for this album",
+					tooltip = LOC "$$$/Piwigo/UIHelpers/CheckedSettingsEnteredBelow=If checked, settings entered below will override the defaults set in Publish Settings for this album",
 					value = bind 'enableCustom',
 					enabled = bind {
 						key = 'PWP_customAlbumSettings',
@@ -212,7 +212,7 @@ function UIHelpers.createKeywordFilteringFields(f, bind, options)
 
 	local exclusionColDef = {
 		f:static_text {
-			title = "Exclusion Rules\n(keywords matching these rules will not be sent to Piwigo)",
+			title = LOC "$$$/Piwigo/UIHelpers/ExclusionRulesKeywordsMatching=Exclusion Rules\n(keywords matching these rules will not be sent to Piwigo)",
 			font = "<system/bold>",
 			-- Wraps at the field width, otherwise the header widens the column (#25)
 			width_in_chars = widthInChars,
@@ -228,14 +228,14 @@ function UIHelpers.createKeywordFilteringFields(f, bind, options)
 			fill_horizontal = fillColumns and 1 or nil,
 			multiline = true,
 			--tooltip = "Photos with any keyword matching these rules will not be published. One rule per line.",
-			tooltip = "Keywords matching these rules will not sent to Piwigo. One rule per line. Overrides inclusion rules - if a keyword matches both exclusion and inclusion rules, it will be excluded.",
+			tooltip = LOC "$$$/Piwigo/UIHelpers/KeywordsMatchingTheseRules=Keywords matching these rules will not sent to Piwigo. One rule per line. Overrides inclusion rules - if a keyword matches both exclusion and inclusion rules, it will be excluded.",
 		},
 	}
 	if fillColumns then exclusionColDef.fill_horizontal = 1 end
 
 	local inclusionColDef = {
 		f:static_text {
-			title = "Inclusion Rules\n(only keywords matching these rules will be sent to Piwigo)",
+			title = LOC "$$$/Piwigo/UIHelpers/InclusionRulesOnlyKeywords=Inclusion Rules\n(only keywords matching these rules will be sent to Piwigo)",
 			font = "<system/bold>",
 			width_in_chars = widthInChars,
 			height_in_lines = -1,
@@ -250,7 +250,7 @@ function UIHelpers.createKeywordFilteringFields(f, bind, options)
 			fill_horizontal = fillColumns and 1 or nil,
 			multiline = true,
 			--tooltip = "Photos must have at least one keyword matching these rules to be published. Leave empty to allow all. One rule per line.",
-			tooltip = "Only keywords matching these rules will be sent to Piwigo. One rule per line. Exclusion rules take precedence over inclusion rules - if a keyword matches both exclusion and inclusion rules, it will be excluded.",
+			tooltip = LOC "$$$/Piwigo/UIHelpers/OnlyKeywordsMatchingThese=Only keywords matching these rules will be sent to Piwigo. One rule per line. Exclusion rules take precedence over inclusion rules - if a keyword matches both exclusion and inclusion rules, it will be excluded.",
 		},
 	}
 	if fillColumns then inclusionColDef.fill_horizontal = 1 end
@@ -258,45 +258,45 @@ function UIHelpers.createKeywordFilteringFields(f, bind, options)
 	if not options.showOverrideHint then
 		-- options.showOverrideHint is set to false for the PublishDialogSections
 		elements[#elements + 1] = f:static_text {
-			title = "Keyword Filtering Settings",
+			title = LOC "$$$/Piwigo/UIHelpers/KeywordFilteringSettings=Keyword Filtering Settings",
 			font = "<system/bold>",
 		}
 	end
 	elements[#elements + 1] = UIHelpers.wrappedText(f, {
 		--title = "Use these rules to filter photos based on their keywords when publishing.",
-		title = "Use these rules remove keywords from photos in Piwigo when published. ",
+		title = LOC "$$$/Piwigo/UIHelpers/UseTheseRulesRemove=Use these rules remove keywords from photos in Piwigo when published." .. " ",
 		font = "<system>",
 	})
 
 	elements[#elements + 1] = UIHelpers.wrappedText(f, {
-		title = "One rule per line. Use Option+Enter (Mac) or Alt+Enter (Windows) to add a new line.",
+		title = LOC "$$$/Piwigo/UIHelpers/OneRulePerLine=One rule per line. Use Option+Enter (Mac) or Alt+Enter (Windows) to add a new line.",
 		font = "<system>",
 	})
 
 	elements[#elements + 1] = UIHelpers.wrappedText(f, {
-		title = "Wildcards: * matches any number of characters, ? matches exactly one character.",
+		title = LOC "$$$/Piwigo/UIHelpers/WildcardsMatchesAnyNumber=Wildcards: * matches any number of characters, ? matches exactly one character.",
 		font = "<system>",
 	})
 
 	elements[#elements + 1] = UIHelpers.wrappedText(f, {
-		title = "Examples: nature* (nature, natureza, etc.), *photo* (photograph, photoshop, etc.), ?at (bat, cat, hat, etc.)",
+		title = LOC "$$$/Piwigo/UIHelpers/ExamplesNatureNatureNatureza=Examples: nature* (nature, natureza, etc.), *photo* (photograph, photoshop, etc.), ?at (bat, cat, hat, etc.)",
 		font = "<system>",
 	})
 
 	elements[#elements + 1] = UIHelpers.wrappedText(f, {
-		title = "All levels of hierarchy are considered. If a keyword matches both exclusion and inclusion rules, it will be excluded.",
+		title = LOC "$$$/Piwigo/UIHelpers/AllLevelsHierarchyConsidered=All levels of hierarchy are considered. If a keyword matches both exclusion and inclusion rules, it will be excluded.",
 		font = "<system>",
 	})
 	if options.allowCustomAlbumSettings then
 		if not options.showOverrideHint then
 			elements[#elements + 1] = UIHelpers.wrappedText(f, {
-				title = "Rules can also be set for individual albums, overriding these global settings.",
+				title = LOC "$$$/Piwigo/UIHelpers/RulesAlsoSet=Rules can also be set for individual albums, overriding these global settings.",
 				font = "<system>",
 			})
 		end
 		if options.showOverrideHint then
 			elements[#elements + 1] = UIHelpers.wrappedText(f, {
-				title = "Leave empty to use global settings from Publish Settings.",
+				title = LOC "$$$/Piwigo/UIHelpers/LeaveEmptyUseGlobal=Leave empty to use global settings from Publish Settings.",
 				font = "<system>",
 			})
 		end
@@ -318,7 +318,7 @@ end
 -- *************************************************
 function UIHelpers.createSortOrderUI(f, bind, collectionSettings, publishSettings)
 	local sortOrderUI = f:group_box {
-		title = "Sort Order",
+		title = LOC "$$$/Piwigo/UIHelpers/SortOrder=Sort Order",
 		visible = bind {
 			key = 'enableCustom',
 			bind_to_object = collectionSettings,
@@ -330,16 +330,16 @@ function UIHelpers.createSortOrderUI(f, bind, collectionSettings, publishSetting
 		f:row {
 			fill_horizontal = 1,
 			f:static_text {
-				title = "Sync sort order to Piwigo:",
+				title = LOC "$$$/Piwigo/UIHelpers/SyncSortOrderPiwigoColon=Sync sort order to Piwigo:",
 				font = "<system>",
 				alignment = 'right',
 			},
 			f:popup_menu {
 				value = bind 'syncSortOrderOverride',
 				items = {
-					{ title = "Use global setting", value = "default" },
-					{ title = "Always sync",        value = "always" },
-					{ title = "Never sync",         value = "never" },
+					{ title = LOC "$$$/Piwigo/UIHelpers/UseGlobalSetting=Use global setting", value = "default" },
+					{ title = LOC "$$$/Piwigo/UIHelpers/AlwaysSync=Always sync",        value = "always" },
+					{ title = LOC "$$$/Piwigo/UIHelpers/NeverSync=Never sync",         value = "never" },
 				},
 			},
 		},
@@ -370,7 +370,7 @@ function UIHelpers.createKeywordFilteringUI(f, bind, collectionSettings, propert
 	end
 
 	return f:group_box {
-		title = "Keyword Filtering (Overrides defaults set in Publish Settings)",
+		title = LOC "$$$/Piwigo/UIHelpers/KeywordFilteringOverridesDefaults=Keyword Filtering (Overrides defaults set in Publish Settings)",
 		visible = bind {
 			key = 'enableCustom',
 			bind_to_object = collectionSettings,
@@ -390,7 +390,7 @@ end
 --UIHelpers.createMetaDataUI(f, bind, collectionSettings, publishSettings)
 function UIHelpers.createMetaDataGroupBox(f, bind)
 	local metadataGroupDef = {
-		title = "Metadata Settings",
+		title = LOC "$$$/Piwigo/UIHelpers/MetadataSettings=Metadata Settings",
 		font = "<system/bold>",
 		fill_horizontal = 1,
 
@@ -398,7 +398,7 @@ function UIHelpers.createMetaDataGroupBox(f, bind)
 
 		f:row {
 			f:static_text {
-				title = "Title: ",
+				title = LOC "$$$/Piwigo/UIHelpers/TitleColon=Title:" .. " ",
 				font = "<system>",
 				alignment = 'right',
 				width = LrView.share "mdLabelWidth", -- column aligned on the longest label (#24)
@@ -413,7 +413,7 @@ function UIHelpers.createMetaDataGroupBox(f, bind)
 		},
 		f:row {
 			f:static_text {
-				title = "Description: ",
+				title = LOC "$$$/Piwigo/UIHelpers/DescriptionColon=Description:" .. " ",
 				font = "<system>",
 				alignment = 'right',
 				width = LrView.share "mdLabelWidth",
@@ -437,7 +437,7 @@ end
 -- *************************************************
 function UIHelpers.createMetaDataUI(f, bind, collectionSettings, publishSettings)
 	local metadataGroupDef = {
-		title = "Metadata Settings (Overrides defaults set in Publish Settings)",
+		title = LOC "$$$/Piwigo/UIHelpers/MetadataSettingsOverridesDefaults=Metadata Settings (Overrides defaults set in Publish Settings)",
 		visible = bind {
 			key = 'enableCustom',
 			bind_to_object = collectionSettings,
@@ -449,7 +449,7 @@ function UIHelpers.createMetaDataUI(f, bind, collectionSettings, publishSettings
 		f:spacer { height = 2 },
 		f:row {
 			f:static_text {
-				title = "Title: ",
+				title = LOC "$$$/Piwigo/UIHelpers/TitleColon=Title:" .. " ",
 				font = "<system>",
 				alignment = 'right',
 				width = LrView.share "mdLabelWidth", -- column aligned on the longest label (#24)
@@ -464,7 +464,7 @@ function UIHelpers.createMetaDataUI(f, bind, collectionSettings, publishSettings
 		},
 		f:row {
 			f:static_text {
-				title = "Description: ",
+				title = LOC "$$$/Piwigo/UIHelpers/DescriptionColon=Description:" .. " ",
 				font = "<system>",
 				alignment = 'right',
 				width = LrView.share "mdLabelWidth",
@@ -492,7 +492,7 @@ end
 -- *************************************************
 function UIHelpers.createAlbumSettingsGroupBox(f, bind, propertyTable)
 	local albumSettingsDef = {
-		title = "Album Association and Per Album Export Settings",
+		title = LOC "$$$/Piwigo/UIHelpers/AlbumAssociationPerAlbum=Album Association and Per Album Export Settings",
 		font = "<system/bold>",
 		fill_horizontal = 1,
 
@@ -505,7 +505,7 @@ function UIHelpers.createAlbumSettingsGroupBox(f, bind, propertyTable)
 				width_in_chars = 7,
 			},
 			f:checkbox {
-				title = "Use Album Association to share a single image between multiple Piwigo Albums",
+				title = LOC "$$$/Piwigo/UIHelpers/UseAlbumAssociationShare=Use Album Association to share a single image between multiple Piwigo Albums",
 				enabled = bind {
 					key = 'PWP_customAlbumSettings',
 					bind_to_object = propertyTable,
@@ -517,7 +517,7 @@ function UIHelpers.createAlbumSettingsGroupBox(f, bind, propertyTable)
 					end,
 				},
 				font = "<system>",
-				tooltip = "When checked, if the same image is uploaded to multiple albums, it will be uploaded once and associated with the other albums in Piwigo, rather than being uploaded multiple times.",
+				tooltip = LOC "$$$/Piwigo/UIHelpers/WhenCheckedSameImage=When checked, if the same image is uploaded to multiple albums, it will be uploaded once and associated with the other albums in Piwigo, rather than being uploaded multiple times.",
 				value = bind 'PWP_albumAssociation',
 			},
 		},
@@ -530,9 +530,9 @@ function UIHelpers.createAlbumSettingsGroupBox(f, bind, propertyTable)
 				width_in_chars = 7,
 			},
 			UIHelpers.wrappedText(f, {
-				title = "When enabled, if the same image is uploaded to multiple albums, a single copy will be uploaded and associated with the other albums in Piwigo." ..
-					"\nWhen disabled (album association not used), if the same image is uploaded to multiple albums, a separate copy will be uploaded in each album." ..
-					"\nAlbum association is not compatible with per-album custom settings - if album association is enabled, per-album custom settings will be disabled.",
+				title = LOC "$$$/Piwigo/UIHelpers/WhenEnabledSameImage=When enabled, if the same image is uploaded to multiple albums, a single copy will be uploaded and associated with the other albums in Piwigo." ..
+					LOC "$$$/Piwigo/UIHelpers/WhenDisabledAlbumAssociation=\nWhen disabled (album association not used), if the same image is uploaded to multiple albums, a separate copy will be uploaded in each album." ..
+					LOC "$$$/Piwigo/UIHelpers/AlbumAssociationCompatibleWith=\nAlbum association is not compatible with per-album custom settings - if album association is enabled, per-album custom settings will be disabled.",
 				font = "<system>",
 			}),
 		},
@@ -546,7 +546,7 @@ function UIHelpers.createAlbumSettingsGroupBox(f, bind, propertyTable)
 				width_in_chars = 7,
 			},
 			f:checkbox {
-				title = "Per-album custom export settings",
+				title = LOC "$$$/Piwigo/UIHelpers/PerAlbumCustomExport=Per-album custom export settings",
 				enabled = bind {
 					key = 'PWP_albumAssociation',
 					bind_to_object = propertyTable,
@@ -558,7 +558,7 @@ function UIHelpers.createAlbumSettingsGroupBox(f, bind, propertyTable)
 					end,
 				},
 				font = "<system>",
-				tooltip = "When checked, per-album custom export settings will be enabled, allowing different metadata, keyword filtering rules and export rules to be set for each album. Disables album association - if the same image is uploaded to multiple albums, a separate copy will be uploaded in each album.",
+				tooltip = LOC "$$$/Piwigo/UIHelpers/WhenCheckedPerAlbum=When checked, per-album custom export settings will be enabled, allowing different metadata, keyword filtering rules and export rules to be set for each album. Disables album association - if the same image is uploaded to multiple albums, a separate copy will be uploaded in each album.",
 				value = bind 'PWP_customAlbumSettings',
 			},
 		},
@@ -570,9 +570,9 @@ function UIHelpers.createAlbumSettingsGroupBox(f, bind, propertyTable)
 				width_in_chars = 7,
 			},
 			UIHelpers.wrappedText(f, {
-				title = "When enabled, custom settings for each album can be set. If disabled, the global settings will be used for all albums." ..
-					"\nThese settings include metadata templates for title and description, sorting options, keyword filtering rules and export settings (resizing, metadata stripping etc.)." ..
-					"\nPer-album custom settings are not compatible with album association - if per-album custom settings are enabled, album association will be disabled.",
+				title = LOC "$$$/Piwigo/UIHelpers/WhenEnabledCustomSettings=When enabled, custom settings for each album can be set. If disabled, the global settings will be used for all albums." ..
+					LOC "$$$/Piwigo/UIHelpers/TheseSettingsIncludeMetadata=\nThese settings include metadata templates for title and description, sorting options, keyword filtering rules and export settings (resizing, metadata stripping etc.)." ..
+					LOC "$$$/Piwigo/UIHelpers/PerAlbumCustomSettings=\nPer-album custom settings are not compatible with album association - if per-album custom settings are enabled, album association will be disabled.",
 				font = "<system>",
 			}),
 		},
@@ -588,7 +588,7 @@ end
 
 function UIHelpers.createOtherSettingsGroupBox(f, bind, propertyTable)
 	local otherSettingsDef = {
-		title = "Other Settings",
+		title = LOC "$$$/Piwigo/UIHelpers/OtherSettings=Other Settings",
 		font = "<system/bold>",
 		fill_horizontal = 1,
 		f:spacer { height = 1 },
@@ -600,9 +600,9 @@ function UIHelpers.createOtherSettingsGroupBox(f, bind, propertyTable)
 				width_in_chars = 7,
 			},
 			f:checkbox {
-				title = "Synchronise Album Descriptions",
+				title = LOC "$$$/Piwigo/UIHelpers/SynchroniseAlbumDescriptions=Synchronise Album Descriptions",
 				font = "<system>",
-				tooltip = "If checked, Album descriptions will be maintainable in Lightroom and sent to Piwigo",
+				tooltip = LOC "$$$/Piwigo/UIHelpers/CheckedAlbumDescriptions=If checked, Album descriptions will be maintainable in Lightroom and sent to Piwigo",
 				value = bind 'syncAlbumDescriptions',
 			},
 		},
@@ -616,9 +616,9 @@ function UIHelpers.createOtherSettingsGroupBox(f, bind, propertyTable)
 				width_in_chars = 7,
 			},
 			f:checkbox {
-				title = "Synchronise Photo Sort Order",
+				title = LOC "$$$/Piwigo/UIHelpers/SynchronisePhotoSortOrder=Synchronise Photo Sort Order",
 				font = "<system>",
-				tooltip = "If checked, the photo display order in Lightroom will be sent to Piwigo after each publish",
+				tooltip = LOC "$$$/Piwigo/UIHelpers/CheckedPhotoDisplayOrder=If checked, the photo display order in Lightroom will be sent to Piwigo after each publish",
 				value = bind 'syncPhotoSortOrder',
 			},
 		},
@@ -632,9 +632,9 @@ function UIHelpers.createOtherSettingsGroupBox(f, bind, propertyTable)
 				width_in_chars = 7,
 			},
 			f:checkbox {
-				title = "Synchronise comments as part of a Publish Process",
+				title = LOC "$$$/Piwigo/UIHelpers/SynchroniseCommentsPart=Synchronise comments as part of a Publish Process",
 				font = "<system>",
-				tooltip = "When checked, comments will be synchronised for all photos in a collection during a publish operation",
+				tooltip = LOC "$$$/Piwigo/UIHelpers/WhenCheckedCommentsSynchronised=When checked, comments will be synchronised for all photos in a collection during a publish operation",
 				value = bind 'syncCommentsPublish',
 			},
 		},
@@ -646,10 +646,10 @@ function UIHelpers.createOtherSettingsGroupBox(f, bind, propertyTable)
 				width_in_chars = 7,
 			},
 			f:checkbox {
-				title = "Only include Published Photos",
+				title = LOC "$$$/Piwigo/UIHelpers/OnlyIncludePublishedPhotos=Only include Published Photos",
 				enabled = bind('syncCommentsPublish', propertyTable),
 				font = "<system>",
-				tooltip = "When checked, only photos being published will have comments synchronised",
+				tooltip = LOC "$$$/Piwigo/UIHelpers/WhenCheckedOnlyPhotos=When checked, only photos being published will have comments synchronised",
 				value = bind 'syncCommentsPubOnly',
 			},
 		},
@@ -672,7 +672,7 @@ function UIHelpers.createKeywordSettingsGroupBox(f, bind)
 	})
 
 	local groupBoxDef = {
-		title = "Keyword Settings",
+		title = LOC "$$$/Piwigo/UIHelpers/KeywordSettings=Keyword Settings",
 		font = "<system/bold>",
 		fill_horizontal = 1,
 		-- Checkboxes
@@ -686,8 +686,8 @@ function UIHelpers.createKeywordSettingsGroupBox(f, bind)
 			},
 			f:checkbox {
 				font = "<system>",
-				title = "Include Full Keyword Hierarchy",
-				tooltip = "If checked, all keywords in a keyword hierarchy will be sent to Piwigo",
+				title = LOC "$$$/Piwigo/UIHelpers/IncludeFullKeywordHierarchy=Include Full Keyword Hierarchy",
+				tooltip = LOC "$$$/Piwigo/UIHelpers/CheckedAllKeywords=If checked, all keywords in a keyword hierarchy will be sent to Piwigo",
 				value = bind 'KwFullHierarchy',
 			},
 		},
@@ -701,8 +701,8 @@ function UIHelpers.createKeywordSettingsGroupBox(f, bind)
 			},
 			f:checkbox {
 				font = "<system>",
-				title = "Include Keyword Synonyms",
-				tooltip = "If checked, keyword synonyms will be sent to Piwigo",
+				title = LOC "$$$/Piwigo/UIHelpers/IncludeKeywordSynonyms=Include Keyword Synonyms",
+				tooltip = LOC "$$$/Piwigo/UIHelpers/CheckedKeywordSynonyms=If checked, keyword synonyms will be sent to Piwigo",
 				value = bind 'KwSynonyms',
 			},
 		},
@@ -726,11 +726,11 @@ end
 -- *************************************************
 function UIHelpers.createExportSettingsGroupBox(f, bind, collectionSettings, propertyTable)
 	local reSizeOptions = {
-		{ title = "Long Edge",  value = "Long Edge" },
-		{ title = "Short Edge", value = "Short Edge" },
-		{ title = "Dimensions", value = "Dimensions" },
-		{ title = "Megapixels", value = "MegaPixels" },
-		{ title = "Percent",    value = "Percent" },
+		{ title = LOC "$$$/Piwigo/UIHelpers/LongEdge=Long Edge",  value = "Long Edge" },
+		{ title = LOC "$$$/Piwigo/UIHelpers/ShortEdge=Short Edge", value = "Short Edge" },
+		{ title = LOC "$$$/Piwigo/UIHelpers/Dimensions=Dimensions", value = "Dimensions" },
+		{ title = LOC "$$$/Piwigo/UIHelpers/Megapixels=Megapixels", value = "MegaPixels" },
+		{ title = LOC "$$$/Piwigo/UIHelpers/Percent=Percent",    value = "Percent" },
 	}
 
 	local function visibleWhenResizeMode(mode)
@@ -758,15 +758,15 @@ function UIHelpers.createExportSettingsGroupBox(f, bind, collectionSettings, pro
 		}
 	end
 	local metaDataOpts = {
-		{ title = "All Metadata",                        value = "All Metadata" },
-		{ title = "Copyright only",                      value = "Copyright Only" },
-		{ title = "Copyright & Contact Info Only",       value = "Copyright & Contact Info Only" },
-		{ title = "All Except Camera Raw Info",          value = "All Except Camera Raw Info" },
-		{ title = "All Except Camera & Camera Raw Info", value = "All Except Camera & Camera Raw Info" },
+		{ title = LOC "$$$/Piwigo/UIHelpers/AllMetadata=All Metadata",                        value = "All Metadata" },
+		{ title = LOC "$$$/Piwigo/UIHelpers/CopyrightOnly=Copyright only",                      value = "Copyright Only" },
+		{ title = LOC "$$$/Piwigo/UIHelpers/CopyrightContactInfoOnly=Copyright & Contact Info Only",       value = "Copyright & Contact Info Only" },
+		{ title = LOC "$$$/Piwigo/UIHelpers/AllExceptCameraRaw=All Except Camera Raw Info",          value = "All Except Camera Raw Info" },
+		{ title = LOC "$$$/Piwigo/UIHelpers/AllExceptCameraCamera=All Except Camera & Camera Raw Info", value = "All Except Camera & Camera Raw Info" },
 	}
 
 	local pubSettingsUI = f:group_box {
-		title = "Custom Publish Settings (Overrides defaults set in Publish Settings)",
+		title = LOC "$$$/Piwigo/UIHelpers/CustomPublishSettingsOverrides=Custom Publish Settings (Overrides defaults set in Publish Settings)",
 		font = "<system/bold>",
 		size = 'regular',
 		visible = bind {
@@ -789,7 +789,7 @@ function UIHelpers.createExportSettingsGroupBox(f, bind, collectionSettings, pro
 
 			f:row {
 				f:group_box { -- group for export parameters
-					title = "Export Settings",
+					title = LOC "$$$/Piwigo/UIHelpers/ExportSettings=Export Settings",
 
 					font = "<system>",
 					fill_horizontal = 1,
@@ -799,8 +799,8 @@ function UIHelpers.createExportSettingsGroupBox(f, bind, collectionSettings, pro
 						spacing = f:label_spacing(),
 
 						f:checkbox {
-							title = "Resize Image",
-							tooltip = "If checked, published image will be resized using the settings below",
+							title = LOC "$$$/Piwigo/UIHelpers/ResizeImage=Resize Image",
+							tooltip = LOC "$$$/Piwigo/UIHelpers/CheckedPublishedImage=If checked, published image will be resized using the settings below",
 							value = bind 'reSize',
 						},
 					},
@@ -813,7 +813,7 @@ function UIHelpers.createExportSettingsGroupBox(f, bind, collectionSettings, pro
 							bind_to_object = collectionSettings,
 						},
 						f:static_text {
-							title = "Resize Method:",
+							title = LOC "$$$/Piwigo/UIHelpers/ResizeMethodColon=Resize Method:",
 							alignment = 'right',
 							width = LrView.share "reSizeLabelWidth", -- column aligned on the longest label (#24)
 						},
@@ -824,8 +824,8 @@ function UIHelpers.createExportSettingsGroupBox(f, bind, collectionSettings, pro
 							enabled = enabledWhenResize(),
 						},
 						f:checkbox {
-							title = "Allow Enlarge Image",
-							tooltip = "If checked, published image will be enlarged if necessary",
+							title = LOC "$$$/Piwigo/UIHelpers/AllowEnlargeImage=Allow Enlarge Image",
+							tooltip = LOC "$$$/Piwigo/UIHelpers/CheckedPublishedImage2=If checked, published image will be enlarged if necessary",
 							enabled = enabledWhenResize(),
 							value = bind {
 								key = 'reSizeNoEnlarge',
@@ -845,7 +845,7 @@ function UIHelpers.createExportSettingsGroupBox(f, bind, collectionSettings, pro
 						},
 						visible = visibleWhenResizeMode("Long Edge"),
 						f:static_text {
-							title = "Long Edge (px):",
+							title = LOC "$$$/Piwigo/UIHelpers/LongEdgePxColon=Long Edge (px):",
 							alignment = 'right',
 							width = LrView.share "reSizeLabelWidth", -- column aligned on the longest label (#24)
 						},
@@ -853,7 +853,7 @@ function UIHelpers.createExportSettingsGroupBox(f, bind, collectionSettings, pro
 							value = bind 'reSizeLongEdge',
 							enabled = enabledWhenResize(),
 							width_in_chars = 8,
-							tooltip = "Maximum length of the longest edge in pixels",
+							tooltip = LOC "$$$/Piwigo/UIHelpers/MaximumLengthLongestEdge=Maximum length of the longest edge in pixels",
 						},
 					},
 
@@ -866,7 +866,7 @@ function UIHelpers.createExportSettingsGroupBox(f, bind, collectionSettings, pro
 						},
 						visible = visibleWhenResizeMode("Short Edge"),
 						f:static_text {
-							title = "Short Edge (px):",
+							title = LOC "$$$/Piwigo/UIHelpers/ShortEdgePxColon=Short Edge (px):",
 							alignment = 'right',
 							width = LrView.share "reSizeLabelWidth", -- column aligned on the longest label (#24)
 						},
@@ -874,7 +874,7 @@ function UIHelpers.createExportSettingsGroupBox(f, bind, collectionSettings, pro
 							value = bind 'reSizeShortEdge',
 							enabled = enabledWhenResize(),
 							width_in_chars = 8,
-							tooltip = "Maximum length of the shortest edge in pixels",
+							tooltip = LOC "$$$/Piwigo/UIHelpers/MaximumLengthShortestEdge=Maximum length of the shortest edge in pixels",
 						},
 					},
 
@@ -887,7 +887,7 @@ function UIHelpers.createExportSettingsGroupBox(f, bind, collectionSettings, pro
 						},
 						visible = visibleWhenResizeMode("Dimensions"),
 						f:static_text {
-							title = "Dimensions (px):",
+							title = LOC "$$$/Piwigo/UIHelpers/DimensionsPxColon=Dimensions (px):",
 							alignment = 'right',
 							width = LrView.share "reSizeLabelWidth", -- column aligned on the longest label (#24)
 						},
@@ -895,7 +895,7 @@ function UIHelpers.createExportSettingsGroupBox(f, bind, collectionSettings, pro
 							value = bind 'reSizeW',
 							enabled = enabledWhenResize(),
 							width_in_chars = 8,
-							tooltip = "Maximum width in pixels",
+							tooltip = LOC "$$$/Piwigo/UIHelpers/MaximumWidthPixels=Maximum width in pixels",
 						},
 						f:static_text {
 							title = "x",
@@ -906,7 +906,7 @@ function UIHelpers.createExportSettingsGroupBox(f, bind, collectionSettings, pro
 							value = bind 'reSizeH',
 							enabled = enabledWhenResize(),
 							width_in_chars = 8,
-							tooltip = "Maximum height in pixels",
+							tooltip = LOC "$$$/Piwigo/UIHelpers/MaximumHeightPixels=Maximum height in pixels",
 						},
 					},
 
@@ -919,7 +919,7 @@ function UIHelpers.createExportSettingsGroupBox(f, bind, collectionSettings, pro
 						},
 						visible = visibleWhenResizeMode("MegaPixels"),
 						f:static_text {
-							title = "Megapixels:",
+							title = LOC "$$$/Piwigo/UIHelpers/MegapixelsColon=Megapixels:",
 							alignment = 'right',
 							width = LrView.share "reSizeLabelWidth", -- column aligned on the longest label (#24)
 						},
@@ -927,7 +927,7 @@ function UIHelpers.createExportSettingsGroupBox(f, bind, collectionSettings, pro
 							value = bind 'reSizeMP',
 							enabled = enabledWhenResize(),
 							width_in_chars = 8,
-							tooltip = "Target image size in megapixels",
+							tooltip = LOC "$$$/Piwigo/UIHelpers/TargetImageSizeMegapixels=Target image size in megapixels",
 						},
 					},
 
@@ -940,7 +940,7 @@ function UIHelpers.createExportSettingsGroupBox(f, bind, collectionSettings, pro
 						},
 						visible = visibleWhenResizeMode("Percent"),
 						f:static_text {
-							title = "Scale Percent:",
+							title = LOC "$$$/Piwigo/UIHelpers/ScalePercentColon=Scale Percent:",
 							alignment = 'right',
 							width = LrView.share "reSizeLabelWidth", -- column aligned on the longest label (#24)
 						},
@@ -948,7 +948,7 @@ function UIHelpers.createExportSettingsGroupBox(f, bind, collectionSettings, pro
 							value = bind 'reSizePC',
 							enabled = enabledWhenResize(),
 							width_in_chars = 8,
-							tooltip = "Scale image by percentage",
+							tooltip = LOC "$$$/Piwigo/UIHelpers/ScaleImageByPercentage=Scale image by percentage",
 						},
 						f:static_text {
 							title = "%",

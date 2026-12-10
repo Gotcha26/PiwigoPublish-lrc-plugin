@@ -101,7 +101,7 @@ local function processSmartCollectionQueue(smartColls, publishService, propertyT
     if not smartColls or index > #smartColls then
         releasePublishLock(serviceId)
         progressScope:done()
-        LrDialogs.message("Clone completed", "Publish Service Clone Complete.", "info")
+        LrDialogs.message(LOC "$$$/Piwigo/PWImportService/CloneCompleted=Clone completed", LOC "$$$/Piwigo/PWImportService/PublishServiceCloneComplete=Publish Service Clone Complete.", "info")
         return
     end
 
@@ -109,7 +109,7 @@ local function processSmartCollectionQueue(smartColls, publishService, propertyT
     if not entry then
         releasePublishLock(serviceId)
         progressScope:done()
-        LrDialogs.message("Clone completed", "Publish Service Clone Complete.", "info")
+        LrDialogs.message(LOC "$$$/Piwigo/PWImportService/CloneCompleted=Clone completed", LOC "$$$/Piwigo/PWImportService/PublishServiceCloneComplete=Publish Service Clone Complete.", "info")
         return -- done
     end
 
@@ -329,10 +329,10 @@ local function populateCollections(stdColls, smartColls, publishService, propert
     else
         progressScope:done()
         if pwDetails.isPiwigo and pwDetails.isSameHost then
-            LrDialogs.message("Clone completed", "Publish Service Clone Complete.", "info")
+            LrDialogs.message(LOC "$$$/Piwigo/PWImportService/CloneCompleted=Clone completed", LOC "$$$/Piwigo/PWImportService/PublishServiceCloneComplete=Publish Service Clone Complete.", "info")
         else
-            LrDialogs.message("Clone completed",
-                "Clone Complete. Check and Link Piwigo Structure will now be run", "info")
+            LrDialogs.message(LOC "$$$/Piwigo/PWImportService/CloneCompleted=Clone completed",
+                LOC "$$$/Piwigo/PWImportService/CloneCompleteCheckLink=Clone Complete. Check and Link Piwigo Structure will now be run", "info")
             --LrTasks.startAsyncTask(function()
                 PiwigoAPI.validatePiwigoStructure(propertyTable)
             --end)
@@ -383,8 +383,8 @@ local function createTree(nodes, parentSet, publishService, created, childrenInd
                 newCollorSet = publishService:createPublishedCollectionSet(name, parentSet, true)
             end, { timeout = 120 })
             if newCollorSet == nil then
-                LrErrors.throwUserError("Error in createCollection: Failed to create PublishedCollectionSet " ..
-                    name .. " under parent " .. parentSet:getName())
+                LrErrors.throwUserError(LOC "$$$/Piwigo/PWImportService/ErrorCreatecollectionFailedCreate=Error in createCollection: Failed to create PublishedCollectionSet" .. " " ..
+                    name .. " " .. LOC "$$$/Piwigo/PiwigoAPI/UnderParent=under parent" .. " " .. parentSet:getName())
                 return
             end
             created[node.id] = newCollorSet
@@ -460,8 +460,8 @@ local function createTree(nodes, parentSet, publishService, created, childrenInd
                     end, { timeout = 120 })
                 end
                 if newCollorSet == nil then
-                    LrErrors.throwUserError("Error in createCollection: Failed to create PublishedCollection " ..
-                        name .. " under parent " .. parentSet:getName())
+                    LrErrors.throwUserError(LOC "$$$/Piwigo/PWImportService/ErrorCreatecollectionFailedCreate2=Error in createCollection: Failed to create PublishedCollection" .. " " ..
+                        name .. " " .. LOC "$$$/Piwigo/PiwigoAPI/UnderParent=under parent" .. " " .. parentSet:getName())
                     return
                 end
                 -- build table of collections for later processing
@@ -759,7 +759,7 @@ local function importServicePrelim(propertyTable, thisService, impService)
                 f:spacer { height = 3 },
                 f:row {
                     f:static_text {
-                        title = "Clone : ",
+                        title = LOC "$$$/Piwigo/PWImportService/CloneColon=Clone :" .. " ",
                         font = "<system>",
                         alignment = 'right',
 
@@ -778,7 +778,7 @@ local function importServicePrelim(propertyTable, thisService, impService)
 
                 f:row {
                     f:static_text {
-                        title = "      to : ",
+                        title = "      " .. LOC "$$$/Piwigo/PWImportService/ToColon=to :" .. " ",
                         font = "<system>",
                         alignment = 'right',
 
@@ -818,7 +818,7 @@ local function importServicePrelim(propertyTable, thisService, impService)
                 f:row {
                     f:static_text {
                         alignment = 'center',
-                        title = "Collection Sets to clone : " .. stats.collectionSets,
+                        title = LOC "$$$/Piwigo/PWImportService/CollectionSetsCloneColon=Collection Sets to clone :" .. " " .. stats.collectionSets,
                         font = "<system>",
                         fill_horizontal = 1,
                     }
@@ -827,7 +827,7 @@ local function importServicePrelim(propertyTable, thisService, impService)
                 f:row {
                     f:static_text {
                         alignment = 'center',
-                        title = "Collections to clone : " .. stats.collections,
+                        title = LOC "$$$/Piwigo/PWImportService/CollectionsCloneColon=Collections to clone :" .. " " .. stats.collections,
                         font = "<system>",
                         fill_horizontal = 1,
                     }
@@ -835,7 +835,7 @@ local function importServicePrelim(propertyTable, thisService, impService)
                 f:row {
                     f:static_text {
                         alignment = 'center',
-                        title = "Smart Collections to clone : " .. stats.smartCollections,
+                        title = LOC "$$$/Piwigo/PWImportService/SmartCollectionsCloneColon=Smart Collections to clone :" .. " " .. stats.smartCollections,
                         font = "<system>",
                         fill_horizontal = 1,
                     }
@@ -844,7 +844,7 @@ local function importServicePrelim(propertyTable, thisService, impService)
 
                 f:row {
                     f:static_text {
-                        title = "Images to clone : " .. stats.images,
+                        title = LOC "$$$/Piwigo/PWImportService/ImagesCloneColon=Images to clone :" .. " " .. stats.images,
                         font = "<system>",
                         alignment = 'center',
                         fill_horizontal = 1,
@@ -874,9 +874,9 @@ local function importServicePrelim(propertyTable, thisService, impService)
 
     if canClone then
         local dialog = LrDialogs.presentModalDialog({
-            title = "Confirm details of Publish Service to be cloned",
+            title = LOC "$$$/Piwigo/PWImportService/ConfirmDetailsPublishService=Confirm details of Publish Service to be cloned",
             contents = c,
-            actionVerb = "Clone",
+            actionVerb = LOC "$$$/Piwigo/PWImportService/Clone=Clone",
             cancelVerb = "Cancel",
         })
         if dialog == "ok" then
@@ -884,10 +884,10 @@ local function importServicePrelim(propertyTable, thisService, impService)
         end
     else
         local dialog = LrDialogs.presentModalDialog({
-            title = "Details of Publish Service to be cloned",
+            title = LOC "$$$/Piwigo/PWImportService/DetailsPublishService=Details of Publish Service to be cloned",
             contents = c,
-            actionVerb = "Cancel Clone",
-            cancelVerb = "< exclude >",
+            actionVerb = LOC "$$$/Piwigo/PWImportService/CancelClone=Cancel Clone",
+            cancelVerb = LOC "$$$/Piwigo/PublishDialogSections/Exclude=< exclude >",
         })
     end
 end
@@ -907,7 +907,7 @@ function PWIMportService.selectService(propertyTable)
     local childCollSets = thisService:getChildCollectionSets() or nil
     if not (utils.nilOrEmpty(childColls)) or not (utils.nilOrEmpty(childCollSets)) then
         --if thisService:getChildCollections() or thisService:getChildCollectionSets() then
-        LrDialogs.message("Error", "Cannot clone into this service as it already contains Published Collections or Sets.",
+        LrDialogs.message("Error", LOC "$$$/Piwigo/PWImportService/CannotCloneIntoService=Cannot clone into this service as it already contains Published Collections or Sets.",
             "info")
         return
     end
@@ -918,7 +918,7 @@ function PWIMportService.selectService(propertyTable)
 
         local allServices = catalog:getPublishServices() or {}
         if #allServices == 0 then
-            LrDialogs.message("No publish services found.")
+            LrDialogs.message(LOC "$$$/Piwigo/PWImportService/NoPublishServicesFound=No publish services found.")
             return
         end
         local serviceItems = {}
@@ -960,7 +960,7 @@ function PWIMportService.selectService(propertyTable)
                     f:spacer { height = 3 },
                     f:row {
                         f:static_text {
-                            title = "    Clone selected Publish Service to " .. thisService:getName() .. " Publish Service",
+                            title = "    " .. LOC "$$$/Piwigo/PWImportService/CloneSelectedPublishService=Clone selected Publish Service to" .. " " .. thisService:getName() .. " " .. LOC "$$$/Piwigo/PWImportService/PublishService=Publish Service",
                             font = "<system/bold>",
                             alignment = 'left',
                             fill_horizontal = 1,
@@ -980,7 +980,7 @@ function PWIMportService.selectService(propertyTable)
                 },
                 f:static_text {
                     -- No fixed width: the label follows its translation (#24)
-                    title = "Select Publish Service to clone:",
+                    title = LOC "$$$/Piwigo/PWImportService/SelectPublishServiceCloneColon=Select Publish Service to clone:",
                     alignment = 'right',
                 },
 
@@ -994,7 +994,7 @@ function PWIMportService.selectService(propertyTable)
             f:row {
                 f:spacer { height = 2 },
                 f:static_text {
-                    title = "        Please ensure selected service is up to date - i.e. with no outstanding photographs to be published",
+                    title = "        " .. LOC "$$$/Piwigo/PWImportService/PleaseEnsureSelectedService=Please ensure selected service is up to date - i.e. with no outstanding photographs to be published",
                     alignment = 'left',
                 },
             }
@@ -1002,9 +1002,9 @@ function PWIMportService.selectService(propertyTable)
         }
 
         local dialog = LrDialogs.presentModalDialog({
-            title = "Piwigo Publisher - Clone Existing Publish Service",
+            title = LOC "$$$/Piwigo/PWImportService/PiwigoPublisherCloneExisting=Piwigo Publisher - Clone Existing Publish Service",
             contents = c,
-            actionVerb = "Next",
+            actionVerb = LOC "$$$/Piwigo/PWImportService/Next=Next",
             cancelVerb = "Cancel",
         })
 
@@ -1014,7 +1014,7 @@ function PWIMportService.selectService(propertyTable)
             -- get service object for selected service
             local selService = serviceItems[serviceNo].value
             if not selService then
-                LrDialogs.message("Error", "Could not find publish service", "error")
+                LrDialogs.message("Error", LOC "$$$/Piwigo/PWExtraOptions/CouldFindPublishService=Could not find publish service", "error")
                 return
             end
             LrTasks.startAsyncTask(function()
