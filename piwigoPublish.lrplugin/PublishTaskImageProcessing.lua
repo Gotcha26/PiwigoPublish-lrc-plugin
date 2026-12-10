@@ -416,7 +416,7 @@ function PublishTaskImageProcessing.processRenderedPhotos(functionContext, expor
     local rv
     if not publishService then
         log:info('PublishTaskImageProcessing.processRenderedPhotos - propertyTable:' .. utils.serialiseForLog(anonymisedPropertyTable))
-        LrErrors.throwUserError('Publish photos to Piwigo - cannot connect find publishService')
+        LrErrors.throwUserError(LOC "$$$/Piwigo/PublishTaskImageProcessing/PublishPhotosPiwigoCannot=Publish photos to Piwigo - cannot connect find publishService")
         return nil
     end
 
@@ -468,7 +468,7 @@ function PublishTaskImageProcessing.processRenderedPhotos(functionContext, expor
     if not rv then
         log:info('PublishTaskImageProcessing.processRenderedPhotos - propertyTable: ' .. utils.serialiseForLog(anonymisedPropertyTable))
         PWStatusManager.releaseBusy(busyToken, publishService)
-        LrErrors.throwUserError('Publish photos to Piwigo - cannot connect to piwigo at ' .. propertyTable.host)
+        LrErrors.throwUserError(LOC "$$$/Piwigo/PublishTaskImageProcessing/PublishPhotosPiwigoCannot2=Publish photos to Piwigo - cannot connect to piwigo at" .. " " .. propertyTable.host)
         return nil
     end
     -- #14: format-alignment support is read once per batch (lazily, on the first format change)
@@ -505,7 +505,7 @@ function PublishTaskImageProcessing.processRenderedPhotos(functionContext, expor
         rv, checkCats = PiwigoAPI.pwCategoriesGet(propertyTable, albumId)
         if not rv then
             PWStatusManager.releaseBusy(busyToken, publishService)
-            LrErrors.throwUserError('Publish photos to Piwigo - cannot check category exists on piwigo at ' ..
+            LrErrors.throwUserError(LOC "$$$/Piwigo/PublishTask/PublishPhotosPiwigoCannot=Publish photos to Piwigo - cannot check category exists on piwigo at" .. " " ..
                 propertyTable.host)
             return nil
         end
@@ -527,7 +527,7 @@ function PublishTaskImageProcessing.processRenderedPhotos(functionContext, expor
             requestRepub = true
         else
             PWStatusManager.releaseBusy(busyToken, publishService)
-            LrErrors.throwUserError('Publish photos to Piwigo - cannot create Piwigo album for  ' .. albumName)
+            LrErrors.throwUserError(LOC "$$$/Piwigo/PublishTaskImageProcessing/PublishPhotosPiwigoCannot3=Publish photos to Piwigo - cannot create Piwigo album for" .. "  " .. albumName)
             return nil
         end
     end
@@ -615,7 +615,7 @@ function PublishTaskImageProcessing.processRenderedPhotos(functionContext, expor
                 PWStatusManager.releaseBusy(busyToken, publishService)
                 PWStatusManager.setRenderPhotos(publishService, false)
                 log:info("PublishTaskImageProcessing.processRenderedPhotos - renditionSettings: " .. utils.serialiseForLog(renditionParams))
-                LrErrors.throwUserError('Publish photos to Piwigo - cannot connect to piwigo at ' ..
+                LrErrors.throwUserError(LOC "$$$/Piwigo/PublishTaskImageProcessing/PublishPhotosPiwigoCannot2=Publish photos to Piwigo - cannot connect to piwigo at" .. " " ..
                     propertyTable.host)
                 break
             end
@@ -984,7 +984,7 @@ function PublishTaskImageProcessing.deletePhotosFromPublishedCollection(publishS
     local publishService = publishedCollection:getService()
     if not publishService then
         log:info('deletePhotosFromPublishedCollection - publishSettings: ' .. utils.serialiseForLog(utils.anonymisePropertyTable(publishSettings)))
-        LrErrors.throwUserError('Publish photos to Piwigo - cannot connect find publishService')
+        LrErrors.throwUserError(LOC "$$$/Piwigo/PublishTaskImageProcessing/PublishPhotosPiwigoCannot=Publish photos to Piwigo - cannot connect find publishService")
         return nil
     end
     -- build lookup table to access photos by remoteId (a never-published photo has no remote id)
@@ -1125,7 +1125,7 @@ function PublishTaskImageProcessing.getCommentsFromPublishedCollection(publishSe
     if not (publishService) or not (rv) then
         log:info('PublishTaskImageProcessing.getCommentsFromPublishedCollection - publishSettings: ' .. utils.serialiseForLog(utils.anonymisePropertyTable(publishSettings)))
         LrErrors.throwUserError(
-            'PublishTaskImageProcessing.getCommentsFromPublishedCollection - cannot find publishService')
+            LOC "$$$/Piwigo/PublishTaskImageProcessing/PublishtaskimageprocessingGetcommentsfrompublishedcollectionCannotFind=PublishTaskImageProcessing.getCommentsFromPublishedCollection - cannot find publishService")
         return nil
     end
     -- serviceState is a global table containing publishService specific statusData

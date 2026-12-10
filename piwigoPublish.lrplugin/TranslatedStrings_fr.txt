@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Plugin Localization - FR
--- Generated: 2026-12-09 00:01:36
--- Total keys: 575
+-- Generated: 2026-12-10 11:38:59
+-- Total keys: 623
 -- Source: SYNC
 -- =============================================================================
 
@@ -28,11 +28,19 @@
 
 -- CustomMetadata
 "$$$/Piwigo/CustomMetadata/VideoPreset=Préréglage vidéo"
+"$$$/Piwigo/CustomMetadata/AlbumName=Nom de l'album"
+"$$$/Piwigo/CustomMetadata/AlbumUrl=URL de l'album"
+"$$$/Piwigo/CustomMetadata/PhotoUrl=URL de la photo"
+"$$$/Piwigo/CustomMetadata/PiwigoHost=Galerie Piwigo"
+"$$$/Piwigo/CustomMetadata/UploadDate=Date d'envoi"
+"$$$/Piwigo/CustomMetadata/UploadTime=Heure d'envoi"
 
 -- Info
 -- [NEW] À traduire
 "$$$/Piwigo/Info/PiwigoPublisher=Piwigo Publisher"
 "$$$/Piwigo/Info/PiwigoPublisherExtraOptions=Options supplémentaires Piwigo Publisher"
+"$$$/Piwigo/Info/Status=Statut"
+"$$$/Piwigo/Info/Token=Jeton"
 
 -- PWExtraOptions
 "$$$/Piwigo/PWExtraOptions/AfterFormatChangeE=après un changement de format (par ex. PNG vers JPEG), et les corrige. Nécessite le plugin Lightroom Companion."
@@ -119,6 +127,16 @@
 "$$$/Piwigo/PWExtraOptions/UnableSetAlbumSort=Impossible de définir le mode de tri de l'album dans Piwigo"
 "$$$/Piwigo/PWExtraOptions/UnableSyncCurrentAlbum=Impossible de synchroniser l'ordre actuel de l'album vers Piwigo"
 "$$$/Piwigo/PWExtraOptions/UserNeedsWebmasterRole=L'utilisateur a besoin du rôle webmaster sur la galerie Piwigo à"
+"$$$/Piwigo/PWExtraOptions/AddingPhotosBack=Réajout des photos"
+"$$$/Piwigo/PWExtraOptions/CheckImageFormatsPiwigo=Vérifier les formats d'image sur Piwigo"
+"$$$/Piwigo/PWExtraOptions/CheckingMissingPhotos=Vérification des photos manquantes"
+"$$$/Piwigo/PWExtraOptions/Close=Fermer"
+"$$$/Piwigo/PWExtraOptions/ConvertCollectionCollectionSet=Convertir la collection en ensemble de collections"
+"$$$/Piwigo/PWExtraOptions/ReadingPiwigoAlbum=Lecture de l'album Piwigo"
+"$$$/Piwigo/PWExtraOptions/Remove=Supprimer"
+"$$$/Piwigo/PWExtraOptions/RemovingPhotos=Suppression des photos"
+"$$$/Piwigo/PWExtraOptions/ResyncAlbumWithPiwigo=Resynchroniser l'album avec Piwigo"
+"$$$/Piwigo/PWExtraOptions/UpdateMetadata=Mettre à jour les métadonnées"
 
 -- PWImportService
 "$$$/Piwigo/PWImportService/CancelClone=Annuler le clonage"
@@ -144,6 +162,8 @@
 "$$$/Piwigo/PWImportService/SelectPublishServiceCloneColon=Sélectionner le service de publication à cloner :"
 "$$$/Piwigo/PWImportService/SmartCollectionsCloneColon=Collections intelligentes à cloner :"
 "$$$/Piwigo/PWImportService/ToColon=vers :"
+"$$$/Piwigo/PWImportService/CloningCollections=Clonage des collections"
+"$$$/Piwigo/PWImportService/CloningImages=Clonage des images"
 
 -- PiwigoAPI
 "$$$/Piwigo/PiwigoAPI/AddConfUploadForm=2. Ajoutez : $conf['upload_form_all_types'] = true;\n"
@@ -251,7 +271,6 @@
 "$$$/Piwigo/PiwigoAPI/Process2=à traiter"
 "$$$/Piwigo/PiwigoAPI/PwgCategoriesSetsortorderFailedColon=pwg.categories.setSortOrder a échoué :"
 "$$$/Piwigo/PiwigoAPI/ReorderAlbums=pour réordonner les albums"
--- [NEW] À traduire
 "$$$/Piwigo/PiwigoAPI/SCollectionSetsProcessed=%s ensembles de collections traités"
 "$$$/Piwigo/PiwigoAPI/SNewCollectionsS=%s nouvelles collections, %s nouveaux ensembles de collections, %s existants, %s erreurs"
 "$$$/Piwigo/PiwigoAPI/ServerPluginDetected=Plugin serveur détecté : ^1"
@@ -286,23 +305,31 @@
 "$$$/Piwigo/PiwigoAPI/UploadvideochunkedNoImageId=uploadVideoChunked - aucun image_id renvoyé par Piwigo"
 "$$$/Piwigo/PiwigoAPI/UploadvideochunkedUploadcompletedFailedColon=uploadVideoChunked - échec de uploadCompleted :"
 "$$$/Piwigo/PiwigoAPI/UserNeedsWebmasterRole=L'utilisateur a besoin du rôle webmaster sur la galerie Piwigo à"
+"$$$/Piwigo/PiwigoAPI/Cancel=Annuler"
+"$$$/Piwigo/PiwigoAPI/DeleteAlbumAlbumDoes=Supprimer l'album - l'album n'existe pas sur Piwigo à"
+"$$$/Piwigo/PiwigoAPI/DeleteAlbumCannotCheck=Supprimer l'album - impossible de vérifier l'existence de l'album sur Piwigo à"
+"$$$/Piwigo/PiwigoAPI/PiwigoapiCheckadminCannotConnect=PiwigoAPI.checkAdmin - impossible de se connecter à Piwigo"
+"$$$/Piwigo/PiwigoAPI/PiwigoapiDeletephotoCannotConnect=PiwigoAPI:deletePhoto - impossible de se connecter à Piwigo"
+"$$$/Piwigo/PiwigoAPI/PiwigoapiPwcategoriesaddCannotConnect=PiwigoAPI:pwCategoriesAdd - impossible de se connecter à Piwigo"
+"$$$/Piwigo/PiwigoAPI/PiwigoapiPwcategoriesdeleteCannotConnect=PiwigoAPI:pwCategoriesDelete - impossible de se connecter à Piwigo"
+"$$$/Piwigo/PiwigoAPI/PiwigoapiPwcategoriesmoveCannotConnect=PiwigoAPI:pwCategoriesMove - impossible de se connecter à Piwigo"
+"$$$/Piwigo/PiwigoAPI/PiwigoapiPwcategoriessetinfoCannotConnect=PiwigoAPI.pwCategoriesSetinfo - impossible de se connecter à Piwigo"
+"$$$/Piwigo/PiwigoAPI/PiwigoapiUpdatemetadataCannotConnect=PiwigoAPI:updateMetadata - impossible de se connecter à Piwigo"
+"$$$/Piwigo/PiwigoAPI/Processing=Traitement"
+"$$$/Piwigo/PiwigoAPI/Starting=Démarrage"
 
 -- PluginInfoDialogSections
 "$$$/Piwigo/PluginInfoDialogSections/CannotUndone=Cette action est irréversible."
 "$$$/Piwigo/PluginInfoDialogSections/CheckNow=Vérifier maintenant"
 "$$$/Piwigo/PluginInfoDialogSections/CheckUpdatesWhenLightroom=Vérifier les mises à jour au démarrage de Lightroom"
--- [NEW] À traduire
 "$$$/Piwigo/PluginInfoDialogSections/ContactJulienMoreauFr=contact@julien-moreau.fr"
 "$$$/Piwigo/PluginInfoDialogSections/ContributorColon=Contributeur :"
 "$$$/Piwigo/PluginInfoDialogSections/DeleteAllSavedSettings=Cela supprimera tous les paramètres enregistrés pour ce plugin.\n\n"
 "$$$/Piwigo/PluginInfoDialogSections/DeveloperColon=Développeur :"
 "$$$/Piwigo/PluginInfoDialogSections/DiagnosticLogging=Journalisation de diagnostic"
--- [NEW] À traduire
 "$$$/Piwigo/PluginInfoDialogSections/FionaBoston=Fiona Boston"
--- [NEW] À traduire
 "$$$/Piwigo/PluginInfoDialogSections/FionaFbphotographyUk=fiona@fbphotography.uk"
 "$$$/Piwigo/PluginInfoDialogSections/IntendedPluginDevelopmentTroubleshooting=Réservé au développement du plugin et au dépannage."
--- [NEW] À traduire
 "$$$/Piwigo/PluginInfoDialogSections/JulienMoreau=Julien Moreau"
 "$$$/Piwigo/PluginInfoDialogSections/LandSummerPeople=la terre des Summer People."
 "$$$/Piwigo/PluginInfoDialogSections/LogExtraInformationFailed=Journaliser des informations supplémentaires pour les envois échoués (crée le dossier PiwigoPublishDebug sur votre bureau)"
@@ -323,6 +350,7 @@
 "$$$/Piwigo/PluginInfoDialogSections/VisitWebsite=Visiter le site web…"
 "$$$/Piwigo/PluginInfoDialogSections/YouExperienceProblemEnable=En cas de problème, activez la journalisation ci-dessous et reproduisez le problème.\n"
 "$$$/Piwigo/PluginInfoDialogSections/YouThenShareLog=Vous pourrez ensuite transmettre le journal au support."
+"$$$/Piwigo/PluginInfoDialogSections/Reset=Réinitialiser"
 
 -- PublishDialogSections
 "$$$/Piwigo/PublishDialogSections/AlbumSummary=Résumé des albums\n"
@@ -377,6 +405,11 @@
 "$$$/Piwigo/PublishDialogSections/YouSureYouWant=Voulez-vous vraiment importer la structure des albums depuis Piwigo ?\nLes collections existantes ne seront pas modifiées."
 "$$$/Piwigo/PublishDialogSections/YouSureYouWant2=Voulez-vous vraiment vérifier / lier la structure Piwigo ?\nLes collections existantes ne seront pas modifiées."
 "$$$/Piwigo/PublishDialogSections/YouSureYouWant3=Voulez-vous vraiment créer les collections spéciales ?\nLes collections existantes pourront être mises à jour et les albums Piwigo manquants seront créés."
+"$$$/Piwigo/PublishDialogSections/Check=Vérifier"
+"$$$/Piwigo/PublishDialogSections/CheckLinkPiwigoStructure2=Vérifier et lier la structure Piwigo"
+"$$$/Piwigo/PublishDialogSections/CloneExistingPublishService2=Cloner un service de publication existant"
+"$$$/Piwigo/PublishDialogSections/Import=Importer"
+"$$$/Piwigo/PublishDialogSections/ImportAlbums=Importer les albums"
 
 -- PublishServiceProvider
 "$$$/Piwigo/PublishServiceProvider/PiwigoAlbum=Album Piwigo"
@@ -422,6 +455,11 @@
 "$$$/Piwigo/PublishTask/XlargeP=Très grande (1440p)"
 -- [NEW] À traduire
 "$$$/Piwigo/PublishTask/XxlP=XXL (2160p)"
+"$$$/Piwigo/PublishTask/DeletepublishedcollectionCannotConnectFind=deletePublishedCollection - impossible de trouver le publishService"
+"$$$/Piwigo/PublishTask/PublishPhotosPiwigoCannot=Publier des photos sur Piwigo - impossible de vérifier que la catégorie existe sur Piwigo à"
+"$$$/Piwigo/PublishTask/RenamepublishedcollectionCannotConnectFind=renamePublishedCollection - impossible de trouver le publishService"
+"$$$/Piwigo/PublishTask/ReparentpublishedcollectionCannotConnectFind=reparentPublishedCollection - impossible de trouver le publishService"
+"$$$/Piwigo/PublishTask/UpdatecollectionsettingsCannotConnectFind=updateCollectionSettings - impossible de trouver le publishService"
 
 -- PublishTaskImageProcessing
 "$$$/Piwigo/PublishTaskImageProcessing/InstallUpdateLightroomCompanion=Installez ou mettez à jour le plugin Lightroom Companion sur votre serveur Piwigo (l'édition gratuite suffit),"
@@ -446,6 +484,10 @@
 "$$$/Piwigo/PublishTaskImageProcessing/ThenRun=puis exécutez"
 "$$$/Piwigo/PublishTaskImageProcessing/ThesePhotosStillOnline=Ces photos sont toujours en ligne. Elles sont conservées dans la collection et seront réessayées lors de la"
 "$$$/Piwigo/PublishTaskImageProcessing/UnableSetMetadataUploaded=Impossible de définir les métadonnées de la photo envoyée"
+"$$$/Piwigo/PublishTaskImageProcessing/PublishPhotosPiwigoCannot=Publier des photos sur Piwigo - impossible de trouver le publishService"
+"$$$/Piwigo/PublishTaskImageProcessing/PublishPhotosPiwigoCannot2=Publier des photos sur Piwigo - impossible de se connecter à Piwigo à"
+"$$$/Piwigo/PublishTaskImageProcessing/PublishPhotosPiwigoCannot3=Publier des photos sur Piwigo - impossible de créer l'album Piwigo pour"
+"$$$/Piwigo/PublishTaskImageProcessing/PublishtaskimageprocessingGetcommentsfrompublishedcollectionCannotFind=PublishTaskImageProcessing.getCommentsFromPublishedCollection - impossible de trouver le publishService"
 
 -- Tagset
 "$$$/Piwigo/Tagset/MostRecentUpload=Envoi le plus récent"
@@ -649,4 +691,5 @@
 "$$$/Piwigo/vtk_ui/VideoToolkitPythonFound=Video Toolkit - Python introuvable"
 "$$$/Piwigo/vtk_ui/VideoToolkitScriptFound=Video Toolkit - Script introuvable"
 "$$$/Piwigo/vtk_ui/WhenEnabledVideosTranscoded=Lorsque activé, les vidéos sont transcodées localement par Video Toolkit avant l'envoi."
+"$$$/Piwigo/vtk_ui/CheckTools=Vérifier les outils"
 

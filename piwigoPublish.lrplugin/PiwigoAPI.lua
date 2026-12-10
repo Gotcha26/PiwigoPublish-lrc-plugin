@@ -608,7 +608,7 @@ local function vps_createMissingPiwigoAlbumsFromIssues(catalog, propertyTable, p
     -- add progressScope
     local progressScope = LrProgressScope {
         title = LOC "$$$/Piwigo/PiwigoAPI/CreatingMissingPiwigoAlbums=Creating missing Piwigo albums",
-        caption = "Processing...",
+        caption = LOC "$$$/Piwigo/PiwigoAPI/Processing=Processing" .. "...",
         functionContext = context
     }
     if not progressScope then
@@ -1477,7 +1477,7 @@ function PiwigoAPI.checkAdmin(propertyTable)
     -- check connection to piwigo
     rv = PiwigoAPI.login(propertyTable)
     if not rv then
-        callStatus.statusMsg = 'PiwigoAPI.checkAdmin - cannot connect to piwigo'
+        callStatus.statusMsg = LOC "$$$/Piwigo/PiwigoAPI/PiwigoapiCheckadminCannotConnect=PiwigoAPI.checkAdmin - cannot connect to piwigo"
         return callStatus
     end
 
@@ -1652,14 +1652,14 @@ function PiwigoAPI.importAlbums(propertyTable)
     end
     local numAlbumsProcessed = 0
     local result = LrDialogs.confirm(LOC "$$$/Piwigo/PiwigoAPI/ImportPiwigoAlbums=Import Piwigo Albums",
-        LOC "$$$/Piwigo/PiwigoAPI/Process=This will process" .. " " .. statusData.numAlbums .. " " .. LOC "$$$/Piwigo/PiwigoAPI/AlbumsFromPiwigo=albums from Piwigo", "Ok", "Cancel")
+        LOC "$$$/Piwigo/PiwigoAPI/Process=This will process" .. " " .. statusData.numAlbums .. " " .. LOC "$$$/Piwigo/PiwigoAPI/AlbumsFromPiwigo=albums from Piwigo", "Ok", LOC "$$$/Piwigo/PiwigoAPI/Cancel=Cancel")
     if result ~= 'ok' then
         return false
     end
     LrFunctionContext.callWithContext("importAlbumStructure", function(context)
         local progressScope = LrDialogs.showModalProgressDialog({
             title = LOC "$$$/Piwigo/PiwigoAPI/ImportAlbums=Import albums" .. " -" .. statusData.numAlbums .. " " .. LOC "$$$/Piwigo/PiwigoAPI/Process2=to process",
-            caption = "Starting...",
+            caption = LOC "$$$/Piwigo/PiwigoAPI/Starting=Starting" .. "...",
             width = 300,
             cannotCancel = false,
             functionContext = context,
@@ -1783,7 +1783,7 @@ function PiwigoAPI.pwCategoriesMove(propertyTable, info, thisCat, newCat, callSt
     -- check connection to piwigo
     rv = PiwigoAPI.login(propertyTable)
     if not rv then
-        callStatus.statusMsg = 'PiwigoAPI:pwCategoriesMove - cannot connect to piwigo'
+        callStatus.statusMsg = LOC "$$$/Piwigo/PiwigoAPI/PiwigoapiPwcategoriesmoveCannotConnect=PiwigoAPI:pwCategoriesMove - cannot connect to piwigo"
         return callStatus
     end
 
@@ -1861,7 +1861,7 @@ function PiwigoAPI.pwCategoriesAdd(propertyTable, info, metaData, callStatus)
     -- check connection to piwigo
     rv = PiwigoAPI.login(propertyTable)
     if not rv then
-        callStatus.statusMsg = 'PiwigoAPI:pwCategoriesAdd - cannot connect to piwigo'
+        callStatus.statusMsg = LOC "$$$/Piwigo/PiwigoAPI/PiwigoapiPwcategoriesaddCannotConnect=PiwigoAPI:pwCategoriesAdd - cannot connect to piwigo"
         return callStatus
     end
 
@@ -1943,7 +1943,7 @@ function PiwigoAPI.pwCategoriesDelete(propertyTable, info, metaData, callStatus)
     -- check connection to piwigo
     rv = PiwigoAPI.login(propertyTable)
     if not rv then
-        callStatus.statusMsg = 'PiwigoAPI:pwCategoriesDelete - cannot connect to piwigo'
+        callStatus.statusMsg = LOC "$$$/Piwigo/PiwigoAPI/PiwigoapiPwcategoriesdeleteCannotConnect=PiwigoAPI:pwCategoriesDelete - cannot connect to piwigo"
         return callStatus
     end
 
@@ -1957,7 +1957,7 @@ function PiwigoAPI.pwCategoriesDelete(propertyTable, info, metaData, callStatus)
     -- Check that collection exists as an album on Piwigo
     rv, checkCats = PiwigoAPI.pwCategoriesGet(propertyTable, metaData.catToDelete)
     if not rv then
-        callStatus.statusMsg = 'Delete Album - cannot check album exists on piwigo at ' .. propertyTable.host
+        callStatus.statusMsg = LOC "$$$/Piwigo/PiwigoAPI/DeleteAlbumCannotCheck=Delete Album - cannot check album exists on piwigo at" .. " " .. propertyTable.host
         return callStatus
     end
 
@@ -1965,7 +1965,7 @@ function PiwigoAPI.pwCategoriesDelete(propertyTable, info, metaData, callStatus)
         -- if album is missing from Piwigo we can still go ahead and delete collection on LrC
         -- so set callStatus.status to true
         callStatus.status = true
-        callStatus.statusMsg = 'Delete Album - Album does not exist on piwigo at ' .. propertyTable.host
+        callStatus.statusMsg = LOC "$$$/Piwigo/PiwigoAPI/DeleteAlbumAlbumDoes=Delete Album - Album does not exist on piwigo at" .. " " .. propertyTable.host
         return callStatus
     end
     -- delete album on piwigo
@@ -2029,7 +2029,7 @@ function PiwigoAPI.pwCategoriesSetinfo(propertyTable, info, metaData)
     -- check connection to piwigo
     rv = PiwigoAPI.login(propertyTable)
     if not rv then
-        callStatus.statusMsg = 'PiwigoAPI.pwCategoriesSetinfo - cannot connect to piwigo'
+        callStatus.statusMsg = LOC "$$$/Piwigo/PiwigoAPI/PiwigoapiPwcategoriessetinfoCannotConnect=PiwigoAPI.pwCategoriesSetinfo - cannot connect to piwigo"
         return callStatus
     end
 
@@ -2737,7 +2737,7 @@ function PiwigoAPI.updateMetadata(propertyTable, lrPhoto, metaData)
     -- check connection to piwigo
     rv = PiwigoAPI.login(propertyTable)
     if not rv then
-        callStatus.statusMsg = 'PiwigoAPI:updateMetadata - cannot connect to piwigo'
+        callStatus.statusMsg = LOC "$$$/Piwigo/PiwigoAPI/PiwigoapiUpdatemetadataCannotConnect=PiwigoAPI:updateMetadata - cannot connect to piwigo"
         return callStatus
     end
     -- check role is admin level
@@ -2831,7 +2831,7 @@ function PiwigoAPI.updateMetadata(propertyTable, lrPhoto, metaData)
             -- get list of all tagIDs if not already available
             rv, propertyTable.tagTable = PiwigoAPI.getTagList(propertyTable)
             if not rv then
-                callStatus.statusMsg = 'PiwigoAPI:updateMetadata - cannot get taglist from Piwigo'
+                callStatus.statusMsg = LOC "$$$/Piwigo/PublishTaskImageProcessing/PiwigoapiUpdatemetadataCannotGet=PiwigoAPI:updateMetadata - cannot get taglist from Piwigo"
                 return callStatus
             end
             utils.buildTagIndex(propertyTable)
@@ -2873,7 +2873,7 @@ function PiwigoAPI.deletePhoto(propertyTable, pwCatID, pwImageID, callStatus)
     -- check connection to piwigo
     rv = PiwigoAPI.login(propertyTable)
     if not rv then
-        callStatus.statusMsg = 'PiwigoAPI:deletePhoto - cannot connect to piwigo'
+        callStatus.statusMsg = LOC "$$$/Piwigo/PiwigoAPI/PiwigoapiDeletephotoCannotConnect=PiwigoAPI:deletePhoto - cannot connect to piwigo"
         return callStatus
     end
     if pwImageID == "" then
@@ -3176,8 +3176,8 @@ function PiwigoAPI.specialCollections(propertyTable)
         return false
     end
     local progressScope = LrProgressScope {
-        title = "Create Special Collections...",
-        caption = "Starting...",
+        title = LOC "$$$/Piwigo/PiwigoAPI/CreateSpecialCollections=Create Special Collections" .. "...",
+        caption = LOC "$$$/Piwigo/PiwigoAPI/Starting=Starting" .. "...",
         functionContext = context
     }
 
@@ -3284,7 +3284,7 @@ function PiwigoAPI.setAlbumCover(publishService)
 
     log:info("useService is " .. useService:getName())
     local result = LrDialogs.confirm(LOC "$$$/Piwigo/PiwigoAPI/SetPiwigoAlbumCover=Set Piwigo Album Cover",
-        LOC "$$$/Piwigo/PiwigoAPI/SetSelectPhotoCover=Set select photo as cover photo for" .. " " .. useSource:getName() .. "?", "Ok", "Cancel")
+        LOC "$$$/Piwigo/PiwigoAPI/SetSelectPhotoCover=Set select photo as cover photo for" .. " " .. useSource:getName() .. "?", "Ok", LOC "$$$/Piwigo/PiwigoAPI/Cancel=Cancel")
     if result ~= 'ok' then
         return false
     end

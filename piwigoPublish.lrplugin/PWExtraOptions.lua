@@ -92,7 +92,7 @@ local function setAlbumCoverFromSelection(service)
     end
 
     local result = LrDialogs.confirm(LOC "$$$/Piwigo/PiwigoAPI/SetPiwigoAlbumCover=Set Piwigo Album Cover",
-        LOC "$$$/Piwigo/PWExtraOptions/SetSelectedPhotoCover=Set selected photo as cover photo for" .. " " .. useSource:getName() .. "?", "Ok", "Cancel")
+        LOC "$$$/Piwigo/PWExtraOptions/SetSelectedPhotoCover=Set selected photo as cover photo for" .. " " .. useSource:getName() .. "?", "Ok", LOC "$$$/Piwigo/PiwigoAPI/Cancel=Cancel")
     if result ~= 'ok' then
         return false
     end
@@ -163,14 +163,14 @@ local function sendMetadataForSelection(service)
 
     local result = LrDialogs.confirm(LOC "$$$/Piwigo/PWExtraOptions/SendMetadataPiwigo=Send Metadata to Piwigo",
         LOC "$$$/Piwigo/PWExtraOptions/SendMetadataPiwigo2=Send metadata to Piwigo for" .. " " .. #selPhotos .. " " .. LOC "$$$/Piwigo/PWExtraOptions/PhotoSAlbum=photo(s) in album" .. " " .. useSource:getName() .. "?", "Ok",
-        "Cancel")
+        LOC "$$$/Piwigo/PiwigoAPI/Cancel=Cancel")
     if result ~= 'ok' then
         return false
     end
 
     local progressScope = LrProgressScope {
-        title = "Update Metadata...",
-        caption = "Starting...",
+        title = LOC "$$$/Piwigo/PWExtraOptions/UpdateMetadata=Update Metadata" .. "...",
+        caption = LOC "$$$/Piwigo/PiwigoAPI/Starting=Starting" .. "...",
     }
 
     for pp, lrPhoto in pairs(selPhotos) do
@@ -261,7 +261,7 @@ local function convertSelectionCollectionToSet(publishService)
     end
 
     local result = LrDialogs.confirm(LOC "$$$/Piwigo/PWExtraOptions/ConvertPublishedCollectionSet=Convert Published Collection to Set",
-        LOC "$$$/Piwigo/PWExtraOptions/Convert=Convert" .. " " .. selCollName .. " " .. LOC "$$$/Piwigo/PWExtraOptions/PublishedCollectionSetQuestion=to a Published Collection Set?", "Ok", "Cancel")
+        LOC "$$$/Piwigo/PWExtraOptions/Convert=Convert" .. " " .. selCollName .. " " .. LOC "$$$/Piwigo/PWExtraOptions/PublishedCollectionSetQuestion=to a Published Collection Set?", "Ok", LOC "$$$/Piwigo/PiwigoAPI/Cancel=Cancel")
     if result ~= 'ok' then
         return false
     end
@@ -371,7 +371,7 @@ local function resyncAlbumWithPiwigo(service)
         return false
     end
 
-    local progressScope = LrProgressScope { title = LOC "$$$/Piwigo/PWExtraOptions/ResyncAlbum2=Resync album" .. " " .. collName, caption = "Reading Piwigo album..." }
+    local progressScope = LrProgressScope { title = LOC "$$$/Piwigo/PWExtraOptions/ResyncAlbum2=Resync album" .. " " .. collName, caption = LOC "$$$/Piwigo/PWExtraOptions/ReadingPiwigoAlbum=Reading Piwigo album" .. "..." }
 
     -- 2. Piwigo side
     local pwResult = PiwigoAPI.getCategoryImages(publishSettings, catId)
@@ -523,7 +523,7 @@ removeExtraPhotos = function(publishSettings, catalog, service, useCollection, c
     table.insert(summary,
         "\nRemoving a photo takes it out of this album; it is deleted from Piwigo only if it is in no other album.")
 
-    local actionVerb = (#extraKnown > 0) and ("Remove " .. #extraKnown .. " " .. LOC "$$$/Piwigo/PWExtraOptions/LightroomPhotoS=Lightroom photo(s)") or nil
+    local actionVerb = (#extraKnown > 0) and (LOC "$$$/Piwigo/PWExtraOptions/Remove=Remove" .. " " .. #extraKnown .. " " .. LOC "$$$/Piwigo/PWExtraOptions/LightroomPhotoS=Lightroom photo(s)") or nil
     local otherVerb = (#extraUnknown > 0) and (LOC "$$$/Piwigo/PWExtraOptions/RemoveAll=Remove all" .. " " .. (#extraKnown + #extraUnknown) .. " " .. LOC "$$$/Piwigo/PWExtraOptions/PhotoS=photo(s)") or nil
     if not actionVerb then
         actionVerb, otherVerb = otherVerb, nil
@@ -549,7 +549,7 @@ removeExtraPhotos = function(publishSettings, catalog, service, useCollection, c
     end
     local removed, deleted, failed = 0, 0, {}
     local ok, err = LrTasks.pcall(function()
-        local scope = LrProgressScope { title = LOC "$$$/Piwigo/PWExtraOptions/ResyncAlbum2=Resync album" .. " " .. collName, caption = "Removing photos..." }
+        local scope = LrProgressScope { title = LOC "$$$/Piwigo/PWExtraOptions/ResyncAlbum2=Resync album" .. " " .. collName, caption = LOC "$$$/Piwigo/PWExtraOptions/RemovingPhotos=Removing photos" .. "..." }
         for i, e in ipairs(toRemove) do
             PWStatusManager.touchBusy(busyToken)
             if scope:isCanceled() then break end
@@ -596,7 +596,7 @@ end
 fixMissingPhotos = function(publishSettings, catalog, service, collName, catId, header, missing)
     local toReattach, toRepublish, inAlbum, unknown = {}, {}, {}, {}
 
-    local scope = LrProgressScope { title = LOC "$$$/Piwigo/PWExtraOptions/ResyncAlbum2=Resync album" .. " " .. collName, caption = "Checking missing photos..." }
+    local scope = LrProgressScope { title = LOC "$$$/Piwigo/PWExtraOptions/ResyncAlbum2=Resync album" .. " " .. collName, caption = LOC "$$$/Piwigo/PWExtraOptions/CheckingMissingPhotos=Checking missing photos" .. "..." }
     for i, m in ipairs(missing) do
         scope:setPortionComplete(i - 1, #missing)
         local check = PiwigoAPI.checkPhoto(publishSettings, m.id)
@@ -674,7 +674,7 @@ fixMissingPhotos = function(publishSettings, catalog, service, collName, catId, 
         return false
     end
     local ok, err = LrTasks.pcall(function()
-        local fixScope = LrProgressScope { title = LOC "$$$/Piwigo/PWExtraOptions/ResyncAlbum2=Resync album" .. " " .. collName, caption = "Adding photos back..." }
+        local fixScope = LrProgressScope { title = LOC "$$$/Piwigo/PWExtraOptions/ResyncAlbum2=Resync album" .. " " .. collName, caption = LOC "$$$/Piwigo/PWExtraOptions/AddingPhotosBack=Adding photos back" .. "..." }
         for i, m in ipairs(toReattach) do
             PWStatusManager.touchBusy(busyToken)
             if fixScope:isCanceled() then break end
@@ -784,7 +784,7 @@ local function syncCurrentAlbumSortNow(service)
         LOC "$$$/Piwigo/PWExtraOptions/SyncCurrentLightroomOrder=Sync the current Lightroom order for" .. " " .. tostring(#imageIdSequence) .. " " .. LOC "$$$/Piwigo/PWExtraOptions/PhotoSPiwigoAlbum=photo(s) to Piwigo album \"" ..
         useCollection:getName() .. "\"?",
         LOC "$$$/Piwigo/PWExtraOptions/Sync=Sync",
-        "Cancel"
+        LOC "$$$/Piwigo/PiwigoAPI/Cancel=Cancel"
     )
 
     if result ~= "ok" then
@@ -902,7 +902,7 @@ local function checkImageFormats(service)
     local answer = LrDialogs.confirm(title,
         #mismatches .. " " .. LOC "$$$/Piwigo/PWExtraOptions/PublishedPhotoSFile=published photo(s) have a file extension that no longer matches their format.\n\n" ..
         sampleList(samples, 10),
-        LOC "$$$/Piwigo/PWExtraOptions/AlignAll=Align all", "Cancel")
+        LOC "$$$/Piwigo/PWExtraOptions/AlignAll=Align all", LOC "$$$/Piwigo/PiwigoAPI/Cancel=Cancel")
     if answer ~= "ok" then
         return false
     end
@@ -1016,7 +1016,7 @@ local function main()
             f:spacer { height = 1 },
             f:row {
                 f:push_button {
-                    title = 'Set Piwigo Album Cover',
+                    title = LOC "$$$/Piwigo/PiwigoAPI/SetPiwigoAlbumCover=Set Piwigo Album Cover",
                     tooltip = LOC "$$$/Piwigo/PWExtraOptions/SetsSelectedImagePiwigo=Sets selected image as Piwigo album cover",
                     width = share 'buttonwidth',
                     action = function()
@@ -1041,7 +1041,7 @@ local function main()
             f:spacer { height = 1 },
             f:row {
                 f:push_button {
-                    title = 'Send Metadata to Piwigo',
+                    title = LOC "$$$/Piwigo/PWExtraOptions/SendMetadataPiwigo=Send Metadata to Piwigo",
                     tooltip = LOC "$$$/Piwigo/PWExtraOptions/SendsMetadataSelectedPhotos=Sends metadata for selected photos to Piwigo",
                     width = share 'buttonwidth',
                     action = function()
@@ -1066,7 +1066,7 @@ local function main()
             f:spacer { height = 1 },
             f:row {
                 f:push_button {
-                    title = 'Convert Collection to Collection Set',
+                    title = LOC "$$$/Piwigo/PWExtraOptions/ConvertCollectionCollectionSet=Convert Collection to Collection Set",
                     tooltip = LOC "$$$/Piwigo/PWExtraOptions/ConvertsSelectedPublishedCollection=Converts selected published collection to a collection set",
                     width = share 'buttonwidth',
                     action = function()
@@ -1091,7 +1091,7 @@ local function main()
             f:spacer { height = 1 },
             f:row {
                 f:push_button {
-                    title = 'Resync Album with Piwigo',
+                    title = LOC "$$$/Piwigo/PWExtraOptions/ResyncAlbumWithPiwigo=Resync Album with Piwigo",
                     tooltip = LOC "$$$/Piwigo/PWExtraOptions/ComparesSelectedPublishedCollection=Compares the selected published collection with its Piwigo album: removes photos" .. " " ..
                         LOC "$$$/Piwigo/PWExtraOptions/LeftPiwigoAddsBack=left on Piwigo, adds back or marks to republish photos missing from the album",
                     width = share 'buttonwidth',
@@ -1127,7 +1127,7 @@ local function main()
             f:spacer { height = 4 },
             f:row {
                 f:push_button {
-                    title = 'Check Image Formats on Piwigo',
+                    title = LOC "$$$/Piwigo/PWExtraOptions/CheckImageFormatsPiwigo=Check Image Formats on Piwigo",
                     tooltip = LOC "$$$/Piwigo/PWExtraOptions/FindsPhotosSelectedService=Finds photos of the selected service whose file on Piwigo kept an old extension" .. " " ..
                         LOC "$$$/Piwigo/PWExtraOptions/AfterFormatChangeE=after a format change (e.g. PNG to JPEG), and fixes them. Needs the Lightroom Companion plugin.",
                     width = share 'buttonwidth',
@@ -1181,7 +1181,7 @@ local function main()
         LrDialogs.presentModalDialog {
             title = LOC "$$$/Piwigo/Info/PiwigoPublisherExtraOptions=Piwigo Publisher Extra Options",
             contents = c,
-            actionVerb = "Close",
+            actionVerb = LOC "$$$/Piwigo/PWExtraOptions/Close=Close",
             cancelVerb = "< exclude >",
         }
     end)

@@ -304,7 +304,7 @@ function PublishTask.updateCollectionSettings(publishSettings, info)
     if not publishService then
         log:info('updateCollectionSettings - publishSettings:\n' ..
             utils.serialiseForLog(utils.anonymisePropertyTable(publishSettings)))
-        LrErrors.throwUserError('updateCollectionSettings - cannot connect find publishService')
+        LrErrors.throwUserError(LOC "$$$/Piwigo/PublishTask/UpdatecollectionsettingsCannotConnectFind=updateCollectionSettings - cannot connect find publishService")
         return nil
     end
     -- serviceState is a global table containing publishService specific statusData
@@ -345,7 +345,7 @@ function PublishTask.updateCollectionSettings(publishSettings, info)
         -- collection has a remoteId so get album from piwigo
         local thisCat = PiwigoAPI.pwCategoriesGetThis(publishSettings, remoteId)
         if not thisCat then
-            LrErrors.throwUserError('Publish photos to Piwigo - cannot check category exists on piwigo at ' ..
+            LrErrors.throwUserError(LOC "$$$/Piwigo/PublishTask/PublishPhotosPiwigoCannot=Publish photos to Piwigo - cannot check category exists on piwigo at" .. " " ..
                 publishSettings.host)
             return nil
         end
@@ -433,7 +433,7 @@ function PublishTask.updateCollectionSetSettings(publishSettings, info)
     if not publishService then
         log:info('updateCollectionSettings - publishSettings:\n' ..
             utils.serialiseForLog(utils.anonymisePropertyTable(publishSettings)))
-        LrErrors.throwUserError('updateCollectionSettings - cannot connect find publishService')
+        LrErrors.throwUserError(LOC "$$$/Piwigo/PublishTask/UpdatecollectionsettingsCannotConnectFind=updateCollectionSettings - cannot connect find publishService")
         return nil
     end
     -- serviceState is a global table containing publishService specific statusData
@@ -485,7 +485,7 @@ function PublishTask.updateCollectionSetSettings(publishSettings, info)
         -- collection has a remoteId so get album from piwigo
         local thisCat = PiwigoAPI.pwCategoriesGetThis(publishSettings, remoteId)
         if not thisCat then
-            LrErrors.throwUserError('Publish photos to Piwigo - cannot check category exists on piwigo at ' ..
+            LrErrors.throwUserError(LOC "$$$/Piwigo/PublishTask/PublishPhotosPiwigoCannot=Publish photos to Piwigo - cannot check category exists on piwigo at" .. " " ..
                 publishSettings.host)
             return nil
         end
@@ -531,7 +531,7 @@ function PublishTask.reparentPublishedCollection(publishSettings, info)
     if not publishService then
         log:info('reparentPublishedCollection - publishSettings:\n' ..
             utils.serialiseForLog(utils.anonymisePropertyTable(publishSettings)))
-        LrErrors.throwUserError('reparentPublishedCollection - cannot connect find publishService')
+        LrErrors.throwUserError(LOC "$$$/Piwigo/PublishTask/ReparentpublishedcollectionCannotConnectFind=reparentPublishedCollection - cannot connect find publishService")
         return nil
     end
     -- serviceState is a global table containing publishService specific statusData
@@ -600,7 +600,7 @@ function PublishTask.renamePublishedCollection(publishSettings, info)
     if not publishService then
         log:info('renamePublishedCollection - publishSettings:\n' ..
             utils.serialiseForLog(utils.anonymisePropertyTable(publishSettings)))
-        LrErrors.throwUserError('renamePublishedCollection - cannot connect find publishService')
+        LrErrors.throwUserError(LOC "$$$/Piwigo/PublishTask/RenamepublishedcollectionCannotConnectFind=renamePublishedCollection - cannot connect find publishService")
         return nil
     end
     -- serviceState is a global table containing publishService specific statusData
@@ -733,7 +733,7 @@ function PublishTask.deletePublishedCollection(publishSettings, info)
     if not publishService then
         log:info('deletePublishedCollection - publishSettings:\n' ..
             utils.serialiseForLog(utils.anonymisePropertyTable(publishSettings)))
-        LrErrors.throwUserError('deletePublishedCollection - cannot connect find publishService')
+        LrErrors.throwUserError(LOC "$$$/Piwigo/PublishTask/DeletepublishedcollectionCannotConnectFind=deletePublishedCollection - cannot connect find publishService")
         return nil
     end
     -- serviceState is a global table containing publishService specific statusData

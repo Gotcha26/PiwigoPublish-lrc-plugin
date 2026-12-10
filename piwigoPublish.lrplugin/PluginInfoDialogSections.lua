@@ -397,8 +397,8 @@ function PluginInfoDialogSections.sectionsForTopOfDialog(f, propertyTable)
                                 LOC "$$$/Piwigo/PluginInfoDialogSections/ResetPluginPreferences=Reset Plugin Preferences",
                                 LOC "$$$/Piwigo/PluginInfoDialogSections/DeleteAllSavedSettings=This will delete all saved settings for this plugin.\n\n" ..
                                 LOC "$$$/Piwigo/PluginInfoDialogSections/CannotUndone=This cannot be undone.",
-                                "Reset",
-                                "Cancel"
+                                LOC "$$$/Piwigo/PluginInfoDialogSections/Reset=Reset",
+                                LOC "$$$/Piwigo/PiwigoAPI/Cancel=Cancel"
                             )
                             if result == "ok" then
                                 resetPluginPrefs()

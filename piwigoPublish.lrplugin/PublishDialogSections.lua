@@ -207,7 +207,7 @@ local function prefsDialog(f, propertyTable)
 			f:spacer { height = 2 },
 			f:row {
 				f:push_button {
-					title = 'Import Albums',
+					title = LOC "$$$/Piwigo/PublishDialogSections/ImportAlbums=Import Albums",
 					font = "<system>",
 					width = share 'buttonwidth',
 					enabled = bind('Connected', propertyTable),
@@ -221,7 +221,7 @@ local function prefsDialog(f, propertyTable)
 						end
 						local result = LrDialogs.confirm(LOC "$$$/Piwigo/PiwigoAPI/ImportPiwigoAlbums=Import Piwigo Albums",
 							LOC "$$$/Piwigo/PublishDialogSections/YouSureYouWant=Are you sure you want to import the album structure from Piwigo?\nExisting collections will be unaffected.",
-							"Import", "Cancel")
+							LOC "$$$/Piwigo/PublishDialogSections/Import=Import", LOC "$$$/Piwigo/PiwigoAPI/Cancel=Cancel")
 						if result == "ok" then
 							LrTasks.startAsyncTask(function()
 								PiwigoAPI.importAlbums(propertyTable)
@@ -244,7 +244,7 @@ local function prefsDialog(f, propertyTable)
 			f:spacer { height = 1 },
 			f:row {
 				f:push_button {
-					title = 'Check and Link Piwigo Structure',
+					title = LOC "$$$/Piwigo/PublishDialogSections/CheckLinkPiwigoStructure2=Check and Link Piwigo Structure",
 					font = "<system>",
 					width = share 'buttonwidth',
 					enabled = bind('Connected', propertyTable),
@@ -259,7 +259,7 @@ local function prefsDialog(f, propertyTable)
 						end
 						local result = LrDialogs.confirm(LOC "$$$/Piwigo/PublishDialogSections/CheckLinkPiwigoStructure=Check / link Piwigo Structure",
 							LOC "$$$/Piwigo/PublishDialogSections/YouSureYouWant2=Are you sure you want to check / link Piwigo Structure?\nExisting collections will be unaffected.",
-							"Check", "Cancel")
+							LOC "$$$/Piwigo/PublishDialogSections/Check=Check", LOC "$$$/Piwigo/PiwigoAPI/Cancel=Cancel")
 						if result == "ok" then
 							LrTasks.startAsyncTask(function()
 								PiwigoAPI.validatePiwigoStructure(propertyTable)
@@ -279,7 +279,7 @@ local function prefsDialog(f, propertyTable)
 			f:spacer { height = 1 },
 			f:row {
 				f:push_button {
-					title = 'Clone Existing Publish Service',
+					title = LOC "$$$/Piwigo/PublishDialogSections/CloneExistingPublishService2=Clone Existing Publish Service",
 					font = "<system>",
 					width = share 'buttonwidth',
 					enabled = bind('Connected', propertyTable),
@@ -310,7 +310,7 @@ local function prefsDialog(f, propertyTable)
 
 			f:row {
 				f:push_button {
-					title = 'Create Special Collections',
+					title = LOC "$$$/Piwigo/PiwigoAPI/CreateSpecialCollections=Create Special Collections",
 					font = "<system>",
 					width = share 'buttonwidth',
 					enabled = bind('Connected', propertyTable),
@@ -325,7 +325,7 @@ local function prefsDialog(f, propertyTable)
 						end
 						local result = LrDialogs.confirm(LOC "$$$/Piwigo/PiwigoAPI/CreateSpecialCollections=Create Special Collections",
 							LOC "$$$/Piwigo/PublishDialogSections/YouSureYouWant3=Are you sure you want to create Special Collections?\nExisting collections may be updated and missing Piwigo albums will be created.",
-							LOC "$$$/Piwigo/PublishDialogSections/Create=Create", "Cancel")
+							LOC "$$$/Piwigo/PublishDialogSections/Create=Create", LOC "$$$/Piwigo/PiwigoAPI/Cancel=Cancel")
 						if result == "ok" then
 							LrTasks.startAsyncTask(function()
 								PiwigoAPI.specialCollections(propertyTable)

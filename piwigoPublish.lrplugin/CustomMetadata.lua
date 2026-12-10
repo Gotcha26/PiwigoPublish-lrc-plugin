@@ -32,7 +32,7 @@ return {
             searchable = true,
             browsable = true,
             id = 'pwHostURL',
-            title = 'Piwigo Host',
+            title = LOC "$$$/Piwigo/CustomMetadata/PiwigoHost=Piwigo Host",
             version = 3
         },
         {
@@ -41,7 +41,7 @@ return {
             searchable = true,
             browsable = true,
             id = 'pwAlbumName',
-            title = 'Album Name',
+            title = LOC "$$$/Piwigo/CustomMetadata/AlbumName=Album Name",
             version = 2
         },
         {
@@ -50,7 +50,7 @@ return {
             searchable = false,
             browsable = false,
             id = 'pwAlbumURL',
-            title = 'Album URL',
+            title = LOC "$$$/Piwigo/CustomMetadata/AlbumUrl=Album URL",
             version = 4
         },
         {
@@ -59,7 +59,7 @@ return {
             searchable = false,
             browsable = false,
             id = 'pwImageURL',
-            title = 'Photo URL',
+            title = LOC "$$$/Piwigo/CustomMetadata/PhotoUrl=Photo URL",
             version = 4
         },
         {
@@ -68,7 +68,7 @@ return {
             searchable = true,
             browsable = true,
             id = 'pwUploadDate',
-            title = 'Upload Date',
+            title = LOC "$$$/Piwigo/CustomMetadata/UploadDate=Upload Date",
             version = 2
         },
         {
@@ -77,7 +77,7 @@ return {
             searchable = true,
             browsable = true,
             id = 'pwUploadTime',
-            title = 'Upload Time',
+            title = LOC "$$$/Piwigo/CustomMetadata/UploadTime=Upload Time",
             version = 2
         },
         {

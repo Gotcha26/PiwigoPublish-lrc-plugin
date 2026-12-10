@@ -544,8 +544,8 @@ local function importService(propertyTable, thisService, impService, serviceInde
     local stdColls = {}
 
     local progressScope = LrProgressScope {
-        title = "Cloning Collections...",
-        caption = "Starting...",
+        title = LOC "$$$/Piwigo/PWImportService/CloningCollections=Cloning Collections" .. "...",
+        caption = LOC "$$$/Piwigo/PiwigoAPI/Starting=Starting" .. "...",
         functionContext = context,
     }
 
@@ -557,8 +557,8 @@ local function importService(propertyTable, thisService, impService, serviceInde
     progressScope:done()
     stats.imagesCloned = 0
     progressScope = LrProgressScope {
-        title = "Cloning Images...",
-        caption = "Starting...",
+        title = LOC "$$$/Piwigo/PWImportService/CloningImages=Cloning Images" .. "...",
+        caption = LOC "$$$/Piwigo/PiwigoAPI/Starting=Starting" .. "...",
         functionContext = context,
     }
 
@@ -877,7 +877,7 @@ local function importServicePrelim(propertyTable, thisService, impService)
             title = LOC "$$$/Piwigo/PWImportService/ConfirmDetailsPublishService=Confirm details of Publish Service to be cloned",
             contents = c,
             actionVerb = LOC "$$$/Piwigo/PWImportService/Clone=Clone",
-            cancelVerb = "Cancel",
+            cancelVerb = LOC "$$$/Piwigo/PiwigoAPI/Cancel=Cancel",
         })
         if dialog == "ok" then
             local rv = importService(propertyTable, thisService, impService, indexById, pwDetails, stats)
@@ -1005,7 +1005,7 @@ function PWIMportService.selectService(propertyTable)
             title = LOC "$$$/Piwigo/PWImportService/PiwigoPublisherCloneExisting=Piwigo Publisher - Clone Existing Publish Service",
             contents = c,
             actionVerb = LOC "$$$/Piwigo/PWImportService/Next=Next",
-            cancelVerb = "Cancel",
+            cancelVerb = LOC "$$$/Piwigo/PiwigoAPI/Cancel=Cancel",
         })
 
         if dialog == "ok" then

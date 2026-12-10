@@ -193,7 +193,7 @@ function vtk_ui.videoDialog(f, propertyTable)
 
 				f:row {
 					f:push_button {
-						title = "Check Tools...",
+						title = LOC "$$$/Piwigo/vtk_ui/CheckTools=Check Tools" .. "...",
 						width = share 'buttonwidth',
 						enabled = bind "vtkEnabled",
 						tooltip = LOC "$$$/Piwigo/vtk_ui/RunVideoToolkitVerify=Run Video Toolkit to verify Python, FFmpeg and ExifTool installations.",
