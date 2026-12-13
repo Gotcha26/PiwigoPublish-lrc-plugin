@@ -1,0 +1,270 @@
+--[[
+    Bracket.lua - pure logic: which frames form the bracket sequence of a merged HDR DNG,
+    which one is its centre frame, and what to do with the DNG.
+
+    No Lightroom import here: this file is exercised by tests/lua/test_hdr_bracket.lua.
+
+    The centre frame is the MEDIAN exposure of the sequence. It is not "the frame at 0 EV":
+    a camera exposure compensation shifts the whole sequence.
+
+    Guiding rule: a wrong centre frame is worse than no correction. Whenever the sequence
+    cannot be delimited with certainty, the verdict is "skipped".
+
+    frame = { id, time, shutter, aperture, iso, bias, autoBracket,
+              originalName, aebValue, aebShotCount }   -- the last three may be nil
+    dng   = { isMergedHdr, preservedName, shutter, bias, time, aperture, iso }
+]]
+
+local Bracket = {}
+
+local SAME_EXPOSURE_EV = 0.15   -- two shutter speeds closer than this are the same exposure
+local SYMMETRY_EV = 0.34        -- tolerance on the symmetry of a sequence around its median
+local MAX_GAP_SECONDS = 5       -- pause allowed between two frames, on top of the exposure
+local ANCHOR_WINDOW_SECONDS = 60
+local MIN_FRAMES, MAX_FRAMES = 3, 15
+
+function Bracket.evDiff(a, b)
+    return math.log(a / b) / math.log(2)
+end
+
+local function sameExposure(a, b)
+    return math.abs(Bracket.evDiff(a, b)) < SAME_EXPOSURE_EV
+end
+
+local function sameSettings(a, b)
+    if not (a.aperture and b.aperture and a.iso and b.iso) then
+        return false
+    end
+    return math.abs(a.aperture - b.aperture) <= 0.01 * b.aperture and a.iso == b.iso
+end
+
+local function sortedByTime(frames)
+    local out = {}
+    for i, f in ipairs(frames) do out[i] = f end
+    table.sort(out, function(x, y) return x.time < y.time end)
+    return out
+end
+
+-- Index of the frame the DNG points at. Returns index, nil, byName - or nil, reason.
+-- By name, the frame is the darkest one (Lightroom keeps its original file name).
+-- Without a usable name, it is the single frame carrying the DNG exposure: the darkest
+-- one for an untouched DNG, the centre one for a DNG that was already corrected.
+function Bracket.findAnchor(frames, dng)
+    if dng.preservedName and dng.preservedName ~= "" then
+        local wanted = dng.preservedName:lower()
+        for i, f in ipairs(frames) do
+            if f.originalName and f.originalName:lower() == wanted then
+                return i, nil, true
+            end
+        end
+    end
+    local found
+    for i, f in ipairs(frames) do
+        if f.shutter and dng.shutter and f.time and dng.time
+            and sameSettings(f, dng)
+            and sameExposure(f.shutter, dng.shutter)
+            and math.abs(f.time - dng.time) <= ANCHOR_WINDOW_SECONDS then
+            if found then
+                return nil, "ambiguous"
+            end
+            found = i
+        end
+    end
+    if found then
+        return found, nil, false
+    end
+    return nil, "no_sources"
+end
+
+local function usable(f, reference)
+    return f.autoBracket and f.shutter and f.time and sameSettings(f, reference)
+end
+
+-- Can `later` directly follow `earlier` in one burst? The pause covers the exposure itself,
+-- an in-camera long exposure noise reduction of the same length, and some slack.
+local function follows(earlier, later)
+    return later.time - earlier.time <= 2 * earlier.shutter + MAX_GAP_SECONDS
+end
+
+-- Median frame of a window, by shutter speed.
+local function medianOf(frames, first, last)
+    local sorted = {}
+    for i = first, last do sorted[#sorted + 1] = frames[i] end
+    table.sort(sorted, function(x, y) return x.shutter < y.shutter end)
+    return sorted[(#sorted + 1) / 2], sorted
+end
+
+local function strictlyMonotonic(frames, first, last)
+    local increasing, decreasing = true, true
+    for i = first + 1, last do
+        if frames[i].shutter <= frames[i - 1].shutter then increasing = false end
+        if frames[i].shutter >= frames[i - 1].shutter then decreasing = false end
+    end
+    return increasing or decreasing
+end
+
+-- role: "darkest" (frames[index] must be the darkest of the window)
+--    or "centre"  (frames[index] must be its median).
+local function validWindow(frames, first, last, index, role)
+    local reference = frames[index]
+    for i = first, last do
+        local f = frames[i]
+        if not usable(f, reference) then
+            return false
+        end
+        if i > first and not follows(frames[i - 1], f) then
+            return false
+        end
+        for j = first, i - 1 do
+            if sameExposure(f.shutter, frames[j].shutter) then
+                return false -- an exposure appears twice: two sequences overlap
+            end
+        end
+    end
+
+    local median, sorted = medianOf(frames, first, last)
+    if role == "darkest" and sorted[1] ~= reference then
+        return false
+    end
+    if role == "centre" and median ~= reference then
+        return false
+    end
+
+    local n = #sorted
+    for k = 1, (n - 1) / 2 do
+        local low = Bracket.evDiff(sorted[k].shutter, median.shutter)
+        local high = Bracket.evDiff(sorted[n + 1 - k].shutter, median.shutter)
+        if math.abs(low + high) > SYMMETRY_EV then
+            return false
+        end
+    end
+
+    -- Known shooting orders: -,0,+ / +,0,- / centre frame first, then the rest in order.
+    if strictlyMonotonic(frames, first, last) then
+        return true
+    end
+    return frames[first] == median and strictlyMonotonic(frames, first + 1, last)
+end
+
+-- A window is bounded when no frame of the same burst sits right before or after it.
+local function bounded(frames, first, last)
+    local reference = frames[first]
+    local before, after = frames[first - 1], frames[last + 1]
+    if before and usable(before, reference) and follows(before, frames[first]) then
+        return false
+    end
+    if after and usable(after, reference) and follows(frames[last], after) then
+        return false
+    end
+    return true
+end
+
+local function uniqueWindow(frames, index, size, role, mustBeBounded)
+    local n, found = #frames, nil
+    for first = math.max(1, index - size + 1), math.min(index, n - size + 1) do
+        local last = first + size - 1
+        if validWindow(frames, first, last, index, role)
+            and (not mustBeBounded or bounded(frames, first, last)) then
+            if found then
+                return nil, "ambiguous"
+            end
+            found = first
+        end
+    end
+    return found
+end
+
+-- frames must be sorted by time. Returns the frames of the sequence, in shooting order.
+-- role says what frames[index] is in the sequence: "darkest" (default) or "centre".
+function Bracket.findGroup(frames, index, role)
+    role = role or "darkest"
+    local sizes, mustBeBounded, failure = {}, true, "no_sources"
+    local shotCount = frames[index].aebShotCount
+
+    if shotCount and shotCount % 2 == 1 and shotCount >= MIN_FRAMES and shotCount <= MAX_FRAMES then
+        -- The camera says how many frames a sequence has: no smaller sequence is acceptable,
+        -- and neighbouring sequences are told apart by the shooting order.
+        sizes, mustBeBounded, failure = { shotCount }, false, "shot_count_mismatch"
+    else
+        -- Without it, only a sequence standing alone in its burst is trusted: a longer burst
+        -- may be a sequence with a deleted frame, or two sequences shot back to back.
+        for size = math.min(MAX_FRAMES, #frames), MIN_FRAMES, -1 do
+            if size % 2 == 1 then sizes[#sizes + 1] = size end
+        end
+    end
+
+    for _, size in ipairs(sizes) do
+        local first, reason = uniqueWindow(frames, index, size, role, mustBeBounded)
+        if reason then
+            return nil, reason
+        end
+        if first then
+            local group = {}
+            for i = first, first + size - 1 do group[#group + 1] = frames[i] end
+            return group
+        end
+    end
+    return nil, failure
+end
+
+function Bracket.centre(group)
+    return (medianOf(group, 1, #group))
+end
+
+local function skipped(reason)
+    return { status = "skipped", reason = reason }
+end
+
+-- What to do with one DNG. opts = { fixDate = boolean }
+function Bracket.decide(dng, frames, opts)
+    opts = opts or {}
+    if not dng.isMergedHdr then
+        return skipped("not_merged_hdr")
+    end
+
+    local sorted = sortedByTime(frames)
+    local index, anchorReason, byName = Bracket.findAnchor(sorted, dng)
+    if not index then
+        return skipped(anchorReason)
+    end
+
+    local group, groupReason = Bracket.findGroup(sorted, index, "darkest")
+    if not group and not byName then
+        -- Found by exposure only: an already corrected DNG carries its centre frame exposure.
+        group = Bracket.findGroup(sorted, index, "centre")
+    end
+    if not group then
+        return skipped(groupReason)
+    end
+
+    for _, f in ipairs(group) do
+        if f.aebShotCount and f.aebShotCount ~= #group then
+            return skipped("shot_count_mismatch")
+        end
+    end
+
+    local centre, byExposure = medianOf(group, 1, #group)
+    local darkest = byExposure[1]
+    if centre.aebValue and math.abs(centre.aebValue) > 0.01 then
+        return skipped("aeb_mismatch")
+    end
+    if type(centre.bias) ~= "number" then
+        return skipped("no_sources") -- nothing reliable to copy the compensation from
+    end
+
+    local shutterIsCentre = dng.shutter and math.abs(Bracket.evDiff(dng.shutter, centre.shutter)) < 0.05
+    local biasIsCentre = dng.bias and math.abs(dng.bias - centre.bias) < 0.01
+    local dateIsCentre = dng.time and math.abs(dng.time - centre.time) < 0.011
+
+    if shutterIsCentre and biasIsCentre and (dateIsCentre or not opts.fixDate) then
+        return { status = "already_correct", centre = centre }
+    end
+
+    if not shutterIsCentre and not (dng.shutter and sameExposure(dng.shutter, darkest.shutter)) then
+        return skipped("darkest_mismatch")
+    end
+
+    return { status = "fix", centre = centre }
+end
+
+return Bracket

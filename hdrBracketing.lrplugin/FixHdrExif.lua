@@ -1,0 +1,379 @@
+--[[
+    FixHdrExif.lua - menu command "Fix EXIF of merged HDR photos".
+
+    Lightroom writes into a merged HDR DNG the shutter speed, exposure compensation and
+    original file name of the DARKEST frame of the bracket sequence. This command rewrites
+    the DNG with the values of the CENTRE frame (median exposure).
+
+    The catalog cannot be edited for these fields, so for each DNG, in this order:
+        1. photo:saveMetadata()   so that nothing lives in the catalog only
+        2. ExifTool               copies the centre frame fields into the DNG
+        3. photo:readMetadata()   the catalog takes the corrected values
+    Any other order ends in a "metadata conflict", and Lightroom writes its own capture
+    date back at step 1. saveMetadata/readMetadata are undocumented SDK methods.
+
+    When in doubt about the sequence, the DNG is left untouched and listed in the report.
+]]
+
+local LrApplication = import "LrApplication"
+local LrDate = import "LrDate"
+local LrDialogs = import "LrDialogs"
+local LrFileUtils = import "LrFileUtils"
+local LrFunctionContext = import "LrFunctionContext"
+local LrPathUtils = import "LrPathUtils"
+local LrPrefs = import "LrPrefs"
+local LrProgressScope = import "LrProgressScope"
+local LrTasks = import "LrTasks"
+
+local LrLogger = import "LrLogger"
+
+local Bracket = require "Bracket"
+local ExifTool = require "ExifTool"
+
+-- Log file: HdrBracketing.log in Lightroom's log folder (LrClassicLogs).
+local log = LrLogger("HdrBracketing")
+log:enable("logfile")
+
+local CANDIDATE_WINDOW_SECONDS = 120 -- source frames are searched around the DNG capture time
+local SAVE_START_TIMEOUT = 15        -- seconds to wait for Lightroom to start writing the file
+local SAVE_STABLE_SECONDS = 1        -- the file must stay unchanged this long to be "written"
+local POLL_SECONDS = 0.25
+
+local TITLE = LOC "$$$/HdrBracketing/Menu/FixExif=Fix EXIF of merged HDR photos"
+
+local function reasonText(reason, detail)
+    local texts = {
+        no_sources = LOC "$$$/HdrBracketing/Reason/NoSources=source frames not found in the catalog",
+        ambiguous = LOC "$$$/HdrBracketing/Reason/Ambiguous=several sequences are possible",
+        shot_count_mismatch = LOC "$$$/HdrBracketing/Reason/ShotCount=incomplete sequence (frame count differs from the camera setting)",
+        aeb_mismatch = LOC "$$$/HdrBracketing/Reason/Aeb=the median frame is not the centre frame according to the camera",
+        darkest_mismatch = LOC "$$$/HdrBracketing/Reason/Darkest=the DNG EXIF does not match this sequence",
+        save_not_confirmed = LOC "$$$/HdrBracketing/Reason/SaveNotConfirmed=Lightroom did not save the metadata to the file in time",
+    }
+    if reason == "error" then
+        return LOC("$$$/HdrBracketing/Reason/Error=ExifTool failed: ^1", detail or "")
+    end
+    return texts[reason] or tostring(reason)
+end
+
+local function modificationDate(path)
+    local attributes = LrFileUtils.fileAttributes(path)
+    return attributes and attributes.fileModificationDate
+end
+
+-- saveMetadata returns before the file is written: wait until the file has changed and
+-- then stayed unchanged for a moment. Returns false when the file never changed: the save
+-- cannot be told apart from one that has not started yet, and reading the file back then
+-- would replace newer develop settings of the catalog with older ones from the file.
+local function waitForSave(path, before)
+    local waited, changed = 0, false
+    while waited < SAVE_START_TIMEOUT do
+        if modificationDate(path) ~= before then
+            changed = true
+            break
+        end
+        LrTasks.sleep(POLL_SECONDS)
+        waited = waited + POLL_SECONDS
+    end
+    if not changed then
+        return false
+    end
+    local last, stable = modificationDate(path), 0
+    while stable < SAVE_STABLE_SECONDS do
+        LrTasks.sleep(POLL_SECONDS)
+        local now = modificationDate(path)
+        if now == last then
+            stable = stable + POLL_SECONDS
+        else
+            last, stable = now, 0
+        end
+    end
+    return true
+end
+
+local function hasMethod(photo, name)
+    local ok, value = LrTasks.pcall(function() return photo[name] end)
+    return ok and type(value) == "function"
+end
+
+-- Unique DNG files of the selection (virtual copies share their master's file).
+local function selectedDngs(catalog)
+    local photos = catalog:getTargetPhotos()
+    local meta = catalog:batchGetRawMetadata(photos, { "path", "fileFormat", "isVirtualCopy", "masterPhoto" })
+    local seen, dngs = {}, {}
+    for _, photo in ipairs(photos) do
+        local m = meta[photo]
+        if m and m.fileFormat == "DNG" and m.path and not seen[m.path] then
+            -- Metadata is saved to and read from the file by the master photo, not by a copy.
+            local master = (m.isVirtualCopy and m.masterPhoto) or photo
+            seen[m.path] = true
+            dngs[#dngs + 1] = { photo = master, path = m.path }
+        end
+    end
+    return dngs
+end
+
+-- What is needed to pick candidates among some photos.
+local function describe(catalog, photos)
+    local list = {}
+    if not photos or #photos == 0 then
+        return list
+    end
+    local meta = catalog:batchGetRawMetadata(photos,
+        { "path", "fileFormat", "dateTimeOriginal", "isVirtualCopy" })
+    for _, photo in ipairs(photos) do
+        local m = meta[photo]
+        -- Source frames are raw files, possibly converted to DNG.
+        if m and m.path and not m.isVirtualCopy
+            and (m.fileFormat == "RAW" or m.fileFormat == "DNG") then
+            list[#list + 1] = { photo = photo, path = m.path, time = m.dateTimeOriginal }
+        end
+    end
+    return list
+end
+
+-- A catalog search only returns the top photo of a collapsed stack, and the source frames
+-- usually sit below the merged DNG in such a stack: add the members of every stack met.
+local function withStackMembers(catalog, photos)
+    local out, seen = {}, {}
+    local function add(photo)
+        if not seen[photo] then
+            seen[photo] = true
+            out[#out + 1] = photo
+        end
+    end
+    if #photos == 0 then
+        return out
+    end
+    local meta = catalog:batchGetRawMetadata(photos, { "isInStackInFolder", "stackInFolderMembers" })
+    for _, photo in ipairs(photos) do
+        add(photo)
+        local m = meta[photo]
+        if m and m.isInStackInFolder and type(m.stackInFolderMembers) == "table" then
+            for _, member in ipairs(m.stackInFolderMembers) do add(member) end
+        end
+    end
+    return out
+end
+
+-- Photos of the DNG folder, cached per folder.
+local function folderPhotos(catalog, folderPath, cache)
+    local key = "folder:" .. folderPath
+    if not cache[key] then
+        local ok, photos = LrTasks.pcall(function()
+            local folder = catalog:getFolderByPath(folderPath)
+            return folder and folder:getPhotos(false)
+        end)
+        cache[key] = describe(catalog, withStackMembers(catalog, (ok and photos) or {}))
+        log:info(string.format("folder %s: ok=%s, %d usable photo(s)%s", folderPath, tostring(ok),
+            #cache[key], ok and "" or (", error: " .. tostring(photos))))
+    end
+    return cache[key]
+end
+
+-- Photos of the whole catalog shot around a capture time (the day before to the day after),
+-- cached per period. The source frames are not always in the folder of the merged DNG.
+local function catalogPhotosAround(catalog, time, cache)
+    local from = LrDate.timeToUserFormat(time - 86400, "%Y-%m-%d")
+    local to = LrDate.timeToUserFormat(time + 86400, "%Y-%m-%d")
+    local key = "period:" .. from .. ":" .. to
+    if not cache[key] then
+        local ok, photos = LrTasks.pcall(function()
+            return catalog:findPhotos {
+                searchDesc = { criteria = "captureTime", operation = "in", value = from, value2 = to },
+            }
+        end)
+        local found = (ok and type(photos) == "table") and photos or {}
+        local expanded = withStackMembers(catalog, found)
+        cache[key] = describe(catalog, expanded)
+        log:info(string.format("catalog %s..%s: ok=%s, %d found, %d with stack members, %d usable photo(s)%s",
+            from, to, tostring(ok), #found, #expanded, #cache[key],
+            ok and "" or (", error: " .. tostring(photos))))
+    end
+    return cache[key]
+end
+
+local function originalName(photo)
+    local ok, name = LrTasks.pcall(function()
+        return photo:getFormattedMetadata("preservedFileName")
+    end)
+    if ok and type(name) == "string" and name ~= "" then
+        return name
+    end
+    return nil
+end
+
+local function readRecords(exe, paths)
+    local _, output = ExifTool.run(exe, ExifTool.buildReadArgs(paths))
+    return ExifTool.parseTable(output), output
+end
+
+local function firstLine(text)
+    return ((text or ""):match("[^\r\n]+") or ""):sub(1, 200)
+end
+
+-- Handles one DNG. Returns status ("fixed", "already_correct", "skipped", "error"), reason, detail.
+local function processDng(catalog, exe, fixDate, dng, cache)
+    local dngTime = dng.photo:getRawMetadata("dateTimeOriginal")
+    -- ExifTool results are matched by file name: one file per name, the DNG itself first.
+    local candidates, paths = {}, { dng.path }
+    local seenName = { [LrPathUtils.leafName(dng.path):lower()] = true }
+    local function consider(list)
+        for _, c in ipairs(list) do
+            local name = LrPathUtils.leafName(c.path):lower()
+            if not seenName[name] and c.time and dngTime
+                and math.abs(c.time - dngTime) <= CANDIDATE_WINDOW_SECONDS then
+                seenName[name] = true
+                candidates[#candidates + 1] = c
+                paths[#paths + 1] = c.path
+            end
+        end
+    end
+    -- The DNG folder first: when a frame exists twice in the catalog, the neighbour wins.
+    consider(folderPhotos(catalog, LrPathUtils.parent(dng.path), cache))
+    if dngTime then
+        consider(catalogPhotosAround(catalog, dngTime, cache))
+    end
+
+    local records, output = readRecords(exe, paths)
+    local dngRecord = records[LrPathUtils.leafName(dng.path):lower()]
+    if not dngRecord then
+        return "error", "error", firstLine(output)
+    end
+
+    local frames, seenFrame = {}, {}
+    for _, c in ipairs(candidates) do
+        local record = records[LrPathUtils.leafName(c.path):lower()]
+        -- Another merge of the same sequence is not a source frame, and a frame present
+        -- twice in the catalog (a copy in another folder) counts once.
+        local key = record and record.shutter and record.time
+            and string.format("%.3f|%.6g", record.time, record.shutter)
+        if key and not record.isMergedHdr and not seenFrame[key] then
+            seenFrame[key] = true
+            record.id = c.photo
+            record.path = c.path
+            record.originalName = originalName(c.photo)
+            frames[#frames + 1] = record
+        end
+    end
+
+    local verdict = Bracket.decide(dngRecord, frames, { fixDate = fixDate })
+    log:info(string.format("%s: dngTime=%s, %d candidate(s), %d frame(s), preserved=%s, shutter=%s -> %s %s",
+        LrPathUtils.leafName(dng.path), tostring(dngTime), #candidates, #frames,
+        tostring(dngRecord.preservedName), tostring(dngRecord.shutter),
+        verdict.status, tostring(verdict.reason or "")))
+    for _, f in ipairs(frames) do
+        log:info(string.format("    frame %s shutter=%s bias=%s time=%s autoBracket=%s original=%s",
+            LrPathUtils.leafName(f.path), tostring(f.shutter), tostring(f.bias), tostring(f.time),
+            tostring(f.autoBracket), tostring(f.originalName)))
+    end
+    if verdict.reason == "not_merged_hdr" then
+        return "ignored" -- an ordinary DNG in the selection is not a problem to report
+    end
+    if verdict.status ~= "fix" then
+        return verdict.status, verdict.reason
+    end
+    local centre = verdict.centre
+
+    -- 1. Lightroom saves what it knows into the file.
+    local before = modificationDate(dng.path)
+    local saved, saveError = LrTasks.pcall(function() dng.photo:saveMetadata() end)
+    if not saved then
+        return "error", "error", tostring(saveError)
+    end
+    if not waitForSave(dng.path, before) then
+        return "skipped", "save_not_confirmed"
+    end
+
+    -- 2. ExifTool copies the centre frame values into the DNG.
+    local exitCode, writeOutput = ExifTool.run(exe, ExifTool.buildWriteArgs(centre.path, dng.path, fixDate))
+    if exitCode ~= 0 then
+        return "error", "error", firstLine(writeOutput)
+    end
+    local check = readRecords(exe, { dng.path })[LrPathUtils.leafName(dng.path):lower()]
+    if not (check and check.shutter and check.bias
+        and math.abs(Bracket.evDiff(check.shutter, centre.shutter)) < 0.05
+        and math.abs(check.bias - centre.bias) < 0.01) then
+        return "error", "error", LOC "$$$/HdrBracketing/Error/NotWritten=the values read back from the file are not the expected ones"
+    end
+
+    -- 3. The catalog takes the values of the file (Lightroom asks for confirmation).
+    local read, readError = LrTasks.pcall(function() dng.photo:readMetadata() end)
+    if not read then
+        return "error", "error", tostring(readError)
+    end
+    return "fixed"
+end
+
+local function report(results)
+    local counts = { fixed = 0, already_correct = 0, skipped = 0, error = 0, ignored = 0 }
+    local details = {}
+    for _, r in ipairs(results) do
+        counts[r.status] = (counts[r.status] or 0) + 1
+        if r.status == "skipped" or r.status == "error" then
+            details[#details + 1] = LrPathUtils.leafName(r.path) .. " : " .. reasonText(r.reason, r.detail)
+        end
+    end
+    local lines = {
+        LOC("$$$/HdrBracketing/Report/Fixed=Fixed: ^1", counts.fixed),
+        LOC("$$$/HdrBracketing/Report/AlreadyCorrect=Already correct: ^1", counts.already_correct),
+        LOC("$$$/HdrBracketing/Report/Skipped=Left untouched: ^1", counts.skipped + counts.error),
+    }
+    if counts.ignored > 0 then
+        lines[#lines + 1] = LOC("$$$/HdrBracketing/Report/Ignored=Ignored, not HDR merges: ^1", counts.ignored)
+    end
+    if #details > 0 then
+        lines[#lines + 1] = ""
+        for _, d in ipairs(details) do lines[#lines + 1] = d end
+    end
+    LrDialogs.message(TITLE, table.concat(lines, "\n"), (counts.error > 0) and "warning" or "info")
+end
+
+LrFunctionContext.postAsyncTaskWithContext("HdrBracketing.FixHdrExif", function(context)
+    LrDialogs.attachErrorDialogToFunctionContext(context)
+
+    local catalog = LrApplication.activeCatalog()
+    local prefs = LrPrefs.prefsForPlugin()
+    local fixDate = prefs.fixDate ~= false
+
+    local dngs = selectedDngs(catalog)
+    if #dngs == 0 then
+        LrDialogs.message(TITLE, LOC "$$$/HdrBracketing/Message/NoDng=No DNG photo selected.", "info")
+        return
+    end
+
+    local exe = ExifTool.locate(prefs.exiftoolPath)
+    if not exe then
+        LrDialogs.message(TITLE,
+            LOC "$$$/HdrBracketing/Message/NoExifTool=ExifTool was not found. Install it, or set its path in the Plug-in Manager (HDR Bracketing settings).",
+            "warning")
+        return
+    end
+
+    if not (hasMethod(dngs[1].photo, "saveMetadata") and hasMethod(dngs[1].photo, "readMetadata")) then
+        LrDialogs.message(TITLE,
+            LOC "$$$/HdrBracketing/Message/NoMethods=This version of Lightroom does not let a plug-in save or read metadata, so nothing was changed. Without these two steps the correction would create a metadata conflict.",
+            "warning")
+        return
+    end
+
+    if not prefs.readHintShown then
+        LrDialogs.message(TITLE,
+            LOC "$$$/HdrBracketing/Message/ReadHint=Lightroom will ask to confirm reading the metadata from each corrected file. Tick its \"Don't show again\" box to avoid one confirmation per photo.",
+            "info")
+        prefs.readHintShown = true
+    end
+
+    local progress = LrProgressScope { title = TITLE, functionContext = context }
+    local results, cache = {}, {}
+    for i, dng in ipairs(dngs) do
+        if progress:isCanceled() then break end
+        progress:setPortionComplete(i - 1, #dngs)
+        progress:setCaption(LrPathUtils.leafName(dng.path))
+        local status, reason, detail = processDng(catalog, exe, fixDate, dng, cache)
+        results[#results + 1] = { path = dng.path, status = status, reason = reason, detail = detail }
+    end
+    progress:done()
+
+    report(results)
+end)
