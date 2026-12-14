@@ -27,6 +27,12 @@ The plugin log (`PiwigoPublishPlugin.log`) masks your Piwigo password, the `pwg_
 
 ---
 
+## HDR Bracketing plugin
+
+The HDR Bracketing plugin (stacking bracket sequences, fixing the EXIF of merged HDR DNGs) started in this repository and now lives in its own: [Gotcha26/lrc-hdr-bracketing](https://github.com/Gotcha26/lrc-hdr-bracketing), with its history and issues.
+
+---
+
 ## Disclaimer
 
 With the exception of JSON.lua, Copyright 2010-2017 Jeffrey Friedl, which is released under a Creative Commons CC-BY "Attribution" License: http://creativecommons.org/licenses/by/3.0/deed.en_US, and md5.lua, Copyright (c) 2013 Enrique García Cota + Adam Baldwin + hanzao + Equi 4 Software which is released under an MIT license, this software is released under the GNU General Public License version 3 as published by the Free Software Foundation.
