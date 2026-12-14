@@ -1,8 +1,60 @@
-# PiwigoPublish-lrc-plugin
+[Lire la version FR 🇫🇷](LISEZMOI.md)
 
-A Lightroom Classic plugin which publishes images to a Piwigo host via the Piwigo API.
+# PiwigoPublish-lrc-plugin (Gotcha26 fork)
 
-Please see the [Wiki](https://github.com/Piwigo/PiwigoPublish-lrc-plugin/wiki) for documentation
+A Lightroom Classic plugin that publishes your photos and videos to a [Piwigo](https://piwigo.org/) gallery, straight from the Publish Services panel.
+
+---
+
+## About this fork
+
+This is an independent fork of [Piwigo/PiwigoPublish-lrc-plugin](https://github.com/Piwigo/PiwigoPublish-lrc-plugin), created by Fiona Boston. It diverged in October 2026, starting from upstream version `20260920.36`. It has its own releases, version numbers and issue tracker: please report problems with this fork [here](https://github.com/Gotcha26/PiwigoPublish-lrc-plugin/issues), not to the original project.
+
+On top of the original plugin, it adds:
+
+- **Video publishing**, with optional compression before upload (see [Publishing videos](#publishing-videos)).
+- **Clean format changes**: republish a PNG as a JPEG and the file on the server follows (see [Changing the export format](#changing-the-export-format-of-a-published-service)).
+- **Safer logs**: your password and session tokens are masked.
+
+```mermaid
+flowchart LR
+    LR["Lightroom Classic<br/>+ this plugin"] -->|Piwigo web API| PW["Your Piwigo gallery"]
+    VT["Video Toolkit<br/>(optional, local)"] -.->|compresses videos| LR
+    LC["Lightroom Companion<br/>(server plugin)"] -.->|video, format changes| PW
+```
+
+---
+
+## Installation
+
+1. Download `piwigoPublish-lrplugin-vX.Y.Z.zip` from the [latest release](https://github.com/Gotcha26/PiwigoPublish-lrc-plugin/releases/latest) and unzip it. Do **not** use the "Source code" archives: they are development copies, with update checks disabled.
+2. Quit Lightroom Classic.
+3. **Coming from the original plugin or an earlier version?** Replace your `piwigoPublish.lrplugin` folder with the new one. Your publish services are kept.
+4. **First installation?** Start Lightroom, open *File > Plug-in Manager*, click **Add** and select the `piwigoPublish.lrplugin` folder.
+
+You need a Piwigo gallery and a **webmaster** account on it.
+
+---
+
+## Documentation
+
+The basics (connecting to your gallery, publishing, managing albums) are covered by the [wiki of the original project](https://github.com/Piwigo/PiwigoPublish-lrc-plugin/wiki). It describes the original plugin, so where this fork behaves differently, this page and the [release notes](https://github.com/Gotcha26/PiwigoPublish-lrc-plugin/releases) take precedence.
+
+### Server plugins
+
+Publishing photos needs nothing extra on the server. Some features do:
+
+| Feature | Needed on your Piwigo server |
+| --- | --- |
+| Video publishing | [***Lightroom Companion***](https://fr.piwigo.org/ext/index.php?eid=1088) with a **Pro** licence |
+| Server file renamed after a format change | ***Lightroom Companion*** (the Free edition is enough) |
+| Custom sort order synchronisation | The ***PiwigoPublish*** server plugin from the original project |
+
+### Publishing videos
+
+1. Install ***Lightroom Companion*** on your server and activate its Pro licence.
+2. In the publish service settings, use **Server Info > Enable Video Support**.
+3. Optional: to compress videos before upload, set up the ***Video Toolkit*** bundled with the plugin. It needs Python and FFmpeg: see [its installation guide](video-toolkit/INSTALL.md) and [user guide](video-toolkit/VIDEO-TOOLKIT-USER-GUIDE.md).
 
 ---
 
@@ -27,16 +79,33 @@ The plugin log (`PiwigoPublishPlugin.log`) masks your Piwigo password, the `pwg_
 
 ---
 
-## HDR Bracketing plugin
+## FAQ
 
-The HDR Bracketing plugin (stacking bracket sequences, fixing the EXIF of merged HDR DNGs) started in this repository and now lives in its own: [Gotcha26/lrc-hdr-bracketing](https://github.com/Gotcha26/lrc-hdr-bracketing), with its history and issues.
+**Do I have to remove the original plugin?**
+Yes. Both share the same plugin identifier, so replace one with the other rather than installing them side by side.
+
+**Do I need Lightroom Companion to publish photos?**
+No. It is only needed for the features listed under [Server plugins](#server-plugins).
 
 ---
 
-## Disclaimer
+## Credits
 
-With the exception of JSON.lua, Copyright 2010-2017 Jeffrey Friedl, which is released under a Creative Commons CC-BY "Attribution" License: http://creativecommons.org/licenses/by/3.0/deed.en_US, and md5.lua, Copyright (c) 2013 Enrique García Cota + Adam Baldwin + hanzao + Equi 4 Software which is released under an MIT license, this software is released under the GNU General Public License version 3 as published by the Free Software Foundation.
-         
+PiwigoPublish was created by **Fiona Boston**. This fork is maintained by [Julien Moreau (Gotcha)](https://julien-moreau.fr/).
+
+Thanks to:
+
+- [All the contributors to Piwigo](https://piwigo.org/)
+- [Jeffrey Friedl for JSON.lua](http://regex.info/blog/lua/json)
+- [Bastian Machek and his Immich plugin](https://github.com/bmachek/lrc-immich-plugin)
+- [Min Idzelis and his Immich plugin](https://github.com/midzelis/mi.Immich.Publisher)
+
+---
+
+## License
+
+With the exception of JSON.lua, Copyright 2010-2017 Jeffrey Friedl, which is released under a Creative Commons CC-BY "Attribution" License: http://creativecommons.org/licenses/by/3.0/deed.en_US, this software is released under the GNU General Public License version 3 as published by the Free Software Foundation.
+
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
 
 This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more details.
@@ -45,19 +114,11 @@ You should have received a copy of the GNU General Public License along with thi
 
 ---
 
-## CREDITS
-
-As a user of both Lightroom Classic and Piwigo, the ability use the powerful Publishing Service in LrC to keep my Piwigo galleries up to date is very appealing. I've been a long time user of a popular plugin that has been providing this functionality, but unfortunately since the version 15 release of LrC that has not been available. 
-
-This plugin was developed to allow me to continue publishing to Piwigo from LrC, and I have looked at the work of others for help and ideas in developing this plugin. In particular, the following should be credited:
-
-[All the contributers to Piwigo](https://piwigo.org/)
-
-[Julien Moreau for contributing various improvements](https://julien-moreau.fr/)
-
-[Jeffrey Friedl for JSON.lua](http://regex.info/blog/lua/json)
-
-[Bastian Machek with his Immich Plugin](https://github.com/bmachek/lrc-immich-plugin)
-
-[Min Idzelis with his Immich Plugin](https://github.com/midzelis/mi.Immich.Publisher)
-
+##### Quick links:
+| Resource | Link |
+|---|---|
+| Project | https://github.com/Gotcha26/PiwigoPublish-lrc-plugin |
+| Releases | https://github.com/Gotcha26/PiwigoPublish-lrc-plugin/releases |
+| Original project | https://github.com/Piwigo/PiwigoPublish-lrc-plugin |
+| Lightroom Companion | https://fr.piwigo.org/ext/index.php?eid=1088 |
+| Author | Gotcha (Julien Moreau) — https://julien-moreau.fr |
