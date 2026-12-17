@@ -44,6 +44,19 @@ def _source_fits_preset(info: VideoInfo, preset: VideoPreset) -> bool:
     return src_long <= box_long and src_short <= box_short
 
 
+def _variant_dims(probe: Callable[[str], VideoInfo], path: str,
+                  fallback_w: int, fallback_h: int) -> tuple[int, int]:
+    """Dimensions réelles de la variante produite, mesurées par `probe` ; la taille calculée
+    depuis le preset n'est qu'un repli quand la sonde échoue (#45)."""
+    try:
+        info = probe(path)
+        if info.width > 0 and info.height > 0:
+            return info.width, info.height
+    except ProbeError:
+        pass
+    return fallback_w, fallback_h
+
+
 # ---------------------------------------------------------------------------
 # Résultat de traitement
 # ---------------------------------------------------------------------------
@@ -187,10 +200,13 @@ class VideoProcessor:
                 # Métadonnées étendues orig/conv (même en cache hit)
                 orig_meta = self._video_meta(info)
                 conv_meta = None
+                # Taille annoncée = celle de la variante mesurée (#45), la source en repli.
+                cached_w, cached_h = info.width, info.height
                 if variant_path.exists():
                     try:
                         conv_info = self._ffprobe.probe(variant_path)
                         conv_meta = self._video_meta(conv_info)
+                        cached_w, cached_h = conv_info.width, conv_info.height
                     except ProbeError:
                         pass
 
@@ -199,8 +215,8 @@ class VideoProcessor:
                     variant_path=str(variant_path),
                     thumbnail_path=str(thumbnail_path),
                     preset_key=preset_key,
-                    width=info.width,
-                    height=info.height,
+                    width=cached_w,
+                    height=cached_h,
                     duration=info.duration,
                     size=Path(variant_path).stat().st_size if variant_path.exists() else 0,
                     thumbnail_size=t_size,
@@ -244,6 +260,12 @@ class VideoProcessor:
             except FFmpegError as e:
                 status.set_state(STATE_ERROR, error=str(e))
                 return self._error_result(str(input_path), preset_key, str(e))
+
+            # Taille annoncée = taille MESURÉE de la variante (#45) : celle déduite du preset
+            # n'est qu'une approximation (rotation, arrondis d'encodeur).
+            if not dry_run:
+                t_result.width, t_result.height = _variant_dims(
+                    self._ffprobe.probe, str(variant_path), t_result.width, t_result.height)
 
             # Enregistrer la variante dans le statut
             if not dry_run:
