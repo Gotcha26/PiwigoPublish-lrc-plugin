@@ -479,6 +479,35 @@ function vtk_core.runBatch(videoPhotos, batchVideoCount, propertyTable, collecti
 end
 
 -- ---------------------------------------------------------------------------
+-- vtk_core.originalFiles (#43)
+-- Toolkit disabled: results pointing at the original files, in the shape runBatch returns,
+-- so that uploadVariants sends them as is. No poster, dimensions or extended metadata:
+-- only the toolkit (FFmpeg) produces them.
+-- Returns: vtkResults, metadataOnlyVideos
+-- ---------------------------------------------------------------------------
+function vtk_core.originalFiles(videoPhotos)
+    local results = {}
+    for _, vEntry in ipairs(videoPhotos) do
+        local filePath = vEntry.photo:getRawMetadata("path")
+        local present  = filePath and LrFileUtils.exists(filePath)
+        table.insert(results, {
+            photo           = vEntry.photo,
+            existingImageId = vEntry.existingImageId,
+            republishMode   = vEntry.republishMode,
+            variantPath     = present and filePath or "",
+            thumbnailPath   = "",
+            videoWidth      = 0,
+            videoHeight     = 0,
+            videoSize       = 0,
+            appliedPreset   = "origin",
+            status          = present and "ok" or "error",
+            error           = present and "" or ("Original file not found: " .. tostring(filePath)),
+        })
+    end
+    return results, {}
+end
+
+-- ---------------------------------------------------------------------------
 -- vtk_core.uploadVariants
 -- Upload VTK-produced video variants to Piwigo and mark them Published in LrC.
 -- ---------------------------------------------------------------------------
@@ -585,7 +614,7 @@ function vtk_core.uploadVariants(vtkResults, propertyTable, collectionSettings,
                     pwUploadDate  = os.date("%Y-%m-%d"),
                     pwUploadTime  = os.date("%H:%M:%S"),
                     pwCommentSync = "",
-                    pwVideoPreset = preset,
+                    pwVideoPreset = vr.appliedPreset or preset,
                 }
                 PiwigoAPI.storeMetaData(catalog, vPhoto, pluginData)
 
@@ -618,11 +647,11 @@ function vtk_core.uploadVariants(vtkResults, propertyTable, collectionSettings,
     end
 
     if #vtkFailedVideos > 0 then
-        LrDialogs.message("Video Toolkit — Processing Errors",
-            #vtkFailedVideos .. " video(s) could not be processed by the Video Toolkit "
-            .. "and were skipped:\n\n"
+        -- #43: also reached without the toolkit (original files), so no wording blames it
+        LrDialogs.message("Video Publishing Errors",
+            #vtkFailedVideos .. " video(s) could not be published and were skipped:\n\n"
             .. table.concat(vtkFailedVideos, "\n\n")
-            .. "\n\nCheck the Video Toolkit log for details.",
+            .. "\n\nCheck the plugin log for details.",
             "warning")
     end
 end
