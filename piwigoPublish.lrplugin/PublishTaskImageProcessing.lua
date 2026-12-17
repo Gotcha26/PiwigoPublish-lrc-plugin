@@ -579,18 +579,25 @@ function PublishTaskImageProcessing.processRenderedPhotos(functionContext, expor
         if shouldAbort then return end
     end
 
-    -- Video Toolkit (delegated to vtk_core)
+    -- Videos never go through the Lightroom render (delegated to vtk_core)
     local vtkResults, metadataOnlyVideos
-    if not videoUploadBlocked and batchVideoCount > 0 and propertyTable.vtkEnabled then
-        log:info("PublishTaskImageProcessing - Video Toolkit enabled, processing " .. batchVideoCount .. " video(s)")
-        -- Remove ALL videos from export session to prevent LrC "This file is a video" dialog
+    if not videoUploadBlocked and batchVideoCount > 0 then
+        -- Remove ALL videos from export session to prevent LrC "This file is a video" dialog:
+        -- the native video section is hidden (hideSections), so Lightroom refuses to render them (#43)
         for _, vEntry in ipairs(videoPhotos) do
             exportSession:removePhoto(vEntry.photo)
         end
 
-        -- Run VTK batch + upload variants (delegated to vtk_core)
-        vtkResults, metadataOnlyVideos = vtk_core.runBatch(
-            videoPhotos, batchVideoCount, propertyTable, effectiveCollectionSettings, progressScope)
+        if propertyTable.vtkEnabled then
+            log:info("PublishTaskImageProcessing - Video Toolkit enabled, processing " .. batchVideoCount .. " video(s)")
+            vtkResults, metadataOnlyVideos = vtk_core.runBatch(
+                videoPhotos, batchVideoCount, propertyTable, effectiveCollectionSettings, progressScope)
+        else
+            -- #43: toolkit disabled, the original file is uploaded as is
+            log:info("PublishTaskImageProcessing - Video Toolkit disabled, uploading " .. batchVideoCount
+                .. " original video file(s)")
+            vtkResults, metadataOnlyVideos = vtk_core.originalFiles(videoPhotos)
+        end
         vtk_core.uploadVariants(
             vtkResults, propertyTable, effectiveCollectionSettings,
             albumId, albumName, albumUrl,
