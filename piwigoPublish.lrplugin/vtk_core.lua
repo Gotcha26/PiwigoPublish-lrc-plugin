@@ -125,14 +125,14 @@ function vtk_core.checkServerSupport(propertyTable, videoPhotos, batchVideoCount
 
     if not videoSupport.status then
         videoUploadBlocked = true
-        table.insert(warnings, "- Cannot verify server video support (connection issue).")
+        table.insert(warnings, LOC "$$$/Piwigo/vtk_core/CannotVerifyServerVideo=- Cannot verify server video support (connection issue).")
     elseif not videoSupport.companionAvailable then
         companionAvailable = false
         videoUploadBlocked = true
-        table.insert(warnings, "- The 'Lightroom Companion' plugin is not installed on your Piwigo server.")
-        table.insert(warnings, "  Without it, video upload cannot be authorized.")
-        table.insert(warnings, "\nInstall and activate the 'Lightroom Companion' plugin in Piwigo,")
-        table.insert(warnings, "then use 'Server Info' > 'Enable Video Support' to configure the server.")
+        table.insert(warnings, LOC "$$$/Piwigo/vtk_core/LightroomCompanionPlugin=- The 'Lightroom Companion' plugin is not installed on your Piwigo server.")
+        table.insert(warnings, "  " .. LOC "$$$/Piwigo/vtk_core/WithoutVideoUploadCannot=Without it, video upload cannot be authorized.")
+        table.insert(warnings, LOC "$$$/Piwigo/vtk_core/InstallActivateLightroomCompanion=\nInstall and activate the 'Lightroom Companion' plugin in Piwigo,")
+        table.insert(warnings, LOC "$$$/Piwigo/vtk_core/ThenUseServerInfo=then use 'Server Info' > 'Enable Video Support' to configure the server.")
     elseif not videoSupport.companionProActive then
         -- Reachable but NOT licensed: since lightroom_companion #231, a Free (unlicensed)
         -- server also answers getConfig (read-only diagnostics), so mere reachability no
@@ -143,10 +143,10 @@ function vtk_core.checkServerSupport(propertyTable, videoPhotos, batchVideoCount
         -- setVideoMeta) still fail server-side, silently degrading the upload.
         companionAvailable = false
         videoUploadBlocked = true
-        table.insert(warnings, "- The 'Lightroom Companion' plugin is installed but not licensed (Pro).")
-        table.insert(warnings, "  Without an active Pro licence, video upload cannot be authorized.")
-        table.insert(warnings, "\nActivate a 'Lightroom Companion' Pro licence on your Piwigo server,")
-        table.insert(warnings, "then use 'Server Info' > 'Enable Video Support' to configure the server.")
+        table.insert(warnings, LOC "$$$/Piwigo/vtk_core/LightroomCompanionPluginInstalled=- The 'Lightroom Companion' plugin is installed but not licensed (Pro).")
+        table.insert(warnings, "  " .. LOC "$$$/Piwigo/vtk_core/WithoutActiveProLicence=Without an active Pro licence, video upload cannot be authorized.")
+        table.insert(warnings, LOC "$$$/Piwigo/vtk_core/ActivateLightroomCompanionPro=\nActivate a 'Lightroom Companion' Pro licence on your Piwigo server,")
+        table.insert(warnings, LOC "$$$/Piwigo/vtk_core/ThenUseServerInfo=then use 'Server Info' > 'Enable Video Support' to configure the server.")
     else
         companionAvailable = true
         local cfg = videoSupport.serverConfig
@@ -166,22 +166,22 @@ function vtk_core.checkServerSupport(propertyTable, videoPhotos, batchVideoCount
             else
                 videoUploadBlocked = true
                 if not cfg.piwigo.upload_form_all_types then
-                    table.insert(warnings, "- Server does NOT accept all file types (upload_form_all_types = false)")
+                    table.insert(warnings, LOC "$$$/Piwigo/vtk_core/ServerDoesNotAccept=- Server does NOT accept all file types (upload_form_all_types = false)")
                 end
                 local vExts = cfg.piwigo.video_ext_configured or {}
                 if type(vExts) ~= "table" or #vExts == 0 then
-                    table.insert(warnings, "- No video extensions configured on the server.")
+                    table.insert(warnings, LOC "$$$/Piwigo/vtk_core/NoVideoExtensionsConfigured=- No video extensions configured on the server.")
                 end
-                table.insert(warnings, "\nUse 'Server Info' > 'Enable Video Support' to fix this automatically.")
+                table.insert(warnings, LOC "$$$/Piwigo/vtk_core/UseServerInfoEnable=\nUse 'Server Info' > 'Enable Video Support' to fix this automatically.")
             end
 
             -- VideoJS only matters when the Companion does not provide its own player (pre-#233)
             if videoSupport.builtinPlayer then
                 log:info("vtk_core.checkServerSupport - gallery playback by built-in Companion player, VideoJS not required")
             elseif not videoSupport.videoJsInstalled then
-                table.insert(warnings, "- VideoJS plugin is NOT installed (videos won't play in gallery)")
+                table.insert(warnings, LOC "$$$/Piwigo/vtk_core/VideojsPluginNotInstalled=- VideoJS plugin is NOT installed (videos won't play in gallery)")
             elseif not videoSupport.videoJsActive then
-                table.insert(warnings, "- VideoJS plugin is installed but INACTIVE")
+                table.insert(warnings, LOC "$$$/Piwigo/vtk_core/VideojsPluginInstalledBut=- VideoJS plugin is installed but INACTIVE")
             end
 
             if cfg.ffmpeg and not cfg.ffmpeg.installed then
@@ -189,7 +189,7 @@ function vtk_core.checkServerSupport(propertyTable, videoPhotos, batchVideoCount
             end
         else
             videoUploadBlocked = true
-            table.insert(warnings, "- Companion plugin responded but returned no configuration data.")
+            table.insert(warnings, LOC "$$$/Piwigo/vtk_core/CompanionPluginRespondedBut=- Companion plugin responded but returned no configuration data.")
         end
     end
 
@@ -201,16 +201,16 @@ function vtk_core.checkServerSupport(propertyTable, videoPhotos, batchVideoCount
         end
         if batchVideoCount >= batchTotalCount then
             local reason = (#warnings > 0)
-                and ("Video upload is not authorized:\n\n" .. table.concat(warnings, "\n") .. "\n\nNo photos to publish in this batch.")
-                or "Video inclusion is disabled in this publish service settings.\n\nNo photos to publish in this batch."
+                and (LOC "$$$/Piwigo/vtk_core/VideoUploadAuthorizedColon=Video upload is not authorized:\n\n" .. table.concat(warnings, "\n") .. LOC "$$$/Piwigo/vtk_core/NoPhotosPublish2=\n\nNo photos to publish in this batch.")
+                or LOC "$$$/Piwigo/vtk_core/VideoInclusionDisabled2=Video inclusion is disabled in this publish service settings.\n\nNo photos to publish in this batch."
             log:info("vtk_core.checkServerSupport - batch contained only videos, all blocked")
             LrDialogs.message(LOC "$$$/Piwigo/vtk_core/VideoUploadBlocked=Video Upload Blocked", reason, "critical")
             PWStatusManager.setRenderPhotos(publishService, false)
             return videoUploadBlocked, serverMaxBytes, companionAvailable, true  -- abort
         else
             local reason = (#warnings > 0)
-                and ("Video upload is not authorized:\n\n" .. table.concat(warnings, "\n") .. "\n\n" .. batchVideoCount .. " video(s) skipped.\nPhotos will still be published.")
-                or ("Video inclusion is disabled.\n\n" .. batchVideoCount .. " video(s) skipped.\nPhotos will still be published.")
+                and (LOC "$$$/Piwigo/vtk_core/VideoUploadAuthorizedColon=Video upload is not authorized:\n\n" .. table.concat(warnings, "\n") .. "\n\n" .. batchVideoCount .. " " .. LOC "$$$/Piwigo/vtk_core/VideoSSkippedPhotos=video(s) skipped.\nPhotos will still be published.")
+                or (LOC "$$$/Piwigo/vtk_core/VideoInclusionDisabled3=Video inclusion is disabled.\n\n" .. batchVideoCount .. " " .. LOC "$$$/Piwigo/vtk_core/VideoSSkippedPhotos=video(s) skipped.\nPhotos will still be published.")
             LrDialogs.message(LOC "$$$/Piwigo/vtk_core/VideoUploadBlocked=Video Upload Blocked", reason, "critical")
         end
     else
@@ -231,7 +231,7 @@ function vtk_core.checkServerSupport(propertyTable, videoPhotos, batchVideoCount
                             log:info("vtk_core.checkServerSupport - removing oversized video: " .. vName
                                 .. " (" .. sizeMB .. " MB > " .. limitMB .. " MB)")
                             table.remove(videoPhotos, idx)
-                            table.insert(oversizedVideos, vName .. " (" .. sizeMB .. " MB)")
+                            table.insert(oversizedVideos, vName .. " (" .. sizeMB .. " " .. LOC "$$$/Piwigo/vtk_core/Mb=MB)")
                         end
                     end
                 end
@@ -371,7 +371,7 @@ function vtk_core.runBatch(videoPhotos, batchVideoCount, propertyTable, collecti
         bfDiag:close()
     end
 
-    progressScope:setCaption("Video Toolkit — Processing " .. batchVideoCount .. " video(s)...")
+    progressScope:setCaption(LOC "$$$/Piwigo/vtk_core/VideoToolkitProcessing=Video Toolkit — Processing" .. " " .. batchVideoCount .. " " .. LOC "$$$/Piwigo/vtk_core/VideoS2=video(s)" .. "...")
 
     LrDialogs.message(
         LOC "$$$/Piwigo/vtk_core/VideoToolkitProcessing=Video Toolkit — Processing",
@@ -459,7 +459,7 @@ function vtk_core.runBatch(videoPhotos, batchVideoCount, propertyTable, collecti
                         existingImageId = vEntry.existingImageId,
                         republishMode   = vEntry.republishMode,
                         status          = "error",
-                        error           = "No result from Video Toolkit for " .. (filePath or "?"),
+                        error           = LOC "$$$/Piwigo/vtk_core/NoResultFromVideo=No result from Video Toolkit for" .. " " .. (filePath or "?"),
                     })
                 end
             end
@@ -472,7 +472,7 @@ function vtk_core.runBatch(videoPhotos, batchVideoCount, propertyTable, collecti
             "critical")
     end
 
-    progressScope:setCaption("Publishing to Piwigo...")
+    progressScope:setCaption(LOC "$$$/Piwigo/PublishTaskImageProcessing/PublishingPiwigo=Publishing to Piwigo" .. "...")
     progressScope:setPortionComplete(0, 100)
 
     return vtkResults, metadataOnlyVideos
@@ -501,7 +501,7 @@ function vtk_core.originalFiles(videoPhotos)
             videoSize       = 0,
             appliedPreset   = "origin",
             status          = present and "ok" or "error",
-            error           = present and "" or ("Original file not found: " .. tostring(filePath)),
+            error           = present and "" or (LOC "$$$/Piwigo/vtk_core/OriginalFileNotFoundColon=Original file not found:" .. " " .. tostring(filePath)),
         })
     end
     return results, {}
@@ -518,7 +518,7 @@ function vtk_core.uploadVariants(vtkResults, propertyTable, collectionSettings,
     if #vtkResults == 0 then return end
 
     log:info("vtk_core.uploadVariants - uploading " .. #vtkResults .. " video variant(s)")
-    progressScope:setCaption("Uploading video variants...")
+    progressScope:setCaption(LOC "$$$/Piwigo/vtk_core/UploadingVideoVariants=Uploading video variants" .. "...")
 
     local preset = (collectionSettings.vtkPresetOverride and collectionSettings.vtkPresetOverride ~= "")
         and collectionSettings.vtkPresetOverride
@@ -532,12 +532,12 @@ function vtk_core.uploadVariants(vtkResults, propertyTable, collectionSettings,
         local vName  = vPhoto:getFormattedMetadata("fileName") or "unknown"
 
         if vr.status ~= "ok" or vr.variantPath == "" then
-            local errMsg = vr.error or "Unknown toolkit error"
+            local errMsg = vr.error or LOC "$$$/Piwigo/vtk_core/UnknownToolkitError=Unknown toolkit error"
             log:warn("vtk_core.uploadVariants - skipping (toolkit error): " .. vName .. " — " .. errMsg)
             table.insert(vtkFailedVideos, "• " .. vName .. "\n  " .. errMsg)
         else
             log:info("vtk_core.uploadVariants - uploading variant: " .. vr.variantPath)
-            progressScope:setCaption("Uploading video: " .. vName)
+            progressScope:setCaption(LOC "$$$/Piwigo/vtk_core/UploadingVideoColon=Uploading video:" .. " " .. vName)
             progressScope:setPortionComplete(idx - 1, #vtkResults)
 
             local metaData = utils.getPhotoMetadata(propertyTable, vPhoto)
@@ -553,7 +553,7 @@ function vtk_core.uploadVariants(vtkResults, propertyTable, collectionSettings,
                 log:info(string.format(
                     "vtk_core.uploadVariants - %s (%d bytes) > server limit (%d) → chunked upload",
                     vName, variantSize, serverMaxBytes))
-                progressScope:setCaption("Uploading (chunked): " .. vName)
+                progressScope:setCaption(LOC "$$$/Piwigo/vtk_core/UploadingChunkedColon=Uploading (chunked):" .. " " .. vName)
                 uploadStatus = PiwigoAPI.uploadVideoChunked(propertyTable, vr.variantPath, metaData)
             else
                 log:info("vtk_core.uploadVariants - " .. vName .. " → addSimple upload")
@@ -569,7 +569,7 @@ function vtk_core.uploadVariants(vtkResults, propertyTable, collectionSettings,
                         and LrFileUtils.exists(vr.thumbnailPath) then
                     if companionAvailable then
                         log:info("vtk_core.uploadVariants - uploading poster: " .. vr.thumbnailPath)
-                        progressScope:setCaption("Uploading poster: " .. vName)
+                        progressScope:setCaption(LOC "$$$/Piwigo/vtk_core/UploadingPosterColon=Uploading poster:" .. " " .. vName)
                         local posterStatus = PiwigoAPI.setRepresentative(
                             propertyTable, imageId, vr.thumbnailPath)
                         if posterStatus.status then
@@ -632,7 +632,7 @@ function vtk_core.uploadVariants(vtkResults, propertyTable, collectionSettings,
                 end
 
                 -- Mark video as Published in LrC
-                catalog:withWriteAccessDo("Mark video published", function()
+                catalog:withWriteAccessDo(LOC "$$$/Piwigo/vtk_core/MarkVideoPublished=Mark video published", function()
                     publishedCollection:addPhotoByRemoteId(
                         vPhoto, tostring(imageId),
                         uploadStatus.remoteurl or "", true)
@@ -666,7 +666,7 @@ function vtk_core.updateMetadataOnly(metadataOnlyVideos, propertyTable, albumId,
     if #metadataOnlyVideos == 0 then return end
 
     log:info("vtk_core.updateMetadataOnly - updating metadata for " .. #metadataOnlyVideos .. " video(s)")
-    progressScope:setCaption("Updating video metadata...")
+    progressScope:setCaption(LOC "$$$/Piwigo/vtk_core/UpdatingVideoMetadata=Updating video metadata" .. "...")
 
     for _, vEntry in ipairs(metadataOnlyVideos) do
         local vPhoto  = vEntry.photo
@@ -718,7 +718,7 @@ function vtk_core.updateMetadataOnly(metadataOnlyVideos, propertyTable, albumId,
             end
 
             -- Mark video as Published in LrC
-            catalog:withWriteAccessDo("Mark video published", function()
+            catalog:withWriteAccessDo(LOC "$$$/Piwigo/vtk_core/MarkVideoPublished=Mark video published", function()
                 local publishedPhotos = publishedCollection:getPublishedPhotos()
                 for _, pubPhoto in ipairs(publishedPhotos) do
                     if pubPhoto:getPhoto().localIdentifier == vPhoto.localIdentifier then

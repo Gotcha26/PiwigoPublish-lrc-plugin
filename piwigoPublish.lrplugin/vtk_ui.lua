@@ -16,7 +16,7 @@
 local vtk_ui = {}
 
 local VTK_PRESETS       = { "small", "medium", "large", "xlarge", "xxl", "origin" }
-local VTK_PRESET_LABELS = { "Small (480p)", "Medium (720p)", "Large (1080p)", "XLarge (1440p)", "XXL (2160p)", "Origin (no transcode)" }
+local VTK_PRESET_LABELS = { LOC "$$$/Piwigo/PublishTask/SmallP=Small (480p)", LOC "$$$/Piwigo/PublishTask/MediumP=Medium (720p)", LOC "$$$/Piwigo/PublishTask/LargeP=Large (1080p)", LOC "$$$/Piwigo/PublishTask/XlargeP=XLarge (1440p)", LOC "$$$/Piwigo/PublishTask/XxlP=XXL (2160p)", LOC "$$$/Piwigo/PublishTask/OriginNoTranscode=Origin (no transcode)" }
 
 -- Download URLs for external tools
 local DL_PYTHON   = "https://www.python.org/downloads/"
@@ -196,7 +196,7 @@ function vtk_ui.videoDialog(f, propertyTable)
 
 			-- Encoding Settings
 			f:separator { fill_horizontal = 1 },
-			sectionHeader("Encoding Settings"),
+			sectionHeader(LOC "$$$/Piwigo/vtk_ui/EncodingSettings=Encoding Settings"),
 			f:column {
 				fill_horizontal = 1,
 				enabled = bind "vtkEnabled",
@@ -267,7 +267,7 @@ function vtk_ui.videoDialog(f, propertyTable)
 
 			-- Status (before Advanced)
 			f:separator { fill_horizontal = 1 },
-			sectionHeader("Status"),
+			sectionHeader(LOC "$$$/Piwigo/Info/Status=Status"),
 			f:column {
 				fill_horizontal = 1,
 				enabled = bind "vtkEnabled",
@@ -280,12 +280,12 @@ function vtk_ui.videoDialog(f, propertyTable)
 							keys = { "vtkEnabled", "vtkIncludeVideo" },
 							operation = function(_, values, _)
 								if not values.vtkIncludeVideo then
-									return "Video files not included."
+									return LOC "$$$/Piwigo/vtk_ui/VideoFilesIncluded=Video files not included."
 								end
 								if not values.vtkEnabled then
-									return "Video Toolkit disabled - videos uploaded as-is."
+									return LOC "$$$/Piwigo/vtk_ui/VideoToolkitDisabledVideos=Video Toolkit disabled - videos uploaded as-is."
 								end
-								return "Use 'Check Tools' to verify installation."
+								return LOC "$$$/Piwigo/vtk_ui/UseCheckToolsVerify=Use 'Check Tools' to verify installation."
 							end,
 						},
 						fill_horizontal = 1,
@@ -315,7 +315,7 @@ function vtk_ui.videoDialog(f, propertyTable)
 
 			-- Advanced paths (after Status)
 			f:separator { fill_horizontal = 1 },
-			sectionHeader("Advanced - Tool Paths"),
+			sectionHeader(LOC "$$$/Piwigo/vtk_ui/AdvancedToolPaths=Advanced - Tool Paths"),
 			f:column {
 				fill_horizontal = 1,
 				enabled = bind "vtkEnabled",
@@ -332,9 +332,9 @@ function vtk_ui.videoDialog(f, propertyTable)
 						value = bind "vtkPythonPath",
 						fill_horizontal = 1,
 						tooltip = LOC "$$$/Piwigo/vtk_ui/FullPathPythonExe=Full path to python.exe (leave blank for auto-detect).",
-						placeholder_string = "(auto-detect)",
+						placeholder_string = LOC "$$$/Piwigo/vtk_ui/AutoDetect=(auto-detect)",
 					},
-					dlButton(DL_PYTHON, "Download Python from python.org"),
+					dlButton(DL_PYTHON, LOC "$$$/Piwigo/vtk_ui/DownloadPythonFromPython=Download Python from python.org"),
 				},
 
 				f:row {
@@ -347,9 +347,9 @@ function vtk_ui.videoDialog(f, propertyTable)
 						value = bind "vtkFFmpegPath",
 						fill_horizontal = 1,
 						tooltip = LOC "$$$/Piwigo/vtk_ui/FullPathFfmpegExe=Full path to ffmpeg.exe (leave blank for auto-detect).",
-						placeholder_string = "(auto-detect)",
+						placeholder_string = LOC "$$$/Piwigo/vtk_ui/AutoDetect=(auto-detect)",
 					},
-					dlButton(DL_FFMPEG, "Download FFmpeg from ffmpeg.org (includes ffprobe)"),
+					dlButton(DL_FFMPEG, LOC "$$$/Piwigo/vtk_ui/DownloadFfmpegFromFfmpeg=Download FFmpeg from ffmpeg.org (includes ffprobe)"),
 				},
 
 				f:row {
@@ -362,9 +362,9 @@ function vtk_ui.videoDialog(f, propertyTable)
 						value = bind "vtkFFprobePath",
 						fill_horizontal = 1,
 						tooltip = LOC "$$$/Piwigo/vtk_ui/FullPathFfprobeExe=Full path to ffprobe.exe (leave blank for auto-detect). Included in the FFmpeg package.",
-						placeholder_string = "(auto-detect)",
+						placeholder_string = LOC "$$$/Piwigo/vtk_ui/AutoDetect=(auto-detect)",
 					},
-					dlButton(DL_FFMPEG, "Download FFmpeg from ffmpeg.org (includes ffprobe)"),
+					dlButton(DL_FFMPEG, LOC "$$$/Piwigo/vtk_ui/DownloadFfmpegFromFfmpeg=Download FFmpeg from ffmpeg.org (includes ffprobe)"),
 				},
 
 				f:row {
@@ -377,9 +377,9 @@ function vtk_ui.videoDialog(f, propertyTable)
 						value = bind "vtkExifToolPath",
 						fill_horizontal = 1,
 						tooltip = LOC "$$$/Piwigo/vtk_ui/FullPathExiftoolExe=Full path to exiftool.exe (leave blank for auto-detect, optional).",
-						placeholder_string = "(auto-detect, optional)",
+						placeholder_string = LOC "$$$/Piwigo/vtk_ui/AutoDetectOptional=(auto-detect, optional)",
 					},
-					dlButton(DL_EXIFTOOL, "Download ExifTool from exiftool.org"),
+					dlButton(DL_EXIFTOOL, LOC "$$$/Piwigo/vtk_ui/DownloadExiftoolFromExiftool=Download ExifTool from exiftool.org"),
 				},
 
 				f:row {
@@ -392,7 +392,7 @@ function vtk_ui.videoDialog(f, propertyTable)
 						value = bind "vtkPresetsFile",
 						fill_horizontal = 1,
 						tooltip = LOC "$$$/Piwigo/vtk_ui/PathCustomPresetsJson=Path to a custom presets.json file (leave blank for built-in presets).",
-						placeholder_string = "(built-in presets)",
+						placeholder_string = LOC "$$$/Piwigo/vtk_ui/BuiltPresets=(built-in presets)",
 					},
 				},
 

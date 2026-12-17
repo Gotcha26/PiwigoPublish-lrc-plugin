@@ -106,8 +106,8 @@ return {
 	titleForPublishedCollection         = LOC "$$$/Piwigo/PublishServiceProvider/PiwigoAlbum=Piwigo album",
 	titleForPublishedCollectionSet      = LOC "$$$/Piwigo/PublishServiceProvider/PiwigoAlbumSetSubAlbums=Piwigo album (Set for sub-albums)",
 	titleForPublishedSmartCollection    = LOC "$$$/Piwigo/PublishServiceProvider/PiwigoAlbumSmartCollection=Piwigo album (Smart collection)",
-	titleForGoToPublishedCollection     = "Go to Album in Piwigo",
-	titleForGoToPublishedPhoto          = "Go to Photo in Piwigo",
+	titleForGoToPublishedCollection     = LOC "$$$/Piwigo/PublishServiceProvider/GoAlbumPiwigo=Go to Album in Piwigo",
+	titleForGoToPublishedPhoto          = LOC "$$$/Piwigo/PublishServiceProvider/GoPhotoPiwigo=Go to Photo in Piwigo",
 	-- titleForPublishedCollectionSet_standalone = ""
 	-- titleForPublishedCollection_standalone = ""
 	-- titleForPublishedSmartCollection_standalone = ""

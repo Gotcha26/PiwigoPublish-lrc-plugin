@@ -42,7 +42,7 @@ function PublishTask.didCreateNewPublishService(publishSettings, info)
     local childCollections = publishService:getChildCollections() or {}
     for i, childColl in pairs(childCollections) do
         if childColl:getName() == "default" then
-            catalog:withWriteAccessDo("Delete default collection", function()
+            catalog:withWriteAccessDo(LOC "$$$/Piwigo/PublishTask/DeleteDefaultCollection=Delete default collection", function()
                 childColl:delete()
             end, { timeout = 120 })
         end
@@ -132,7 +132,7 @@ end
 function PublishTask.validatePublishedCollectionName(name)
     -- look for [ and ]
     if string.sub(name, 1, 1) == "[" or string.sub(name, -1) == "]" then
-        return false, "Cannot use [ ] at start and end of album name - clashes with special collections"
+        return false, LOC "$$$/Piwigo/PublishTask/CannotUseAtStart=Cannot use [ ] at start and end of album name - clashes with special collections"
     end
 
     return true
@@ -313,7 +313,7 @@ function PublishTask.updateCollectionSettings(publishSettings, info)
     log:info("PublishTask.updateCollectionSettings")
     if PWStatusManager.isPiwigoBusy() then
         -- pwigo processing another request - throw error
-        error("Piwigo Publisher is busy. Please try later.")
+        error(LOC "$$$/Piwigo/PublishTask/PiwigoPublisherBusyPlease=Piwigo Publisher is busy. Please try later.")
     end
 
     local callStatus = {
@@ -368,7 +368,7 @@ function PublishTask.updateCollectionSettings(publishSettings, info)
         local catalog = LrApplication.activeCatalog()
 
         -- switch to use PiwigoAPI.createPublishCollection
-        catalog:withWriteAccessDo("Add Piwigo details to collections", function()
+        catalog:withWriteAccessDo(LOC "$$$/Piwigo/PublishTask/AddPiwigoDetailsCollections=Add Piwigo details to collections", function()
             Collection:setRemoteId(callStatus.newCatId)
             Collection:setRemoteUrl(publishSettings.host .. "/index.php?/category/" .. callStatus.newCatId)
         end, { timeout = 120 })
@@ -441,7 +441,7 @@ function PublishTask.updateCollectionSetSettings(publishSettings, info)
     local serviceId = publishService.localIdentifier
     if PWStatusManager.isPiwigoBusy() then
         -- pwigo processing another request - throw error
-        error("Piwigo Publisher is busy. Please try later.")
+        error(LOC "$$$/Piwigo/PublishTask/PiwigoPublisherBusyPlease=Piwigo Publisher is busy. Please try later.")
     end
     local callStatus = {
         status = false,
@@ -507,7 +507,7 @@ function PublishTask.updateCollectionSetSettings(publishSettings, info)
         -- add remote id and url to collection
         -- switch to use PiwigoAPI.createPublishCollectionSet
         local catalog = LrApplication.activeCatalog()
-        catalog:withWriteAccessDo("Add Piwigo details to collections", function()
+        catalog:withWriteAccessDo(LOC "$$$/Piwigo/PublishTask/AddPiwigoDetailsCollections=Add Piwigo details to collections", function()
             Collection:setRemoteId(callStatus.newCatId)
             Collection:setRemoteUrl(publishSettings.host .. "/index.php?/category/" .. callStatus.newCatId)
         end, { timeout = 120 })
@@ -539,7 +539,7 @@ function PublishTask.reparentPublishedCollection(publishSettings, info)
     local serviceId = publishService.localIdentifier
     if PWStatusManager.isPiwigoBusy() then
         -- pwigo processing another request - throw error
-        error("Piwigo Publisher is busy. Please try later.")
+        error(LOC "$$$/Piwigo/PublishTask/PiwigoPublisherBusyPlease=Piwigo Publisher is busy. Please try later.")
     end
 
     -- check for special collection and prevent change if so
@@ -661,7 +661,7 @@ function PublishTask.renamePublishedCollection(publishSettings, info)
         LrTasks.startAsyncTask(function()
             LrFunctionContext.callWithContext("revertRename", function(context)
                 local cat = LrApplication.activeCatalog()
-                cat:withWriteAccessDo("Revert failed rename", function()
+                cat:withWriteAccessDo(LOC "$$$/Piwigo/PublishTask/RevertFailedRename=Revert failed rename", function()
                     collection:setName(oldName)
                 end, { timeout = 120 })
             end)
@@ -740,7 +740,7 @@ function PublishTask.deletePublishedCollection(publishSettings, info)
     local serviceState = PWStatusManager.getServiceState(publishService)
     if PWStatusManager.isPiwigoBusy() then
         -- pwigo processing another request - throw error
-        error("Piwigo Publisher is busy. Please try later.")
+        error(LOC "$$$/Piwigo/PublishTask/PiwigoPublisherBusyPlease=Piwigo Publisher is busy. Please try later.")
     end
 
     -- called for both collections and collectionsets
@@ -819,7 +819,7 @@ function PublishTask.deletePublishedCollection(publishSettings, info)
             listed[i] = lines[i]
         end
         if #lines > MAX_LISTED then
-            listed[#listed + 1] = "... and " .. (#lines - MAX_LISTED) .. " more"
+            listed[#listed + 1] = LOC "$$$/Piwigo/PublishTask/And=... and" .. " " .. (#lines - MAX_LISTED) .. " " .. LOC "$$$/Piwigo/PublishTask/More=more"
         end
         local thisAlbum = '"' .. (albumNames[tostring(catToDelete)] or "") .. '" (' .. tostring(catToDelete) .. ")"
         log:info("PublishTask.deletePublishedCollection - keeping Piwigo album " .. thisAlbum ..

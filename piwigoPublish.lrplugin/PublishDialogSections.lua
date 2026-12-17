@@ -107,7 +107,7 @@ local function connectionDialog(f, propertyTable, pwInstance)
 						LrDialogs.message(LOC "$$$/Piwigo/PublishDialogSections/EnteredUrlAutocorrected=Entered URL was autocorrected to" .. " " .. sanitizedURL)
 						return true, sanitizedURL, ''
 					end
-					return false, url, 'Entered URL not valid.'
+					return false, url, LOC "$$$/Piwigo/PublishDialogSections/EnteredUrlValid=Entered URL not valid."
 				end,
 			},
 		},
@@ -405,8 +405,8 @@ local function prefsDialog(f, propertyTable)
 							end
 
 							-- Header
-							local headerRow = mkRow(0, "Album", "<system/bold>",
-								"Pub.", "<system/bold>", "Mod.", "<system/bold>", "New", "<system/bold>")
+							local headerRow = mkRow(0, LOC "$$$/Piwigo/PublishDialogSections/Album=Album", "<system/bold>",
+								LOC "$$$/Piwigo/PublishDialogSections/Pub=Pub.", "<system/bold>", LOC "$$$/Piwigo/PublishDialogSections/Mod=Mod.", "<system/bold>", LOC "$$$/Piwigo/PublishDialogSections/New=New", "<system/bold>")
 
 							-- Build data rows
 							local dataRows = {}
@@ -443,7 +443,7 @@ local function prefsDialog(f, propertyTable)
 
 							-- Totals row
 							local totalRow = mkRow(0,
-								"TOTAL (" .. albumCount .. " albums)", "<system/bold>",
+								LOC "$$$/Piwigo/PublishDialogSections/Total=TOTAL (" .. albumCount .. " " .. LOC "$$$/Piwigo/PublishDialogSections/Albums=albums)", "<system/bold>",
 								tostring(totals.published), "<system/bold>",
 								tostring(totals.modified), "<system/bold>",
 								tostring(totals.new), "<system/bold>"
@@ -534,16 +534,16 @@ local function prefsDialog(f, propertyTable)
 							local videoFont = "<system>"
 							if videoSupport.videoJsActive then
 								local name = videoSupport.videoJsName or "VideoJS"
-								videoStatus = name .. " — Active"
+								videoStatus = name .. " " .. LOC "$$$/Piwigo/PublishDialogSections/Active=— Active"
 							elseif videoSupport.builtinPlayer then
 								-- lightroom_companion >= #233 plays videos itself; VideoJS is optional
-								videoStatus = "Built-in (Lightroom Companion)"
+								videoStatus = LOC "$$$/Piwigo/PublishDialogSections/BuiltLightroomCompanion=Built-in (Lightroom Companion)"
 							elseif videoSupport.videoJsInstalled then
 								local name = videoSupport.videoJsName or "VideoJS"
-								videoStatus = name .. " — INACTIVE"
+								videoStatus = name .. " " .. LOC "$$$/Piwigo/PublishDialogSections/Inactive=— INACTIVE"
 								videoFont = "<system/bold>"
 							else
-								videoStatus = "Not installed"
+								videoStatus = LOC "$$$/Piwigo/PublishDialogSections/Installed=Not installed"
 								videoFont = "<system/bold>"
 							end
 
@@ -564,23 +564,23 @@ local function prefsDialog(f, propertyTable)
 							local rows = {}
 
 							-- ===== Piwigo Gallery =====
-							table.insert(rows, mkSectionHeader("Piwigo Gallery"))
+							table.insert(rows, mkSectionHeader(LOC "$$$/Piwigo/PublishDialogSections/PiwigoGallery=Piwigo Gallery"))
 							table.insert(rows, dlgF:separator { fill_horizontal = 1 })
-							table.insert(rows, mkInfoRow("Version:", videoSupport.piwigoVersion))
-							table.insert(rows, mkInfoRow("Photos:", infos.nb_elements or "N/A"))
-							table.insert(rows, mkInfoRow("Albums:", infos.nb_categories or "N/A"))
-							table.insert(rows, mkInfoRow("Tags:", infos.nb_tags or "N/A"))
-							table.insert(rows, mkInfoRow("Users:", infos.nb_users or "N/A"))
-							table.insert(rows, mkInfoRow("Comments:", infos.nb_comments or "N/A"))
+							table.insert(rows, mkInfoRow(LOC "$$$/Piwigo/PublishDialogSections/VersionColon=Version:", videoSupport.piwigoVersion))
+							table.insert(rows, mkInfoRow(LOC "$$$/Piwigo/PublishDialogSections/PhotosColon=Photos:", infos.nb_elements or "N/A"))
+							table.insert(rows, mkInfoRow(LOC "$$$/Piwigo/PublishDialogSections/AlbumsColon=Albums:", infos.nb_categories or "N/A"))
+							table.insert(rows, mkInfoRow(LOC "$$$/Piwigo/PublishDialogSections/TagsColon=Tags:", infos.nb_tags or "N/A"))
+							table.insert(rows, mkInfoRow(LOC "$$$/Piwigo/PublishDialogSections/UsersColon=Users:", infos.nb_users or "N/A"))
+							table.insert(rows, mkInfoRow(LOC "$$$/Piwigo/PublishDialogSections/CommentsColon=Comments:", infos.nb_comments or "N/A"))
 
 							if cfg and cfg.piwigo then
 								local allTypes = cfg.piwigo.upload_form_all_types
-								table.insert(rows, mkInfoRow("All file types upload:",
-									allTypes and "Enabled" or "Disabled",
+								table.insert(rows, mkInfoRow(LOC "$$$/Piwigo/PublishDialogSections/AllFileTypesUploadColon=All file types upload:",
+									allTypes and LOC "$$$/Piwigo/PublishDialogSections/Enabled=Enabled" or LOC "$$$/Piwigo/PublishDialogSections/Disabled=Disabled",
 									statusFont(allTypes)))
 								if cfg.piwigo.file_ext then
 									local exts = table.concat(cfg.piwigo.file_ext, ", ")
-									table.insert(rows, mkInfoRow("Allowed extensions:", exts))
+									table.insert(rows, mkInfoRow(LOC "$$$/Piwigo/PublishDialogSections/AllowedExtensionsColon=Allowed extensions:", exts))
 								end
 							end
 
@@ -588,16 +588,16 @@ local function prefsDialog(f, propertyTable)
 
 							-- ===== Server & PHP =====
 							if cfg then
-								table.insert(rows, mkSectionHeader("Server && PHP"))
+								table.insert(rows, mkSectionHeader(LOC "$$$/Piwigo/PublishDialogSections/ServerPhp=Server && PHP"))
 								table.insert(rows, dlgF:separator { fill_horizontal = 1 })
 
 								if cfg.server then
 									table.insert(rows, mkInfoRow("OS:", cfg.server.os or "N/A"))
-									table.insert(rows, mkInfoRow("Web Server:", cfg.server.software or "N/A"))
+									table.insert(rows, mkInfoRow(LOC "$$$/Piwigo/PublishDialogSections/WebServerColon=Web Server:", cfg.server.software or "N/A"))
 								end
 
 								if cfg.php then
-									table.insert(rows, mkInfoRow("PHP Version:", cfg.php.version or "N/A"))
+									table.insert(rows, mkInfoRow(LOC "$$$/Piwigo/PublishDialogSections/PhpVersionColon=PHP Version:", cfg.php.version or "N/A"))
 									table.insert(rows,
 										mkInfoRow("upload_max_filesize:", cfg.php.upload_max_filesize or "N/A"))
 									table.insert(rows, mkInfoRow("post_max_size:", cfg.php.post_max_size or "N/A"))
@@ -609,37 +609,37 @@ local function prefsDialog(f, propertyTable)
 								table.insert(rows, dlgF:spacer { height = 6 })
 
 								-- ===== Graphics =====
-								table.insert(rows, mkSectionHeader("Graphics Libraries"))
+								table.insert(rows, mkSectionHeader(LOC "$$$/Piwigo/PublishDialogSections/GraphicsLibraries=Graphics Libraries"))
 								table.insert(rows, dlgF:separator { fill_horizontal = 1 })
 
 								if cfg.graphics then
 									if cfg.graphics.gd and type(cfg.graphics.gd) == "table" then
-										table.insert(rows, mkInfoRow("GD:", cfg.graphics.gd.version or "Installed"))
+										table.insert(rows, mkInfoRow("GD:", cfg.graphics.gd.version or LOC "$$$/Piwigo/PublishDialogSections/Installed2=Installed"))
 									else
-										table.insert(rows, mkInfoRow("GD:", "Not available", "<system/bold>"))
+										table.insert(rows, mkInfoRow("GD:", LOC "$$$/Piwigo/PublishDialogSections/Available=Not available", "<system/bold>"))
 									end
 									if cfg.graphics.imagick and type(cfg.graphics.imagick) == "table" then
 										table.insert(rows,
-											mkInfoRow("ImageMagick:", cfg.graphics.imagick.version or "Installed"))
+											mkInfoRow("ImageMagick:", cfg.graphics.imagick.version or LOC "$$$/Piwigo/PublishDialogSections/Installed2=Installed"))
 									else
-										table.insert(rows, mkInfoRow("ImageMagick:", "Not available"))
+										table.insert(rows, mkInfoRow("ImageMagick:", LOC "$$$/Piwigo/PublishDialogSections/Available=Not available"))
 									end
 								end
 
 								table.insert(rows, dlgF:spacer { height = 6 })
 
 								-- ===== Video Tools =====
-								table.insert(rows, mkSectionHeader("Video && Media Tools"))
+								table.insert(rows, mkSectionHeader(LOC "$$$/Piwigo/PublishDialogSections/VideoMediaTools=Video && Media Tools"))
 								table.insert(rows, dlgF:separator { fill_horizontal = 1 })
 							end
 
-							table.insert(rows, mkInfoRow("Video player:", videoStatus, videoFont))
+							table.insert(rows, mkInfoRow(LOC "$$$/Piwigo/PublishDialogSections/VideoPlayerColon=Video player:", videoStatus, videoFont))
 
 							if cfg then
 								-- exec() status
 								if cfg.php and cfg.php.exec_available ~= nil then
 									if not cfg.php.exec_available then
-										table.insert(rows, mkInfoRow("exec():", "DISABLED", "<system/bold>"))
+										table.insert(rows, mkInfoRow("exec():", LOC "$$$/Piwigo/PublishDialogSections/Disabled2=DISABLED", "<system/bold>"))
 										table.insert(rows, dlgF:row {
 											dlgF:static_text { title = "", width = colLabel },
 											dlgF:static_text {
@@ -652,8 +652,8 @@ local function prefsDialog(f, propertyTable)
 
 								if cfg.ffmpeg then
 									local ffNotice = cfg.ffmpeg.notice
-									local ffVer = cfg.ffmpeg.installed and (cfg.ffmpeg.version or "Installed")
-										or (ffNotice or "Not found")
+									local ffVer = cfg.ffmpeg.installed and (cfg.ffmpeg.version or LOC "$$$/Piwigo/PublishDialogSections/Installed2=Installed")
+										or (ffNotice or LOC "$$$/Piwigo/PublishDialogSections/Found=Not found")
 									table.insert(rows, mkInfoRow("FFmpeg:",
 										ffVer, statusFont(cfg.ffmpeg.installed)))
 									if not cfg.ffmpeg.installed and not cfg.ffmpeg.notice then
@@ -667,22 +667,22 @@ local function prefsDialog(f, propertyTable)
 									end
 								end
 								if cfg.ffprobe then
-									local fpVer = cfg.ffprobe.installed and (cfg.ffprobe.version or "Available")
-										or "Not found"
+									local fpVer = cfg.ffprobe.installed and (cfg.ffprobe.version or LOC "$$$/Piwigo/PublishDialogSections/Available2=Available")
+										or LOC "$$$/Piwigo/PublishDialogSections/Found=Not found"
 									table.insert(rows, mkInfoRow("FFprobe:",
 										fpVer, statusFont(cfg.ffprobe.installed)))
 								end
 
 								if cfg.exiftool then
 									local etVer = cfg.exiftool.installed and ("v" .. (cfg.exiftool.version or "?"))
-										or (cfg.exiftool.notice or "Not found")
+										or (cfg.exiftool.notice or LOC "$$$/Piwigo/PublishDialogSections/Found=Not found")
 									table.insert(rows, mkInfoRow("ExifTool:",
 										etVer, statusFont(cfg.exiftool.installed)))
 								end
 
 								if cfg.mediainfo then
-									local miVer = cfg.mediainfo.installed and (cfg.mediainfo.version or "Installed")
-										or (cfg.mediainfo.notice or "Not found")
+									local miVer = cfg.mediainfo.installed and (cfg.mediainfo.version or LOC "$$$/Piwigo/PublishDialogSections/Installed2=Installed")
+										or (cfg.mediainfo.notice or LOC "$$$/Piwigo/PublishDialogSections/Found=Not found")
 									table.insert(rows, mkInfoRow("MediaInfo:",
 										miVer, statusFont(cfg.mediainfo.installed)))
 								end
@@ -690,34 +690,34 @@ local function prefsDialog(f, propertyTable)
 								table.insert(rows, dlgF:spacer { height = 6 })
 
 								-- ===== Video Readiness =====
-								table.insert(rows, mkSectionHeader("Video Upload Readiness"))
+								table.insert(rows, mkSectionHeader(LOC "$$$/Piwigo/PublishDialogSections/VideoUploadReadiness=Video Upload Readiness"))
 								table.insert(rows, dlgF:separator { fill_horizontal = 1 })
 
 								if cfg.piwigo then
 									local videoReady = cfg.piwigo.video_ready
-									table.insert(rows, mkInfoRow("Video upload:",
-										videoReady and "Ready" or "NOT CONFIGURED",
+									table.insert(rows, mkInfoRow(LOC "$$$/Piwigo/PublishDialogSections/VideoUploadColon=Video upload:",
+										videoReady and LOC "$$$/Piwigo/PublishDialogSections/Ready=Ready" or LOC "$$$/Piwigo/PublishDialogSections/NotConfigured=NOT CONFIGURED",
 										statusFont(videoReady)))
 
 									local allTypes = cfg.piwigo.upload_form_all_types
-									table.insert(rows, mkInfoRow("All file types:",
-										allTypes and "Enabled" or "Disabled",
+									table.insert(rows, mkInfoRow(LOC "$$$/Piwigo/PublishDialogSections/AllFileTypesColon=All file types:",
+										allTypes and LOC "$$$/Piwigo/PublishDialogSections/Enabled=Enabled" or LOC "$$$/Piwigo/PublishDialogSections/Disabled=Disabled",
 										statusFont(allTypes)))
 
 									if cfg.piwigo.video_ext_configured then
 										local vExts = cfg.piwigo.video_ext_configured
 										if type(vExts) == "table" and #vExts > 0 then
-											table.insert(rows, mkInfoRow("Video extensions:",
+											table.insert(rows, mkInfoRow(LOC "$$$/Piwigo/PublishDialogSections/VideoExtensionsColon=Video extensions:",
 												table.concat(vExts, ", ")))
 										else
-											table.insert(rows, mkInfoRow("Video extensions:",
-												"None configured", "<system/bold>"))
+											table.insert(rows, mkInfoRow(LOC "$$$/Piwigo/PublishDialogSections/VideoExtensionsColon=Video extensions:",
+												LOC "$$$/Piwigo/PublishDialogSections/NoneConfigured=None configured", "<system/bold>"))
 										end
 									end
 
 									local writable = cfg.piwigo.local_config_writable
-									table.insert(rows, mkInfoRow("Config writable:",
-										writable and "Yes" or "No (read-only)",
+									table.insert(rows, mkInfoRow(LOC "$$$/Piwigo/PublishDialogSections/ConfigWritableColon=Config writable:",
+										writable and "Yes" or LOC "$$$/Piwigo/PublishDialogSections/NoReadOnly=No (read-only)",
 										statusFont(writable)))
 
 									-- Enable Video button if not ready and companion is available

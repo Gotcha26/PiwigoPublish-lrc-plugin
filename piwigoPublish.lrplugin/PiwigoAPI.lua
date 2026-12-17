@@ -50,7 +50,7 @@ local function describeNetworkError(httpHeaders)
         return nil
     end
     local err = httpHeaders and httpHeaders.error or {}
-    return "Server unreachable - " .. tostring(err.errorCode or err.nativeCode or "no response") ..
+    return LOC "$$$/Piwigo/PiwigoAPI/ServerUnreachable=Server unreachable" .. " -" .. tostring(err.errorCode or err.nativeCode or LOC "$$$/Piwigo/PiwigoAPI/NoResponse=no response") ..
         (err.name and (", " .. tostring(err.name)) or "")
 end
 
@@ -75,7 +75,7 @@ local function httpGet(url, params, headers)
         log:info("PWAPI.httpGet - httpHeaders\n" .. utils.serialiseForLog(hdrs))
         log:info("PWAPI.httpGet - httpResponse\n" .. utils.serialiseForLog(body))
         getResponse.status = "error"
-        getResponse.errorMessage = describeNetworkError(hdrs) or "No response body received"
+        getResponse.errorMessage = describeNetworkError(hdrs) or LOC "$$$/Piwigo/PiwigoAPI/NoResponseBodyReceived=No response body received"
         getResponse.response = nil
         return getResponse
     end
@@ -88,7 +88,7 @@ local function httpGet(url, params, headers)
         log:info("PWAPI.httpGet - httpHeaders\n" .. utils.serialiseForLog(hdrs))
         log:info("PWAPI.httpGet - httpResponse\n" .. utils.serialiseForLog(body))
         getResponse.status = "error"
-        getResponse.errorMessage = string.format("HTTP error %s", tostring(statusCode))
+        getResponse.errorMessage = string.format(LOC "$$$/Piwigo/PiwigoAPI/HttpErrorS=HTTP error %s", tostring(statusCode))
         -- Piwigo mirrors its API error code in the HTTP status: keep its message when the body is JSON
         local okDecode, errBody = pcall(JSON.decode, JSON, stripPhpWarnings(body))
         if okDecode and type(errBody) == "table" and errBody.message then
@@ -107,7 +107,7 @@ local function httpGet(url, params, headers)
         log:info("PWAPI.httpGet - httpHeaders\n" .. utils.serialiseForLog(hdrs))
         log:info("PWAPI.httpGet - httpResponse\n" .. utils.serialiseForLog(body))
         getResponse.status = "error"
-        getResponse.errorMessage = "Failed to parse JSON: " .. utils.serialiseForLog(body)
+        getResponse.errorMessage = LOC "$$$/Piwigo/PiwigoAPI/FailedParseJsonColon=Failed to parse JSON:" .. " " .. utils.serialiseForLog(body)
         getResponse.response = nil
         return getResponse
     end
@@ -222,7 +222,7 @@ local function getVersion(propertyTable)
         return versionInfo
     else
         versionInfo.version = nil
-        versionInfo.errormessage = "API Error: " .. (getResponse.errorMessage or "Unknown error")
+        versionInfo.errormessage = LOC "$$$/Piwigo/PiwigoAPI/ApiErrorColon=API Error:" .. " " .. (getResponse.errorMessage or LOC "$$$/Piwigo/PiwigoAPI/UnknownError=Unknown error")
         return versionInfo
     end
 end
@@ -734,7 +734,7 @@ local function createCollectionsFromCatHierarchy(catNode, parentNode, propertyTa
 
 
     statusData.numAlbumsProcessed = statusData.numAlbumsProcessed + 1
-    progressScope:setCaption("Processed " .. statusData.numAlbumsProcessed .. " of " .. statusData.numAlbums)
+    progressScope:setCaption(LOC "$$$/Piwigo/PiwigoAPI/Processed=Processed" .. " " .. statusData.numAlbumsProcessed .. " of " .. statusData.numAlbums)
     progressScope:setPortionComplete(statusData.numAlbumsProcessed, statusData.numAlbums)
     if progressScope:isCanceled() then
         return statusData
@@ -790,7 +790,7 @@ local function applyAlbumSettings(catalog, coll, isSet, settings, remoteId, remo
     -- Write settings back to Lightroom. remoteId/remoteUrl/collName are only
     -- passed for newly-created collections -- pass nil for all three when
     -- just refreshing settings on an already-published collection.
-    catalog:withWriteAccessDo("Update Piwigo details on collection" .. (isSet and " set" or ""), function()
+    catalog:withWriteAccessDo(LOC "$$$/Piwigo/PiwigoAPI/UpdatePiwigoDetailsCollection=Update Piwigo details on collection" .. (isSet and " " .. LOC "$$$/Piwigo/PiwigoAPI/Set=set" or ""), function()
         if remoteId then
             coll:setRemoteId(remoteId)
             coll:setRemoteUrl(remoteUrl)
@@ -865,7 +865,7 @@ function PiwigoAPI.createCollection(propertyTable, node, parentNode, isLeafNode,
         log:info("createCollection - creating " .. kind .. " " .. collName .. " under parent " .. (parentColl and parentColl:getName() or ""))
 
         local newColl
-        catalog:withWriteAccessDo("Create " .. kind, function()
+        catalog:withWriteAccessDo(LOC "$$$/Piwigo/PublishDialogSections/Create=Create" .. " " .. kind, function()
             if isSet then
                 newColl = publishService:createPublishedCollectionSet(collName, parentColl, true)
             else
@@ -898,7 +898,7 @@ function PiwigoAPI.createCollection(propertyTable, node, parentNode, isLeafNode,
             local newCollSet = utils.convertCollectionToSet(catalog, publishService, existingColl, true)
             if not newCollSet then
                 stat.errors = stat.errors + 1
-                error("Failed to convert collection to collection set")
+                error(LOC "$$$/Piwigo/PiwigoAPI/FailedConvertCollectionCollection=Failed to convert collection to collection set")
             end
             existingColl = newCollSet
             isSet = true
@@ -942,7 +942,7 @@ function PiwigoAPI.fixSpecialCollectionNames(catalog, publishService, propertyTa
 
                     local newName = PiwigoAPI.buildSpecialCollectionName(parentName)
                     log:info("PiwigoAPI.fixSpecialCollectionNames - " .. ccName .. " fixed to " .. newName)
-                    catalog:withWriteAccessDo("Set Collection Name", function()
+                    catalog:withWriteAccessDo(LOC "$$$/Piwigo/PiwigoAPI/SetCollectionName=Set Collection Name", function()
                         childCol:setName(newName)
                     end, { timeout = 120 })
                 end
@@ -967,7 +967,7 @@ function PiwigoAPI.setCollectionDets(thisCollorSet, catalog, propertyTable, name
     -- local albumPrivate = metaData.albumPrivate
     -- local isSpecialCollection = metaData.isSpecialCollection
 
-    catalog:withWriteAccessDo("Add Piwigo details to collection", function()
+    catalog:withWriteAccessDo(LOC "$$$/Piwigo/PiwigoAPI/AddPiwigoDetailsCollection=Add Piwigo details to collection", function()
         thisCollorSet:setRemoteId(remoteId)
         thisCollorSet:setRemoteUrl(propertyTable.host .. "/index.php?/category/" .. remoteId)
         thisCollorSet:setName(name)
@@ -1000,7 +1000,7 @@ function PiwigoAPI.createPublishCollectionSet(catalog, publishService, propertyT
     -- create new publish collection set or return existing
     log:info("createPublishCollectionSet - " .. name .. ", " .. remoteId)
     local newColl
-    catalog:withWriteAccessDo("Create PublishedCollectionSet ", function()
+    catalog:withWriteAccessDo(LOC "$$$/Piwigo/PiwigoAPI/CreatePublishedcollectionset=Create PublishedCollectionSet" .. " ", function()
         newColl = publishService:createPublishedCollectionSet(name, parentSet, true)
     end, { timeout = 120 })
     -- add remoteids and urls to collection
@@ -1018,7 +1018,7 @@ function PiwigoAPI.createPublishCollection(catalog, publishService, propertyTabl
     -- create new publish collection or return existing
 
     local newColl
-    catalog:withWriteAccessDo("Create PublishedCollection ", function()
+    catalog:withWriteAccessDo(LOC "$$$/Piwigo/PiwigoAPI/CreatePublishedcollection=Create PublishedCollection" .. " ", function()
         newColl = publishService:createPublishedCollection(name, parentSet, true)
     end, { timeout = 120 })
 
@@ -1057,7 +1057,7 @@ function PiwigoAPI.validatePiwigoStructure(propertyTable)
     rv, allCats = PiwigoAPI.pwCategoriesGet(propertyTable, "")
     if not rv then
         utils.handleError('PiwigoAPI:validatePiwigoStructure - cannot get categories from piwigo',
-            "Error: Cannot get categories from Piwigo server.")
+            LOC "$$$/Piwigo/PiwigoAPI/ErrorCannotGetCategories=Error: Cannot get categories from Piwigo server.")
         return
     end
 
@@ -1115,7 +1115,7 @@ end
 -- *************************************************
 function PiwigoAPI.storeMetaData(catalog, lrPhoto, pluginData)
     -- set metadata for photo
-    catalog:withWriteAccessDo("Updating " .. lrPhoto:getFormattedMetadata("fileName"), function()
+    catalog:withWriteAccessDo(LOC "$$$/Piwigo/PiwigoAPI/Updating=Updating" .. " " .. lrPhoto:getFormattedMetadata("fileName"), function()
         lrPhoto:setPropertyForPlugin(_PLUGIN, "pwHostURL", pluginData.pwHostURL)
         lrPhoto:setPropertyForPlugin(_PLUGIN, "pwAlbumName", pluginData.albumName)
         lrPhoto:setPropertyForPlugin(_PLUGIN, "pwAlbumURL", pluginData.albumUrl)
@@ -1148,7 +1148,7 @@ function PiwigoAPI.updateMetaDataforCollection(propertyTable, pubCollection, met
         if mdRemoteUrl == checkUrl then
             -- photo metadata is from this collection - update metadata fields
             -- update metadata fields in lrPhoto
-            catalog:withWriteAccessDo("Updating " .. lrPhoto:getFormattedMetadata("fileName"), function()
+            catalog:withWriteAccessDo(LOC "$$$/Piwigo/PiwigoAPI/Updating=Updating" .. " " .. lrPhoto:getFormattedMetadata("fileName"), function()
                 lrPhoto:setPropertyForPlugin(_PLUGIN, "pwAlbumName", albumName)
             end, { timeout = 120 })
         end
@@ -1272,7 +1272,7 @@ end
 -- *************************************************
 function PiwigoAPI.sanityCheckAndFixURL(url)
     if utils.nilOrEmpty(url) then
-        utils.handleError('sanityCheckAndFixURL: URL is empty', "Error: Piwigo server URL is empty.")
+        utils.handleError('sanityCheckAndFixURL: URL is empty', LOC "$$$/Piwigo/PiwigoAPI/ErrorPiwigoServerUrl=Error: Piwigo server URL is empty.")
         return false
     end
     -- local sanitizedURL = string.match(url, "^https?://[%w%.%-]+[:%d]*")
@@ -1602,12 +1602,12 @@ function PiwigoAPI.importAlbums(propertyTable)
     local rv, publishService = PiwigoAPI.getPublishService(propertyTable)
     if not rv then
         utils.handleError('PiwigoAPI:importAlbums - cannot find publish service - has it been saved?',
-            "Error: Cannot find Piwigo publish service - has it been saved?")
+            LOC "$$$/Piwigo/PiwigoAPI/ErrorCannotFindPiwigoQuestion=Error: Cannot find Piwigo publish service - has it been saved?")
         return
     end
     publishService = propertyTable._service
     if not publishService then
-        utils.handleError('PiwigoAPI:importAlbums - publish service is nil', "Error: Piwigo publish service is nil.")
+        utils.handleError('PiwigoAPI:importAlbums - publish service is nil', LOC "$$$/Piwigo/PiwigoAPI/ErrorPiwigoPublishService=Error: Piwigo publish service is nil.")
         return
     end
     local publishSettings = publishService:getPublishSettings()
@@ -1615,7 +1615,7 @@ function PiwigoAPI.importAlbums(propertyTable)
     rv = PiwigoAPI.login(propertyTable)
     if not rv then
         utils.handleError('PiwigoAPI:importAlbums - cannot connect to piwigo',
-            "Error: Cannot connect to Piwigo server.")
+            LOC "$$$/Piwigo/PiwigoAPI/ErrorCannotConnectPiwigo=Error: Cannot connect to Piwigo server.")
         return
     end
     -- get categories from piwigo
@@ -1624,12 +1624,12 @@ function PiwigoAPI.importAlbums(propertyTable)
     rv, allCats = PiwigoAPI.pwCategoriesGet(propertyTable, "")
     if not rv then
         utils.handleError('PiwigoAPI:importAlbums - cannot get categories from piwigo',
-            "Error: Cannot get categories from Piwigo server.")
+            LOC "$$$/Piwigo/PiwigoAPI/ErrorCannotGetCategories=Error: Cannot get categories from Piwigo server.")
         return
     end
     if utils.nilOrEmpty(allCats) then
         utils.handleError('PiwigoAPI:importAlbums - no categories found in piwigo',
-            "Error: No categories found in Piwigo server.")
+            LOC "$$$/Piwigo/PiwigoAPI/ErrorNoCategoriesFound=Error: No categories found in Piwigo server.")
         return
     end
 
@@ -1671,14 +1671,14 @@ function PiwigoAPI.importAlbums(propertyTable)
             if progressScope:isCanceled() then
                 break
             end
-            progressScope:setCaption("Processed " .. statusData.numAlbumsProcessed .. " of " .. statusData.numAlbums)
+            progressScope:setCaption(LOC "$$$/Piwigo/PiwigoAPI/Processed=Processed" .. " " .. statusData.numAlbumsProcessed .. " of " .. statusData.numAlbums)
             progressScope:setPortionComplete(statusData.numAlbumsProcessed, statusData.numAlbums)
 
             local parentNode = "" -- set to empty string to start at publishservice collection root
             -- now create publishcollectionsets and publishcollections for this album and it's sub albums
             createCollectionsFromCatHierarchy(thisNode, parentNode, propertyTable, statusData, progressScope, 0)
         end
-        progressScope:setCaption("Done")
+        progressScope:setCaption(LOC "$$$/Piwigo/PiwigoAPI/Done=Done")
         progressScope:setPortionComplete(1, 1)
         progressScope:done()
     end)
@@ -1765,7 +1765,7 @@ function PiwigoAPI.pwCategoriesGet(propertyTable, thisCat, quiet)
         local allCats = getResponse.response.result.categories
         return true, allCats
     end
-    local errorText = getResponse.errorMessage or "Unknown error"
+    local errorText = getResponse.errorMessage or LOC "$$$/Piwigo/PiwigoAPI/UnknownError=Unknown error"
     if not quiet then
         LrDialogs.message(LOC "$$$/Piwigo/PiwigoAPI/CannotGetCategoriesFrom=Cannot get categories from Piwigo" .. " -", errorText)
     end
@@ -2174,8 +2174,8 @@ function PiwigoAPI.pwCategoriesSetSortOrder(propertyTable, categoryId, imageOrde
     if methodMissing then
         callStatus.status = false
         callStatus.statusMsg =
-            "Server plugin method pwg.categories.setSortOrder is unavailable. " ..
-            "Set album sort order manually in Piwigo (Album -> Edit -> Sort order: Manual)."
+            LOC "$$$/Piwigo/PiwigoAPI/ServerPluginMethodPwg=Server plugin method pwg.categories.setSortOrder is unavailable." .. " " ..
+            LOC "$$$/Piwigo/PWExtraOptions/SetAlbumSortOrder=Set album sort order manually in Piwigo (Album -> Edit -> Sort order: Manual)."
         log:info("PiwigoAPI.pwCategoriesSetSortOrder - " .. callStatus.statusMsg)
 
         return callStatus
@@ -2227,7 +2227,7 @@ function PiwigoAPI.checkPhoto(propertyTable, pwImageID)
     local getResponse = httpGet(propertyTable.pwurl, Params, headers)
     if getResponse.errorMessage or (not getResponse.response) then
         rtnStatus.httpStatus = getResponse.status
-        rtnStatus.httpStatusDes = (getResponse.errorMessage or "Unknown error")
+        rtnStatus.httpStatusDes = (getResponse.errorMessage or LOC "$$$/Piwigo/PiwigoAPI/UnknownError=Unknown error")
     end
     if getResponse.status == "ok" then
         local imageDets = getResponse.response.result
@@ -2237,7 +2237,7 @@ function PiwigoAPI.checkPhoto(propertyTable, pwImageID)
         rtnStatus.imageDets = imageDets
     else
         rtnStatus.httpStatus = getResponse.status
-        rtnStatus.httpStatusDes = (getResponse.errorMessage or "Unknown error")
+        rtnStatus.httpStatusDes = (getResponse.errorMessage or LOC "$$$/Piwigo/PiwigoAPI/UnknownError=Unknown error")
     end
     return rtnStatus
 end
@@ -3183,7 +3183,7 @@ function PiwigoAPI.specialCollections(propertyTable)
 
     for s, thisSet in pairs(allSets) do
         progressScope:setPortionComplete(s, #allSets)
-        progressScope:setCaption("Processing " .. s .. " of " .. #allSets .. " collction sets")
+        progressScope:setCaption(LOC "$$$/Piwigo/PiwigoAPI/Processing=Processing" .. " " .. s .. " of " .. #allSets .. " " .. LOC "$$$/Piwigo/PiwigoAPI/CollctionSets=collction sets")
         local remoteId = thisSet:getRemoteId()
         local name = thisSet:getName()
         local scName = PiwigoAPI.buildSpecialCollectionName(name)
@@ -3456,7 +3456,7 @@ function PiwigoAPI.httpPostMultiPart(propertyTable, params)
     -- on a keep-alive connection closed by the server): retry once. Not for addComment, which is
     -- not idempotent; the other callers replace values and can safely be sent twice.
     if not (httpHeaders and httpHeaders.status) and method ~= "pwg.images.addComment" then
-        local errName = httpHeaders and httpHeaders.error and httpHeaders.error.name or "no response"
+        local errName = httpHeaders and httpHeaders.error and httpHeaders.error.name or LOC "$$$/Piwigo/PiwigoAPI/NoResponse=no response"
         log:info("PiwigoAPI.httpPostMultiPart - " .. method .. " transport error (" ..
             tostring(errName):gsub("%s+$", "") .. "), retrying once")
         LrTasks.sleep(1)
@@ -4013,7 +4013,7 @@ function PiwigoAPI.enableVideoSupport(propertyTable)
         log:info("PiwigoAPI.enableVideoSupport - result: " .. utils.serialiseForLog(postResp.result))
         return postResp.result
     else
-        local msg = (postResp.statusMsg ~= nil and postResp.statusMsg ~= "") and postResp.statusMsg or "unknown error"
+        local msg = (postResp.statusMsg ~= nil and postResp.statusMsg ~= "") and postResp.statusMsg or LOC "$$$/Piwigo/PiwigoAPI/UnknownError2=unknown error"
         log:info("PiwigoAPI.enableVideoSupport - failed: " .. msg)
         return { status = "error", message = msg }
     end

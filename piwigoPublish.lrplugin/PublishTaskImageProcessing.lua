@@ -449,11 +449,11 @@ function PublishTaskImageProcessing.processRenderedPhotos(functionContext, expor
     -- together (several collections selected): queue behind the running one instead of failing
     -- (or, as before, silently doing nothing). Cancelling the progress bar stops waiting.
     local busyToken = PWStatusManager.acquireBusy(publishService,
-        "publishing " .. tostring(publishedCollection:getName()), {
+        LOC "$$$/Piwigo/PublishTaskImageProcessing/Publishing2=publishing" .. " " .. tostring(publishedCollection:getName()), {
             wait = math.huge,
             isCanceled = function() return progressScope:isCanceled() end,
             onWait = function(label)
-                progressScope:setCaption("Waiting for another Piwigo operation to finish (" ..
+                progressScope:setCaption(LOC "$$$/Piwigo/PublishTaskImageProcessing/WaitingAnotherPiwigoOperation=Waiting for another Piwigo operation to finish (" ..
                     tostring(label) .. ")...")
             end,
         })
@@ -525,7 +525,7 @@ function PublishTaskImageProcessing.processRenderedPhotos(functionContext, expor
             albumId = callStatus.newCatId
             exportSession:recordRemoteCollectionId(albumId)
             exportSession:recordRemoteCollectionUrl(callStatus.albumURL)
-            LrDialogs.message(LOC "$$$/Piwigo/PublishTaskImageProcessing/MissingPiwigoAlbum=*** Missing Piwigo album ***", albumName .. LOC "$$$/Piwigo/PublishTaskImageProcessing/PiwigoCatId=, Piwigo Cat ID" .. " " .. albumId .. " created")
+            LrDialogs.message(LOC "$$$/Piwigo/PublishTaskImageProcessing/MissingPiwigoAlbum=*** Missing Piwigo album ***", albumName .. LOC "$$$/Piwigo/PublishTaskImageProcessing/PiwigoCatId=, Piwigo Cat ID" .. " " .. albumId .. " " .. LOC "$$$/Piwigo/PublishTaskImageProcessing/Created=created")
             requestRepub = true
         else
             PWStatusManager.releaseBusy(busyToken, publishService)
@@ -608,7 +608,7 @@ function PublishTaskImageProcessing.processRenderedPhotos(functionContext, expor
     end
     metadataOnlyVideos = metadataOnlyVideos or {}
 
-    progressScope:setCaption("Publishing to Piwigo...")
+    progressScope:setCaption(LOC "$$$/Piwigo/PublishTaskImageProcessing/PublishingPiwigo=Publishing to Piwigo" .. "...")
     progressScope:setPortionComplete(0, 100)
 
     -- now wait for photos to be exported and then upload to Piwigo
@@ -880,7 +880,7 @@ function PublishTaskImageProcessing.processRenderedPhotos(functionContext, expor
                         log:warn("Upload failed - unable to save render artifact: " .. tostring(saveErr))
                     end
 
-                    rendition:uploadFailed(callStatus.message or "Upload failed")
+                    rendition:uploadFailed(callStatus.message or LOC "$$$/Piwigo/PublishTaskImageProcessing/UploadFailed=Upload failed")
                 end
 
                 -- When done with photo, delete temp file.
@@ -891,7 +891,7 @@ function PublishTaskImageProcessing.processRenderedPhotos(functionContext, expor
             log:warn("PublishTaskImageProcessing.processRenderedPhotos - render failed for "
                 .. tostring(lrPhoto:getFormattedMetadata("fileName"))
                 .. (isVideo and " (video)" or "") .. ": " .. tostring(pathOrMessage))
-            rendition:uploadFailed(pathOrMessage or "Render failed")
+            rendition:uploadFailed(pathOrMessage or LOC "$$$/Piwigo/PublishTaskImageProcessing/RenderFailed=Render failed")
         end
     end
 
@@ -908,7 +908,7 @@ function PublishTaskImageProcessing.processRenderedPhotos(functionContext, expor
     local stats = propertyTable._formatAlignStats or { unsupported = 0, failed = 0 }
     propertyTable._formatAlignStats = nil
     local formatUnsupported, formatFailed = stats.unsupported, stats.failed
-    local checkCommand ="\"Check Image Formats on Piwigo\" from Library > Plug-in Extras > Piwigo Publisher Extra Options"
+    local checkCommand =LOC "$$$/Piwigo/PublishTaskImageProcessing/CheckImageFormatsPiwigo=\"Check Image Formats on Piwigo\" from Library > Plug-in Extras > Piwigo Publisher Extra Options"
     if formatUnsupported > 0 then
         LrDialogs.message(LOC "$$$/Piwigo/Info/PiwigoPublisher=Piwigo Publisher",
             formatUnsupported .. " " .. LOC "$$$/Piwigo/PublishTaskImageProcessing/PhotoSChangedFormat=photo(s) changed format (e.g. PNG to JPEG) but their file on Piwigo still has the old extension.\n\n" ..
@@ -979,7 +979,7 @@ function PublishTaskImageProcessing.processCloneSync(functionContext, exportCont
         end
 
         if remoteId == "" then
-            rendition:uploadFailed("Render failed - No remote id found")
+            rendition:uploadFailed(LOC "$$$/Piwigo/PublishTaskImageProcessing/RenderFailedNoRemote=Render failed - No remote id found")
         else
             rendition:recordPublishedPhotoId(remoteId)
             rendition:recordPublishedPhotoUrl(remoteUrl or "")
@@ -1033,7 +1033,7 @@ function PublishTaskImageProcessing.deletePhotosFromPublishedCollection(publishS
     -- shared by all tasks; no progress bar here to cancel from, so the wait is bounded (10 min).
     -- Taken right before the protected block below, so no error can leave it held.
     local busyToken = PWStatusManager.acquireBusy(publishService,
-        "removing photos from " .. tostring(publishedCollection:getName()), { wait = 600 })
+        LOC "$$$/Piwigo/PublishTaskImageProcessing/RemovingPhotosFrom=removing photos from" .. " " .. tostring(publishedCollection:getName()), { wait = 600 })
     if not busyToken then
         log:info("PublishTaskImageProcessing.deletePhotosFromPublishedCollection - still busy after 10 min, " ..
             "photos left pending deletion")
@@ -1045,7 +1045,7 @@ function PublishTaskImageProcessing.deletePhotosFromPublishedCollection(publishS
     local removedCount = 0
     local ok, err = LrTasks.pcall(function()
         if not PiwigoAPI.login(publishSettings) then
-            error("cannot connect to Piwigo at " .. tostring(publishSettings.host))
+            error(LOC "$$$/Piwigo/PublishTaskImageProcessing/CannotConnectPiwigoAt=cannot connect to Piwigo at" .. " " .. tostring(publishSettings.host))
         end
 
         for _, item in ipairs(photosToUnpublish) do
@@ -1099,7 +1099,7 @@ function PublishTaskImageProcessing.deletePhotosFromPublishedCollection(publishS
         local lines = {}
         for i, f in ipairs(failures) do
             if i > 8 then
-                table.insert(lines, "... (+" .. (#failures - 8) .. " more, see log)")
+                table.insert(lines, "... (+" .. (#failures - 8) .. " " .. LOC "$$$/Piwigo/PublishTaskImageProcessing/MoreSeeLog=more, see log)")
                 break
             end
             table.insert(lines, f)
@@ -1185,7 +1185,7 @@ function PublishTaskImageProcessing.getCommentsFromPublishedCollection(publishSe
             local commentSync = thisLrPhoto:getPropertyForPlugin(_PLUGIN, "pwCommentSync")
             if commentSync == "YES" then
                 -- reset metadata
-                catalog:withWriteAccessDo("Updating " .. thisLrPhoto:getFormattedMetadata("fileName"),
+                catalog:withWriteAccessDo(LOC "$$$/Piwigo/PiwigoAPI/Updating=Updating" .. " " .. thisLrPhoto:getFormattedMetadata("fileName"),
                     function()
                         thisLrPhoto:setPropertyForPlugin(_PLUGIN, "pwCommentSync", "")
                     end, { timeout = 120 })

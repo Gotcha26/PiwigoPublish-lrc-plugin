@@ -195,7 +195,7 @@ function UpdateChecker.checkForUpdates(silent)
         
         if updateAvailable then
             -- New version available
-            local changelog = data.body or "No changelog available."
+            local changelog = data.body or LOC "$$$/Piwigo/UpdateChecker/NoChangelogAvailable=No changelog available."
             -- Truncate changelog if too long
             if #changelog > 500 then
                 changelog = changelog:sub(1, 500) .. "..."

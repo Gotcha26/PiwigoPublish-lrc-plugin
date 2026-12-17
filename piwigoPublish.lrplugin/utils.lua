@@ -1750,7 +1750,7 @@ function utils.refreshPwMetadataAfterRemoval(catalog, publishService, lrPhoto, e
         local albumName = foundPubCollection:getName() or ""
         local hostUrl = remoteUrl:match("(.-)picture%.php")
         local albumUrl = string.format("%s/index.php?/category/%s", hostUrl, albumId)
-        catalog:withWriteAccessDo("Updating " .. fileName, function()
+        catalog:withWriteAccessDo(LOC "$$$/Piwigo/PiwigoAPI/Updating=Updating" .. " " .. fileName, function()
             lrPhoto:setPropertyForPlugin(_PLUGIN, "pwHostURL", hostUrl)
             lrPhoto:setPropertyForPlugin(_PLUGIN, "pwAlbumName", albumName)
             lrPhoto:setPropertyForPlugin(_PLUGIN, "pwAlbumURL", albumUrl)
@@ -1758,7 +1758,7 @@ function utils.refreshPwMetadataAfterRemoval(catalog, publishService, lrPhoto, e
             lrPhoto:setPropertyForPlugin(_PLUGIN, "pwCommentSync", "")
         end, { timeout = 120 })
     else
-        catalog:withWriteAccessDo("Updating " .. fileName, function()
+        catalog:withWriteAccessDo(LOC "$$$/Piwigo/PiwigoAPI/Updating=Updating" .. " " .. fileName, function()
             lrPhoto:setPropertyForPlugin(_PLUGIN, "pwHostURL", "")
             lrPhoto:setPropertyForPlugin(_PLUGIN, "pwAlbumName", "")
             lrPhoto:setPropertyForPlugin(_PLUGIN, "pwAlbumURL", "")

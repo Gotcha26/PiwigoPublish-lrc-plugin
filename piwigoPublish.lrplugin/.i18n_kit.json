@@ -1,0 +1,950 @@
+{
+  "review": {
+    "translate": [
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "Version:"
+      },
+      {
+        "file": "PiwigoAPI.lua",
+        "text": "Server unreachable - "
+      },
+      {
+        "file": "PiwigoAPI.lua",
+        "text": "no response"
+      },
+      {
+        "file": "PiwigoAPI.lua",
+        "text": "No response body received"
+      },
+      {
+        "file": "PiwigoAPI.lua",
+        "text": "HTTP error %s"
+      },
+      {
+        "file": "PiwigoAPI.lua",
+        "text": "Failed to parse JSON: "
+      },
+      {
+        "file": "PiwigoAPI.lua",
+        "text": "API Error: "
+      },
+      {
+        "file": "PiwigoAPI.lua",
+        "text": "Unknown error"
+      },
+      {
+        "file": "PiwigoAPI.lua",
+        "text": "Failed to convert collection to collection set"
+      },
+      {
+        "file": "PiwigoAPI.lua",
+        "text": "Error: Cannot get categories from Piwigo server."
+      },
+      {
+        "file": "PiwigoAPI.lua",
+        "text": "Error: Piwigo server URL is empty."
+      },
+      {
+        "file": "PiwigoAPI.lua",
+        "text": "Error: Cannot find Piwigo publish service - has it been saved?"
+      },
+      {
+        "file": "PiwigoAPI.lua",
+        "text": "Error: Piwigo publish service is nil."
+      },
+      {
+        "file": "PiwigoAPI.lua",
+        "text": "Error: Cannot connect to Piwigo server."
+      },
+      {
+        "file": "PiwigoAPI.lua",
+        "text": "Error: No categories found in Piwigo server."
+      },
+      {
+        "file": "PiwigoAPI.lua",
+        "text": "Server plugin method pwg.categories.setSortOrder is unavailable. "
+      },
+      {
+        "file": "PiwigoAPI.lua",
+        "text": "Set album sort order manually in Piwigo (Album -> Edit -> Sort order: Manual)."
+      },
+      {
+        "file": "PiwigoAPI.lua",
+        "text": "unknown error"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "Entered URL not valid."
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "Album"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "Pub."
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "Mod."
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "New"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "TOTAL ("
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": " albums)"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": " — Active"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "Built-in (Lightroom Companion)"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": " — INACTIVE"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "Not installed"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "Piwigo Gallery"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "Photos:"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "Albums:"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "Tags:"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "Users:"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "Comments:"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "All file types upload:"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "Enabled"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "Disabled"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "Allowed extensions:"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "Server && PHP"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "Web Server:"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "PHP Version:"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "Graphics Libraries"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "Installed"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "Not available"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "Video && Media Tools"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "Video player:"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "DISABLED"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "Not found"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "Available"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "Video Upload Readiness"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "Video upload:"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "Ready"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "NOT CONFIGURED"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "All file types:"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "Video extensions:"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "None configured"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "Config writable:"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "No (read-only)"
+      },
+      {
+        "file": "PublishServiceProvider.lua",
+        "text": "Go to Album in Piwigo"
+      },
+      {
+        "file": "PublishServiceProvider.lua",
+        "text": "Go to Photo in Piwigo"
+      },
+      {
+        "file": "PublishTask.lua",
+        "text": "Cannot use [ ] at start and end of album name - clashes with special collections"
+      },
+      {
+        "file": "PublishTask.lua",
+        "text": "Piwigo Publisher is busy. Please try later."
+      },
+      {
+        "file": "PublishTask.lua",
+        "text": "... and "
+      },
+      {
+        "file": "PublishTask.lua",
+        "text": " more"
+      },
+      {
+        "file": "PublishTaskImageProcessing.lua",
+        "text": "publishing "
+      },
+      {
+        "file": "PublishTaskImageProcessing.lua",
+        "text": "Upload failed"
+      },
+      {
+        "file": "PublishTaskImageProcessing.lua",
+        "text": "Render failed"
+      },
+      {
+        "file": "PublishTaskImageProcessing.lua",
+        "text": "\"Check Image Formats on Piwigo\" from Library > Plug-in Extras > Piwigo Publisher Extra Options"
+      },
+      {
+        "file": "PublishTaskImageProcessing.lua",
+        "text": "Render failed - No remote id found"
+      },
+      {
+        "file": "PublishTaskImageProcessing.lua",
+        "text": "removing photos from "
+      },
+      {
+        "file": "PublishTaskImageProcessing.lua",
+        "text": "cannot connect to Piwigo at "
+      },
+      {
+        "file": "PublishTaskImageProcessing.lua",
+        "text": " more, see log)"
+      },
+      {
+        "file": "PWExtraOptions.lua",
+        "text": " more)"
+      },
+      {
+        "file": "PWExtraOptions.lua",
+        "text": "Resync Album"
+      },
+      {
+        "file": "PWExtraOptions.lua",
+        "text": "Piwigo album: %d photo(s)    Lightroom collection: %d photo(s)"
+      },
+      {
+        "file": "PWExtraOptions.lua",
+        "text": "\nWARNING: Piwigo reports %d photo(s) in this album but only %d are visible to this account "
+      },
+      {
+        "file": "PWExtraOptions.lua",
+        "text": "(privacy level?). Hidden photos are not checked."
+      },
+      {
+        "file": "PWExtraOptions.lua",
+        "text": "\n%d photo(s) on Piwigo come from Lightroom but are no longer in this collection:\n%s"
+      },
+      {
+        "file": "PWExtraOptions.lua",
+        "text": "\n%d photo(s) on Piwigo have no known Lightroom origin (e.g. uploaded from the web):\n%s"
+      },
+      {
+        "file": "PWExtraOptions.lua",
+        "text": "\nRemoving a photo takes it out of this album; it is deleted from Piwigo only if it is in no other album."
+      },
+      {
+        "file": "PWExtraOptions.lua",
+        "text": "resync album (removing photos)"
+      },
+      {
+        "file": "PWExtraOptions.lua",
+        "text": "%d photo(s) removed from the album, %d of them deleted from Piwigo."
+      },
+      {
+        "file": "PWExtraOptions.lua",
+        "text": "\n%d removal failure(s) - run Resync again to retry:\n%s"
+      },
+      {
+        "file": "PWExtraOptions.lua",
+        "text": "\nUnexpected error: "
+      },
+      {
+        "file": "PWExtraOptions.lua",
+        "text": "%d photo(s) are in the album but hidden from this account "
+      },
+      {
+        "file": "PWExtraOptions.lua",
+        "text": "(privacy level) - nothing to do."
+      },
+      {
+        "file": "PWExtraOptions.lua",
+        "text": "%d photo(s) could not be checked (see log):\n%s"
+      },
+      {
+        "file": "PWExtraOptions.lua",
+        "text": "\n%d photo(s) of the collection are no longer in the Piwigo album."
+      },
+      {
+        "file": "PWExtraOptions.lua",
+        "text": "\n%d photo(s) still exist on Piwigo (in other albums). They will be added back to this album "
+      },
+      {
+        "file": "PWExtraOptions.lua",
+        "text": "and keep their Piwigo ID:\n%s"
+      },
+      {
+        "file": "PWExtraOptions.lua",
+        "text": "\n%d photo(s) were deleted from Piwigo. They will be marked to republish: at the next publish "
+      },
+      {
+        "file": "PWExtraOptions.lua",
+        "text": "they are uploaded again with a NEW Piwigo ID (links, comments and favorites of the old image "
+      },
+      {
+        "file": "PWExtraOptions.lua",
+        "text": "cannot be recovered):\n%s"
+      },
+      {
+        "file": "PWExtraOptions.lua",
+        "text": "resync album (fixing missing photos)"
+      },
+      {
+        "file": "PWExtraOptions.lua",
+        "text": "%d photo(s) added back to the album (Piwigo ID kept)."
+      },
+      {
+        "file": "PWExtraOptions.lua",
+        "text": "%d photo(s) marked to republish - click Publish to upload them again."
+      },
+      {
+        "file": "PWExtraOptions.lua",
+        "text": "%d failure(s) - run Resync again to retry:\n%s"
+      },
+      {
+        "file": "PWExtraOptions.lua",
+        "text": "Unexpected error: "
+      },
+      {
+        "file": "PWExtraOptions.lua",
+        "text": "aligning image formats"
+      },
+      {
+        "file": "PWExtraOptions.lua",
+        "text": "Check Image Formats"
+      },
+      {
+        "file": "PWImportService.lua",
+        "text": "Cloning from "
+      },
+      {
+        "file": "PWImportService.lua",
+        "text": " Publish Service"
+      },
+      {
+        "file": "PWImportService.lua",
+        "text": "The service being cloned is a Piwigo service connected to the same Piwigo host as this service."
+      },
+      {
+        "file": "PWImportService.lua",
+        "text": "** The service being cloned has smart collections with unpublished images - please fix before cloning **"
+      },
+      {
+        "file": "PWImportService.lua",
+        "text": "*** Unpublished Smart Collection Images : "
+      },
+      {
+        "file": "PWImportService.lua",
+        "text": "Collections/Sets will be cloned as will links to Piwigo albums and images if present"
+      },
+      {
+        "file": "PWImportService.lua",
+        "text": "*** Unpublished Collection Images : "
+      },
+      {
+        "file": "PWImportService.lua",
+        "text": "The service being cloned is a Piwigo service but connected to a different Piwigo host."
+      },
+      {
+        "file": "PWImportService.lua",
+        "text": "Collections/Sets and images will be cloned but links to Piwigo will not"
+      },
+      {
+        "file": "PWImportService.lua",
+        "text": "The service being cloned is not a Piwigo service."
+      },
+      {
+        "file": "PWImportService.lua",
+        "text": "Collections/Sets and images will be cloned but no links to Piwigo albums or images will be made"
+      },
+      {
+        "file": "UpdateChecker.lua",
+        "text": "No changelog available."
+      },
+      {
+        "file": "vtk_core.lua",
+        "text": "- Cannot verify server video support (connection issue)."
+      },
+      {
+        "file": "vtk_core.lua",
+        "text": "- The 'Lightroom Companion' plugin is not installed on your Piwigo server."
+      },
+      {
+        "file": "vtk_core.lua",
+        "text": "  Without it, video upload cannot be authorized."
+      },
+      {
+        "file": "vtk_core.lua",
+        "text": "\nInstall and activate the 'Lightroom Companion' plugin in Piwigo,"
+      },
+      {
+        "file": "vtk_core.lua",
+        "text": "then use 'Server Info' > 'Enable Video Support' to configure the server."
+      },
+      {
+        "file": "vtk_core.lua",
+        "text": "- The 'Lightroom Companion' plugin is installed but not licensed (Pro)."
+      },
+      {
+        "file": "vtk_core.lua",
+        "text": "  Without an active Pro licence, video upload cannot be authorized."
+      },
+      {
+        "file": "vtk_core.lua",
+        "text": "\nActivate a 'Lightroom Companion' Pro licence on your Piwigo server,"
+      },
+      {
+        "file": "vtk_core.lua",
+        "text": "- Server does NOT accept all file types (upload_form_all_types = false)"
+      },
+      {
+        "file": "vtk_core.lua",
+        "text": "- No video extensions configured on the server."
+      },
+      {
+        "file": "vtk_core.lua",
+        "text": "\nUse 'Server Info' > 'Enable Video Support' to fix this automatically."
+      },
+      {
+        "file": "vtk_core.lua",
+        "text": "- VideoJS plugin is NOT installed (videos won't play in gallery)"
+      },
+      {
+        "file": "vtk_core.lua",
+        "text": "- VideoJS plugin is installed but INACTIVE"
+      },
+      {
+        "file": "vtk_core.lua",
+        "text": "- Companion plugin responded but returned no configuration data."
+      },
+      {
+        "file": "vtk_core.lua",
+        "text": "Video upload is not authorized:\n\n"
+      },
+      {
+        "file": "vtk_core.lua",
+        "text": "\n\nNo photos to publish in this batch."
+      },
+      {
+        "file": "vtk_core.lua",
+        "text": "Video inclusion is disabled in this publish service settings.\n\nNo photos to publish in this batch."
+      },
+      {
+        "file": "vtk_core.lua",
+        "text": " video(s) skipped.\nPhotos will still be published."
+      },
+      {
+        "file": "vtk_core.lua",
+        "text": "Video inclusion is disabled.\n\n"
+      },
+      {
+        "file": "vtk_core.lua",
+        "text": " MB)"
+      },
+      {
+        "file": "vtk_core.lua",
+        "text": "No result from Video Toolkit for "
+      },
+      {
+        "file": "vtk_core.lua",
+        "text": "Unknown toolkit error"
+      },
+      {
+        "file": "vtk_ui.lua",
+        "text": "Small (480p)"
+      },
+      {
+        "file": "vtk_ui.lua",
+        "text": "Medium (720p)"
+      },
+      {
+        "file": "vtk_ui.lua",
+        "text": "Large (1080p)"
+      },
+      {
+        "file": "vtk_ui.lua",
+        "text": "XLarge (1440p)"
+      },
+      {
+        "file": "vtk_ui.lua",
+        "text": "XXL (2160p)"
+      },
+      {
+        "file": "vtk_ui.lua",
+        "text": "Origin (no transcode)"
+      },
+      {
+        "file": "vtk_ui.lua",
+        "text": "Encoding Settings"
+      },
+      {
+        "file": "vtk_ui.lua",
+        "text": "Status"
+      },
+      {
+        "file": "vtk_ui.lua",
+        "text": "Video files not included."
+      },
+      {
+        "file": "vtk_ui.lua",
+        "text": "Video Toolkit disabled - videos uploaded as-is."
+      },
+      {
+        "file": "vtk_ui.lua",
+        "text": "Use 'Check Tools' to verify installation."
+      },
+      {
+        "file": "vtk_ui.lua",
+        "text": "Advanced - Tool Paths"
+      },
+      {
+        "file": "vtk_ui.lua",
+        "text": "(auto-detect)"
+      },
+      {
+        "file": "vtk_ui.lua",
+        "text": "Download Python from python.org"
+      },
+      {
+        "file": "vtk_ui.lua",
+        "text": "Download FFmpeg from ffmpeg.org (includes ffprobe)"
+      },
+      {
+        "file": "vtk_ui.lua",
+        "text": "(auto-detect, optional)"
+      },
+      {
+        "file": "vtk_ui.lua",
+        "text": "Download ExifTool from exiftool.org"
+      },
+      {
+        "file": "vtk_ui.lua",
+        "text": "(built-in presets)"
+      }
+    ],
+    "ignore": [
+      {
+        "file": "PiwigoAPI.lua",
+        "text": "PublishedCollectionSet"
+      },
+      {
+        "file": "PiwigoAPI.lua",
+        "text": "PublishedCollection"
+      },
+      {
+        "file": "PiwigoAPI.lua",
+        "text": "[Photos in "
+      },
+      {
+        "file": "PiwigoAPI.lua",
+        "text": "file "
+      },
+      {
+        "file": "PiwigoAPI.lua",
+        "text": "piwigoPublish-lrc-plugin"
+      },
+      {
+        "file": "PiwigoAPI.lua",
+        "text": "Lightroom Companion"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "ConCheck"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "Connected"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "VideoJS"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "N/A"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "OS:"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "upload_max_filesize:"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "post_max_size:"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "memory_limit:"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "max_execution_time:"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "GD:"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "ImageMagick:"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "exec():"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "FFmpeg:"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "FFprobe:"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "ExifTool:"
+      },
+      {
+        "file": "PublishDialogSections.lua",
+        "text": "MediaInfo:"
+      },
+      {
+        "file": "PublishServiceProvider.lua",
+        "text": "JPEG"
+      },
+      {
+        "file": "PublishServiceProvider.lua",
+        "text": "PNG"
+      },
+      {
+        "file": "PublishServiceProvider.lua",
+        "text": "KwFullHierarchy"
+      },
+      {
+        "file": "PublishServiceProvider.lua",
+        "text": "KwSynonyms"
+      },
+      {
+        "file": "PublishServiceProvider.lua",
+        "text": "KwFilterExclude"
+      },
+      {
+        "file": "PublishServiceProvider.lua",
+        "text": "KwFilterInclude"
+      },
+      {
+        "file": "PublishTask.lua",
+        "text": "Long Edge"
+      },
+      {
+        "file": "PublishTask.lua",
+        "text": "All"
+      },
+      {
+        "file": "PublishTask.lua",
+        "text": "move album "
+      },
+      {
+        "file": "PublishTask.lua",
+        "text": "delete album "
+      },
+      {
+        "file": "PublishTaskImageProcessing.lua",
+        "text": "Long Edge"
+      },
+      {
+        "file": "PublishTaskImageProcessing.lua",
+        "text": "No rendered file available to save"
+      },
+      {
+        "file": "PublishTaskImageProcessing.lua",
+        "text": "%Y%m%d-%H%M%S"
+      },
+      {
+        "file": "PublishTaskImageProcessing.lua",
+        "text": "Failed to copy rendered file to Desktop debug folder"
+      },
+      {
+        "file": "PublishTaskImageProcessing.lua",
+        "text": "PiwigoPublish upload failure debug artifact"
+      },
+      {
+        "file": "PublishTaskImageProcessing.lua",
+        "text": "Generated: "
+      },
+      {
+        "file": "PublishTaskImageProcessing.lua",
+        "text": "%Y-%m-%d %H:%M:%S"
+      },
+      {
+        "file": "PublishTaskImageProcessing.lua",
+        "text": "Source photo: "
+      },
+      {
+        "file": "PublishTaskImageProcessing.lua",
+        "text": "Original render path: "
+      },
+      {
+        "file": "PublishTaskImageProcessing.lua",
+        "text": "Saved render path: "
+      },
+      {
+        "file": "PublishTaskImageProcessing.lua",
+        "text": "Debug info: "
+      },
+      {
+        "file": "PublishTaskImageProcessing.lua",
+        "text": "%Y-%m-%d"
+      },
+      {
+        "file": "PublishTaskImageProcessing.lua",
+        "text": "%H:%M:%S"
+      },
+      {
+        "file": "PublishTaskImageProcessing.lua",
+        "text": "YES"
+      },
+      {
+        "file": "PublishTaskImageProcessing.lua",
+        "text": " (id "
+      },
+      {
+        "file": "PWExtraOptions.lua",
+        "text": " (id "
+      },
+      {
+        "file": "PWExtraOptions.lua",
+        "text": "PWExtraOptionsContext"
+      },
+      {
+        "file": "PWImportService.lua",
+        "text": "%Y-%m-%d"
+      },
+      {
+        "file": "PWImportService.lua",
+        "text": "%H:%M:%S"
+      },
+      {
+        "file": "PWImportService.lua",
+        "text": "[Photos in "
+      },
+      {
+        "file": "PWImportService.lua",
+        "text": "PWImportServiceContext"
+      },
+      {
+        "file": "UpdateChecker.lua",
+        "text": "Gotcha26"
+      },
+      {
+        "file": "UpdateChecker.lua",
+        "text": "PiwigoPublish-lrc-plugin"
+      },
+      {
+        "file": "utils.lua",
+        "text": "Unable to open file: "
+      },
+      {
+        "file": "utils.lua",
+        "text": "*all"
+      },
+      {
+        "file": "utils.lua",
+        "text": "Unable to read file: "
+      },
+      {
+        "file": "utils.lua",
+        "text": "MD5 calculated successfully"
+      },
+      {
+        "file": "utils.lua",
+        "text": "%Y%m%d-%H%M%S"
+      },
+      {
+        "file": "utils.lua",
+        "text": "-- PiwigoPublish propertyTable debug dump\n"
+      },
+      {
+        "file": "utils.lua",
+        "text": "-- Generated: "
+      },
+      {
+        "file": "utils.lua",
+        "text": "%Y-%m-%d %H:%M:%S"
+      },
+      {
+        "file": "utils.lua",
+        "text": "-- Context: "
+      },
+      {
+        "file": "utils.lua",
+        "text": "collectionSettings = "
+      },
+      {
+        "file": "utils.lua",
+        "text": "propertyTable = "
+      },
+      {
+        "file": "utils.lua",
+        "text": "Invalid coordinate format"
+      },
+      {
+        "file": "utils.lua",
+        "text": "%Y-%m-%d %H:%M"
+      },
+      {
+        "file": "utils.lua",
+        "text": "where "
+      },
+      {
+        "file": "utils.lua",
+        "text": "which "
+      },
+      {
+        "file": "utils.lua",
+        "text": "USERNAME"
+      },
+      {
+        "file": "vtk_core.lua",
+        "text": "@echo off\r\n"
+      },
+      {
+        "file": "vtk_core.lua",
+        "text": "*all"
+      },
+      {
+        "file": "vtk_core.lua",
+        "text": "no output"
+      },
+      {
+        "file": "vtk_core.lua",
+        "text": "%Y-%m-%d"
+      },
+      {
+        "file": "vtk_core.lua",
+        "text": "%H:%M:%S"
+      },
+      {
+        "file": "vtk_ui.lua",
+        "text": "winget install --id Gyan.FFmpeg"
+      },
+      {
+        "file": "vtk_ui.lua",
+        "text": "brew install ffmpeg"
+      },
+      {
+        "file": "vtk_ui.lua",
+        "text": "FFmpeg"
+      },
+      {
+        "file": "vtk_ui.lua",
+        "text": "FFprobe"
+      },
+      {
+        "file": "vtk_ui.lua",
+        "text": "ExifTool"
+      },
+      {
+        "file": "utils.lua",
+        "text": "}} not recognised"
+      }
+    ]
+  },
+  "display_functions": {},
+  "ignore_functions": {}
+}

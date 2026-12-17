@@ -169,7 +169,7 @@ local function processSmartCollectionQueue(smartColls, publishService, propertyT
         utils.serialiseForLog(serviceState))
     -- add serviceState to collectionSettings to ensure it is passed to renderPhotos
     collectionSettings.serviceState = serviceState
-    catalog:withWriteAccessDo("Add serviceState to collection", function()
+    catalog:withWriteAccessDo(LOC "$$$/Piwigo/PWImportService/AddServicestateCollection=Add serviceState to collection", function()
         collection:setCollectionSettings(collectionSettings)
     end, { timeout = 120 })
 
@@ -198,7 +198,7 @@ local function processSmartCollectionQueue(smartColls, publishService, propertyT
                     local imageDets = rtnStatus.imageDets
                     local remoteUrl = imageDets.page_url or oldremoteUrl
                     --  apply the metadata to the published photo
-                    catalog:withWriteAccessDo("Add Piwigo details to image", function()
+                    catalog:withWriteAccessDo(LOC "$$$/Piwigo/PWImportService/AddPiwigoDetailsImage=Add Piwigo details to image", function()
                         thispubPhoto:setRemoteId(remoteId)
                         thispubPhoto:setRemoteUrl(remoteUrl)
                     end, { timeout = 120 })
@@ -215,14 +215,14 @@ local function processSmartCollectionQueue(smartColls, publishService, propertyT
                 end
                 stats.imagesCloned = stats.imagesCloned + 1
                 progressScope:setPortionComplete(stats.imagesCloned, stats.images)
-                progressScope:setCaption("Cloning Images... " ..
-                    stats.imagesCloned .. " of " .. stats.images .. " images")
+                progressScope:setCaption(LOC "$$$/Piwigo/PWImportService/CloningImages=Cloning Images" .. "..." ..
+                    stats.imagesCloned .. " of " .. stats.images .. " " .. LOC "$$$/Piwigo/PWImportService/Images=images")
             end
         end
 
         -- now remove serviceeState from collectionSettings
         collectionSettings.serviceState = nil
-        catalog:withWriteAccessDo("Add serviceState to collection", function()
+        catalog:withWriteAccessDo(LOC "$$$/Piwigo/PWImportService/AddServicestateCollection=Add serviceState to collection", function()
             collection:setCollectionSettings(collectionSettings)
         end, { timeout = 120 })
         releasePublishLock(serviceId)
@@ -275,7 +275,7 @@ local function populateCollections(stdColls, smartColls, publishService, propert
                             -- image and album exists on Piwigo so set metadata
                             local remoteUrl = imageDets.page_url
                             pubFlag = true
-                            catalog:withWriteAccessDo("Add Photo to collection", function()
+                            catalog:withWriteAccessDo(LOC "$$$/Piwigo/PWImportService/AddPhotoCollection=Add Photo to collection", function()
                                 collection:addPhotoByRemoteId(lrPhoto, remoteId, remoteUrl, pubFlag)
                             end, { timeout = 120 })
                             -- now set metadata
@@ -291,8 +291,8 @@ local function populateCollections(stdColls, smartColls, publishService, propert
                             PiwigoAPI.storeMetaData(catalog, lrPhoto, pluginData)
                             stats.imagesCloned = stats.imagesCloned + 1
                             progressScope:setPortionComplete(stats.imagesCloned, stats.images)
-                            progressScope:setCaption("Cloning Images... " ..
-                                stats.imagesCloned .. " of " .. stats.images .. " images")
+                            progressScope:setCaption(LOC "$$$/Piwigo/PWImportService/CloningImages=Cloning Images" .. "..." ..
+                                stats.imagesCloned .. " of " .. stats.images .. " " .. LOC "$$$/Piwigo/PWImportService/Images=images")
                         else
                             -- album / photo don't exist on Piwigo
                             -- add photo but don't set and piwigo details
@@ -312,13 +312,13 @@ local function populateCollections(stdColls, smartColls, publishService, propert
                 end
             end
             if #lrPhotosToAdd > 0 then
-                catalog:withWriteAccessDo("Add Photos to collection", function()
+                catalog:withWriteAccessDo(LOC "$$$/Piwigo/PWImportService/AddPhotosCollection=Add Photos to collection", function()
                     collection:addPhotos(lrPhotosToAdd)
                 end, { timeout = 120 })
                 stats.imagesCloned = stats.imagesCloned + #lrPhotosToAdd
                 progressScope:setPortionComplete(stats.imagesCloned, stats.images)
-                progressScope:setCaption("Cloning Images... " ..
-                    stats.imagesCloned .. " of " .. stats.images .. " images")
+                progressScope:setCaption(LOC "$$$/Piwigo/PWImportService/CloningImages=Cloning Images" .. "..." ..
+                    stats.imagesCloned .. " of " .. stats.images .. " " .. LOC "$$$/Piwigo/PWImportService/Images=images")
             end
         end
     end
@@ -379,7 +379,7 @@ local function createTree(nodes, parentSet, publishService, created, childrenInd
         local newCollorSet
 
         if node.kind == "set" then
-            catalog:withWriteAccessDo("Create PublishedCollectionSet ", function()
+            catalog:withWriteAccessDo(LOC "$$$/Piwigo/PiwigoAPI/CreatePublishedcollectionset=Create PublishedCollectionSet" .. " ", function()
                 newCollorSet = publishService:createPublishedCollectionSet(name, parentSet, true)
             end, { timeout = 120 })
             if newCollorSet == nil then
@@ -422,7 +422,7 @@ local function createTree(nodes, parentSet, publishService, created, childrenInd
                             collectionSettings.albumPrivate = true
                         end
                         albumUrl = propertyTable.host .. "/index.php?/category/" .. remoteAlbumId
-                        catalog:withWriteAccessDo("Add Piwigo details to collections", function()
+                        catalog:withWriteAccessDo(LOC "$$$/Piwigo/PublishTask/AddPiwigoDetailsCollections=Add Piwigo details to collections", function()
                             newCollorSet:setRemoteId(remoteAlbumId)
                             newCollorSet:setRemoteUrl(albumUrl)
                             newCollorSet:setCollectionSetSettings(collectionSettings)
@@ -432,9 +432,9 @@ local function createTree(nodes, parentSet, publishService, created, childrenInd
             end
             stats.collectionsCloned = stats.collectionsCloned + 1
             progressScope:setPortionComplete(stats.collectionsCloned, stats.collections)
-            progressScope:setCaption("Cloning Collections... " ..
+            progressScope:setCaption(LOC "$$$/Piwigo/PWImportService/CloningCollections=Cloning Collections" .. "..." ..
                 stats.collectionsCloned ..
-                " of " .. stats.collections + stats.collectionSets + stats.smartCollections .. " collections")
+                " of " .. stats.collections + stats.collectionSets + stats.smartCollections .. " " .. LOC "$$$/Piwigo/PWImportService/Collections=collections")
             -- recurse into children (if any)
             local children = childrenIndex[node.id]
             if children then
@@ -443,7 +443,7 @@ local function createTree(nodes, parentSet, publishService, created, childrenInd
             end
         elseif node.kind == "collection" then
             if isSmartColl then
-                catalog:withWriteAccessDo("Create PublishedCollection ", function()
+                catalog:withWriteAccessDo(LOC "$$$/Piwigo/PiwigoAPI/CreatePublishedcollection=Create PublishedCollection" .. " ", function()
                     newCollorSet = publishService:createPublishedSmartCollection(name, searchDesc, parentSet, true)
                 end, { timeout = 120 })
                 -- build table of smart collections for later processing
@@ -455,7 +455,7 @@ local function createTree(nodes, parentSet, publishService, created, childrenInd
                 end
             else
                 if newCollorSet == nil then
-                    catalog:withWriteAccessDo("Create PublishedCollection ", function()
+                    catalog:withWriteAccessDo(LOC "$$$/Piwigo/PiwigoAPI/CreatePublishedcollection=Create PublishedCollection" .. " ", function()
                         newCollorSet = publishService:createPublishedCollection(name, parentSet, true)
                     end, { timeout = 120 })
                 end
@@ -503,7 +503,7 @@ local function createTree(nodes, parentSet, publishService, created, childrenInd
                             collectionSettings.albumPrivate = true
                         end
                         albumUrl = propertyTable.host .. "/index.php?/category/" .. remoteAlbumId
-                        catalog:withWriteAccessDo("Add Piwigo details to collections", function()
+                        catalog:withWriteAccessDo(LOC "$$$/Piwigo/PublishTask/AddPiwigoDetailsCollections=Add Piwigo details to collections", function()
                             newCollorSet:setRemoteId(remoteAlbumId)
                             newCollorSet:setRemoteUrl(albumUrl)
                             newCollorSet:setCollectionSettings(collectionSettings)
@@ -513,9 +513,9 @@ local function createTree(nodes, parentSet, publishService, created, childrenInd
             end
             stats.collectionsCloned = stats.collectionsCloned + 1
             progressScope:setPortionComplete(stats.collectionsCloned, stats.collections)
-            progressScope:setCaption("Cloning Collections... " ..
+            progressScope:setCaption(LOC "$$$/Piwigo/PWImportService/CloningCollections=Cloning Collections" .. "..." ..
                 stats.collectionsCloned ..
-                " of " .. stats.collections + stats.collectionSets + stats.smartCollections .. " collections")
+                " of " .. stats.collections + stats.collectionSets + stats.smartCollections .. " " .. LOC "$$$/Piwigo/PWImportService/Collections=collections")
         end
     end
 end
@@ -713,9 +713,9 @@ local function importServicePrelim(propertyTable, thisService, impService)
     end
 
     -- display dialog to confirm details before proceeding
-    local text1 = "Cloning from " .. impService:getName() .. " (" .. impService:getPluginId() .. ")"
+    local text1 = LOC "$$$/Piwigo/PWImportService/CloningFrom=Cloning from" .. " " .. impService:getName() .. " (" .. impService:getPluginId() .. ")"
 
-    local textTo = thisService:getName() .. " Publish Service"
+    local textTo = thisService:getName() .. " " .. LOC "$$$/Piwigo/PWImportService/PublishService=Publish Service"
 
     local text2 = ""
     local text3 = ""
@@ -723,19 +723,19 @@ local function importServicePrelim(propertyTable, thisService, impService)
     local text5 = ""
     if pwDetails.isPiwigo then
         if pwDetails.isSameHost then
-            text2 = "The service being cloned is a Piwigo service connected to the same Piwigo host as this service."
+            text2 = LOC "$$$/Piwigo/PWImportService/ServiceCloned=The service being cloned is a Piwigo service connected to the same Piwigo host as this service."
             if not canClone then
                 text3 =
-                "** The service being cloned has smart collections with unpublished images - please fix before cloning **"
+                LOC "$$$/Piwigo/PWImportService/ServiceClonedSmart=** The service being cloned has smart collections with unpublished images - please fix before cloning **"
 
                 if stats.unpublishedSmartCollImages > 0 then
-                    text5 = "*** Unpublished Smart Collection Images : " .. stats.unpublishedSmartCollImages .. " ***"
+                    text5 = LOC "$$$/Piwigo/PWImportService/UnpublishedSmartCollectionImagesColon=*** Unpublished Smart Collection Images :" .. " " .. stats.unpublishedSmartCollImages .. " ***"
                 end
             else
-                text3 = "Collections/Sets will be cloned as will links to Piwigo albums and images if present"
+                text3 = LOC "$$$/Piwigo/PWImportService/CollectionsSetsCloned=Collections/Sets will be cloned as will links to Piwigo albums and images if present"
 
                 if stats.unpublishedCollImages > 0 then
-                    text4 = "*** Unpublished Collection Images : " .. stats.unpublishedCollImages .. " ***"
+                    text4 = LOC "$$$/Piwigo/PWImportService/UnpublishedCollectionImagesColon=*** Unpublished Collection Images :" .. " " .. stats.unpublishedCollImages .. " ***"
                 else
                     text4 = ""
                 end
@@ -743,12 +743,12 @@ local function importServicePrelim(propertyTable, thisService, impService)
             end
         else
             text2 =
-            "The service being cloned is a Piwigo service but connected to a different Piwigo host."
-            text3 = "Collections/Sets and images will be cloned but links to Piwigo will not"
+            LOC "$$$/Piwigo/PWImportService/ServiceCloned2=The service being cloned is a Piwigo service but connected to a different Piwigo host."
+            text3 = LOC "$$$/Piwigo/PWImportService/CollectionsSetsImages=Collections/Sets and images will be cloned but links to Piwigo will not"
         end
     else
-        text2 = "The service being cloned is not a Piwigo service."
-        text3 = "Collections/Sets and images will be cloned but no links to Piwigo albums or images will be made"
+        text2 = LOC "$$$/Piwigo/PWImportService/ServiceCloned3=The service being cloned is not a Piwigo service."
+        text3 = LOC "$$$/Piwigo/PWImportService/CollectionsSetsImages2=Collections/Sets and images will be cloned but no links to Piwigo albums or images will be made"
     end
     local f = LrView.osFactory()
     local c = f:column {
@@ -907,7 +907,7 @@ function PWIMportService.selectService(propertyTable)
     local childCollSets = thisService:getChildCollectionSets() or nil
     if not (utils.nilOrEmpty(childColls)) or not (utils.nilOrEmpty(childCollSets)) then
         --if thisService:getChildCollections() or thisService:getChildCollectionSets() then
-        LrDialogs.message("Error", LOC "$$$/Piwigo/PWImportService/CannotCloneIntoService=Cannot clone into this service as it already contains Published Collections or Sets.",
+        LrDialogs.message(LOC "$$$/Piwigo/PWExtraOptions/Error=Error", LOC "$$$/Piwigo/PWImportService/CannotCloneIntoService=Cannot clone into this service as it already contains Published Collections or Sets.",
             "info")
         return
     end
@@ -1014,7 +1014,7 @@ function PWIMportService.selectService(propertyTable)
             -- get service object for selected service
             local selService = serviceItems[serviceNo].value
             if not selService then
-                LrDialogs.message("Error", LOC "$$$/Piwigo/PWExtraOptions/CouldFindPublishService=Could not find publish service", "error")
+                LrDialogs.message(LOC "$$$/Piwigo/PWExtraOptions/Error=Error", LOC "$$$/Piwigo/PWExtraOptions/CouldFindPublishService=Could not find publish service", "error")
                 return
             end
             LrTasks.startAsyncTask(function()

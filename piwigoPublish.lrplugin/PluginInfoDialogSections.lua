@@ -110,7 +110,7 @@ function PluginInfoDialogSections.sectionsForTopOfDialog(f, propertyTable)
         {
             bind_to_object = propertyTable,
             title = LOC "$$$/Piwigo/PluginInfoDialogSections/PlugInfo=Plug-in Info",
-            synopsis = "Piwigo Publisher Plugin  •  Version " .. pluginVersion,
+            synopsis = LOC "$$$/Piwigo/PluginInfoDialogSections/PiwigoPublisherPluginVersion=Piwigo Publisher Plugin  •  Version" .. " " .. pluginVersion,
             fill = 1,
             spacing = f:control_spacing(),
 
