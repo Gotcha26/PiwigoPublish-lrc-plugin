@@ -647,11 +647,11 @@ function vtk_core.uploadVariants(vtkResults, propertyTable, collectionSettings,
     end
 
     if #vtkFailedVideos > 0 then
-        LrDialogs.message("Video Toolkit — Processing Errors",
-            #vtkFailedVideos .. " video(s) could not be processed by the Video Toolkit "
-            .. "and were skipped:\n\n"
+        -- #43: also reached without the toolkit (original files), so no wording blames it
+        LrDialogs.message("Video Publishing Errors",
+            #vtkFailedVideos .. " video(s) could not be published and were skipped:\n\n"
             .. table.concat(vtkFailedVideos, "\n\n")
-            .. "\n\nCheck the Video Toolkit log for details.",
+            .. "\n\nCheck the plugin log for details.",
             "warning")
     end
 end
