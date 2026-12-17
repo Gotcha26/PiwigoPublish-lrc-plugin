@@ -23,12 +23,19 @@ local DL_PYTHON   = "https://www.python.org/downloads/"
 local DL_FFMPEG   = "https://ffmpeg.org/download.html"
 local DL_EXIFTOOL = "https://exiftool.org/"
 
+-- One check at a time: two runs writing the same output file at once make the second
+-- fail on Windows (file locked) and report "ffprobe not found" next to a valid result (#43)
+local checkRunning = false
+-- Property tables already observed: Lightroom may build the video section more than once
+-- for the same service, and each build would add one more observer (#43)
+local observedTables = setmetatable({}, { __mode = "k" })
+
 -- *************************************************
 -- Runs the Video Toolkit check (Python, FFmpeg, FFprobe, ExifTool) and fills the
 -- detected paths. Used by the "Check Tools" button and when the toolkit is enabled (#43).
 -- *************************************************
-function vtk_ui.checkTools(propertyTable)
-	LrTasks.startAsyncTask(function()
+local function runToolCheck(propertyTable)
+	do
 		local python     = utils.resolveTool(propertyTable.vtkPythonPath, "python")
 		local plugin     = rawget(_G, "_PLUGIN")
 		local toolkitPath = utils.resolveToolkitPath(propertyTable.vtkToolkitPath, plugin.path)
@@ -93,16 +100,34 @@ function vtk_ui.checkTools(propertyTable)
 				.. LOC "$$$/Piwigo/vtk_ui/InstallFfmpegIncludesFfprobeColon=Install FFmpeg (includes ffprobe):\n" .. "  " .. installCmd .. "\n\n"
 				.. LOC "$$$/Piwigo/vtk_ui/SetFfprobePath=Or set the FFprobe path in Advanced settings.", "critical")
 		end
+	end
+end
+
+function vtk_ui.checkTools(propertyTable)
+	if checkRunning then
+		log:info("vtk_ui.checkTools - a check is already running, request ignored")
+		return
+	end
+	checkRunning = true
+	LrTasks.startAsyncTask(function()
+		local ok, err = LrTasks.pcall(runToolCheck, propertyTable)
+		checkRunning = false
+		if not ok then
+			log:warn("vtk_ui.checkTools - check failed: " .. tostring(err))
+		end
 	end)
 end
 
 function vtk_ui.videoDialog(f, propertyTable)
 	-- #43: enabling the toolkit checks the tools right away (not when it is disabled)
-	propertyTable:addObserver('vtkEnabled', function(_, _, enabled)
-		if enabled then
-			vtk_ui.checkTools(propertyTable)
-		end
-	end)
+	if not observedTables[propertyTable] then
+		observedTables[propertyTable] = true
+		propertyTable:addObserver('vtkEnabled', function(_, _, enabled)
+			if enabled then
+				vtk_ui.checkTools(propertyTable)
+			end
+		end)
+	end
 
 	local bind = LrView.bind
 	local share = LrView.share
