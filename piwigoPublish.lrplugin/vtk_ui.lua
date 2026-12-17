@@ -23,7 +23,87 @@ local DL_PYTHON   = "https://www.python.org/downloads/"
 local DL_FFMPEG   = "https://ffmpeg.org/download.html"
 local DL_EXIFTOOL = "https://exiftool.org/"
 
+-- *************************************************
+-- Runs the Video Toolkit check (Python, FFmpeg, FFprobe, ExifTool) and fills the
+-- detected paths. Used by the "Check Tools" button and when the toolkit is enabled (#43).
+-- *************************************************
+function vtk_ui.checkTools(propertyTable)
+	LrTasks.startAsyncTask(function()
+		local python     = utils.resolveTool(propertyTable.vtkPythonPath, "python")
+		local plugin     = rawget(_G, "_PLUGIN")
+		local toolkitPath = utils.resolveToolkitPath(propertyTable.vtkToolkitPath, plugin.path)
+		local isWindows  = (LrSystemInfo.osVersion():lower():find("win") ~= nil)
+		local installCmd = isWindows and "winget install --id Gyan.FFmpeg" or "brew install ffmpeg"
+
+		local tools = {
+			{ key = "vtkFFmpegPath",   name = "FFmpeg",   val = propertyTable.vtkFFmpegPath },
+			{ key = "vtkFFprobePath",  name = "FFprobe",  val = propertyTable.vtkFFprobePath },
+			{ key = "vtkExifToolPath", name = "ExifTool", val = propertyTable.vtkExifToolPath },
+		}
+		for _, t in ipairs(tools) do
+			if t.val and t.val ~= "" and not utils.fileExists(t.val) then
+				LrDialogs.message(LOC "$$$/Piwigo/vtk_ui/VideoToolkitInvalidPath=Video Toolkit - Invalid Path",
+					LOC "$$$/Piwigo/vtk_ui/ConfiguredPath=The configured path for" .. " " .. t.name .. " " .. LOC "$$$/Piwigo/vtk_ui/InvalidColon=is invalid:\n" .. t.val .. LOC "$$$/Piwigo/vtk_ui/FixPathAdvancedSettings=\n\nFix the path in Advanced settings, or clear the field to let the toolkit detect it automatically.", "critical")
+				return
+			end
+		end
+
+		if not utils.fileExists(python) then
+			LrDialogs.message(LOC "$$$/Piwigo/vtk_ui/VideoToolkitPythonFound=Video Toolkit - Python Not Found",
+				LOC "$$$/Piwigo/vtk_ui/PythonFoundAtColon=Python was not found at:\n" .. python .. LOC "$$$/Piwigo/vtk_ui/FixPathAdvancedSettings2=\n\nFix the path in Advanced settings, or clear the field for auto-detect.", "critical")
+			return
+		end
+		if not utils.fileExists(toolkitPath) then
+			LrDialogs.message(LOC "$$$/Piwigo/vtk_ui/VideoToolkitScriptFound=Video Toolkit - Script Not Found",
+				LOC "$$$/Piwigo/vtk_ui/VideoToolkitPyFoundColon=video_toolkit.py not found at:\n" .. toolkitPath .. LOC "$$$/Piwigo/vtk_ui/FixPathAdvancedSettings2=\n\nFix the path in Advanced settings, or clear the field for auto-detect.", "critical")
+			return
+		end
+
+		local outFile = LrPathUtils.child(LrPathUtils.getStandardFilePath("temp"), "vtk_check.json")
+		local innerCmd = '"' .. python .. '" "' .. toolkitPath .. '" --mode check > "' .. outFile .. '" 2>&1'
+		local cmd = isWindows and ('cmd /c "' .. innerCmd .. '"') or innerCmd
+		local result = LrTasks.execute(cmd)
+		local checkOutput = ""
+		local fh = io.open(outFile, "r")
+		if fh then checkOutput = fh:read("*a"); fh:close() end
+
+		if result == 0 then
+			local ok, parsed = pcall(JSON.decode, JSON, checkOutput)
+			if ok and parsed then
+				local function fillIfEmpty(key, val)
+					if val and val ~= "not found" and (not propertyTable[key] or propertyTable[key] == "") then
+						propertyTable[key] = val
+					end
+				end
+				fillIfEmpty("vtkFFmpegPath",  parsed.ffmpeg)
+				fillIfEmpty("vtkFFprobePath", parsed.ffprobe)
+				fillIfEmpty("vtkExifToolPath", parsed.exiftool)
+			end
+			if not (propertyTable.vtkPythonPath and propertyTable.vtkPythonPath ~= "") then
+				propertyTable.vtkPythonPath = python
+			end
+			if not (propertyTable.vtkToolkitPath and propertyTable.vtkToolkitPath ~= "") then
+				propertyTable.vtkToolkitPath = toolkitPath
+			end
+			LrDialogs.message(LOC "$$$/Piwigo/vtk_ui/VideoToolkitOk=Video Toolkit - OK",
+				LOC "$$$/Piwigo/vtk_ui/AllToolsVerifiedWorking=All tools verified and working.\n\nDetected paths have been filled in Advanced settings.", "info")
+		else
+			LrDialogs.message(LOC "$$$/Piwigo/vtk_ui/VideoToolkitFfprobeFound=Video Toolkit - FFprobe Not Found",
+				LOC "$$$/Piwigo/vtk_ui/PythonToolkitWorking=Python and the toolkit are working, but ffprobe was not found.\n\n"
+				.. LOC "$$$/Piwigo/vtk_ui/InstallFfmpegIncludesFfprobeColon=Install FFmpeg (includes ffprobe):\n" .. "  " .. installCmd .. "\n\n"
+				.. LOC "$$$/Piwigo/vtk_ui/SetFfprobePath=Or set the FFprobe path in Advanced settings.", "critical")
+		end
+	end)
+end
+
 function vtk_ui.videoDialog(f, propertyTable)
+	-- #43: enabling the toolkit checks the tools right away (not when it is disabled)
+	propertyTable:addObserver('vtkEnabled', function(_, _, enabled)
+		if enabled then
+			vtk_ui.checkTools(propertyTable)
+		end
+	end)
+
 	local bind = LrView.bind
 	local share = LrView.share
 
@@ -198,72 +278,7 @@ function vtk_ui.videoDialog(f, propertyTable)
 						enabled = bind "vtkEnabled",
 						tooltip = LOC "$$$/Piwigo/vtk_ui/RunVideoToolkitVerify=Run Video Toolkit to verify Python, FFmpeg and ExifTool installations.",
 						action = function(_)
-							LrTasks.startAsyncTask(function()
-								local python     = utils.resolveTool(propertyTable.vtkPythonPath, "python")
-								local plugin     = rawget(_G, "_PLUGIN")
-								local toolkitPath = utils.resolveToolkitPath(propertyTable.vtkToolkitPath, plugin.path)
-								local isWindows  = (LrSystemInfo.osVersion():lower():find("win") ~= nil)
-								local installCmd = isWindows and "winget install --id Gyan.FFmpeg" or "brew install ffmpeg"
-
-								local tools = {
-									{ key = "vtkFFmpegPath",   name = "FFmpeg",   val = propertyTable.vtkFFmpegPath },
-									{ key = "vtkFFprobePath",  name = "FFprobe",  val = propertyTable.vtkFFprobePath },
-									{ key = "vtkExifToolPath", name = "ExifTool", val = propertyTable.vtkExifToolPath },
-								}
-								for _, t in ipairs(tools) do
-									if t.val and t.val ~= "" and not utils.fileExists(t.val) then
-										LrDialogs.message(LOC "$$$/Piwigo/vtk_ui/VideoToolkitInvalidPath=Video Toolkit - Invalid Path",
-											LOC "$$$/Piwigo/vtk_ui/ConfiguredPath=The configured path for" .. " " .. t.name .. " " .. LOC "$$$/Piwigo/vtk_ui/InvalidColon=is invalid:\n" .. t.val .. LOC "$$$/Piwigo/vtk_ui/FixPathAdvancedSettings=\n\nFix the path in Advanced settings, or clear the field to let the toolkit detect it automatically.", "critical")
-										return
-									end
-								end
-
-								if not utils.fileExists(python) then
-									LrDialogs.message(LOC "$$$/Piwigo/vtk_ui/VideoToolkitPythonFound=Video Toolkit - Python Not Found",
-										LOC "$$$/Piwigo/vtk_ui/PythonFoundAtColon=Python was not found at:\n" .. python .. LOC "$$$/Piwigo/vtk_ui/FixPathAdvancedSettings2=\n\nFix the path in Advanced settings, or clear the field for auto-detect.", "critical")
-									return
-								end
-								if not utils.fileExists(toolkitPath) then
-									LrDialogs.message(LOC "$$$/Piwigo/vtk_ui/VideoToolkitScriptFound=Video Toolkit - Script Not Found",
-										LOC "$$$/Piwigo/vtk_ui/VideoToolkitPyFoundColon=video_toolkit.py not found at:\n" .. toolkitPath .. LOC "$$$/Piwigo/vtk_ui/FixPathAdvancedSettings2=\n\nFix the path in Advanced settings, or clear the field for auto-detect.", "critical")
-									return
-								end
-
-								local outFile = LrPathUtils.child(LrPathUtils.getStandardFilePath("temp"), "vtk_check.json")
-								local innerCmd = '"' .. python .. '" "' .. toolkitPath .. '" --mode check > "' .. outFile .. '" 2>&1'
-								local cmd = isWindows and ('cmd /c "' .. innerCmd .. '"') or innerCmd
-								local result = LrTasks.execute(cmd)
-								local checkOutput = ""
-								local fh = io.open(outFile, "r")
-								if fh then checkOutput = fh:read("*a"); fh:close() end
-
-								if result == 0 then
-									local ok, parsed = pcall(JSON.decode, JSON, checkOutput)
-									if ok and parsed then
-										local function fillIfEmpty(key, val)
-											if val and val ~= "not found" and (not propertyTable[key] or propertyTable[key] == "") then
-												propertyTable[key] = val
-											end
-										end
-										fillIfEmpty("vtkFFmpegPath",  parsed.ffmpeg)
-										fillIfEmpty("vtkFFprobePath", parsed.ffprobe)
-										fillIfEmpty("vtkExifToolPath", parsed.exiftool)
-									end
-									if not (propertyTable.vtkPythonPath and propertyTable.vtkPythonPath ~= "") then
-										propertyTable.vtkPythonPath = python
-									end
-									if not (propertyTable.vtkToolkitPath and propertyTable.vtkToolkitPath ~= "") then
-										propertyTable.vtkToolkitPath = toolkitPath
-									end
-									LrDialogs.message(LOC "$$$/Piwigo/vtk_ui/VideoToolkitOk=Video Toolkit - OK",
-										LOC "$$$/Piwigo/vtk_ui/AllToolsVerifiedWorking=All tools verified and working.\n\nDetected paths have been filled in Advanced settings.", "info")
-								else
-									LrDialogs.message(LOC "$$$/Piwigo/vtk_ui/VideoToolkitFfprobeFound=Video Toolkit - FFprobe Not Found",
-										LOC "$$$/Piwigo/vtk_ui/PythonToolkitWorking=Python and the toolkit are working, but ffprobe was not found.\n\n"
-										.. LOC "$$$/Piwigo/vtk_ui/InstallFfmpegIncludesFfprobeColon=Install FFmpeg (includes ffprobe):\n" .. "  " .. installCmd .. "\n\n"
-										.. LOC "$$$/Piwigo/vtk_ui/SetFfprobePath=Or set the FFprobe path in Advanced settings.", "critical")
-								end
-							end)
+							vtk_ui.checkTools(propertyTable)
 						end,
 					},
 				},
