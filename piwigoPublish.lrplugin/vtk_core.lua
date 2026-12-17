@@ -647,11 +647,11 @@ function vtk_core.uploadVariants(vtkResults, propertyTable, collectionSettings,
     end
 
     if #vtkFailedVideos > 0 then
-        LrDialogs.message(LOC "$$$/Piwigo/vtk_core/VideoToolkitProcessingErrors=Video Toolkit — Processing Errors",
-            #vtkFailedVideos .. " " .. LOC "$$$/Piwigo/vtk_core/VideoSCouldProcessed=video(s) could not be processed by the Video Toolkit" .. " "
-            .. LOC "$$$/Piwigo/vtk_core/SkippedColon=and were skipped:\n\n"
+        -- #43: also reached without the toolkit (original files), so no wording blames it
+        LrDialogs.message(LOC "$$$/Piwigo/vtk_core/VideoPublishingErrors=Video Publishing Errors",
+            #vtkFailedVideos .. " " .. LOC "$$$/Piwigo/vtk_core/VideosNotPublishedSkipped=video(s) could not be published and were skipped:\n\n"
             .. table.concat(vtkFailedVideos, "\n\n")
-            .. LOC "$$$/Piwigo/vtk_core/CheckVideoToolkitLog=\n\nCheck the Video Toolkit log for details.",
+            .. LOC "$$$/Piwigo/vtk_core/CheckPluginLogDetails=\n\nCheck the plugin log for details.",
             "warning")
     end
 end
