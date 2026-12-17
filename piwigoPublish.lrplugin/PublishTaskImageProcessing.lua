@@ -198,6 +198,8 @@ local function createCustomRender(rendition, filePath, overrideSettings)
             filePath = customPath
             log:info("Custom render successful, proceeding with upload using custom rendered file at path: " .. filePath)
         else
+            log:warn("PublishTaskImageProcessing.runCustomRenderForCollection - custom render failed: "
+                .. tostring(customPath))
             rendition:uploadFailed(customPath)
         end
     end
@@ -878,6 +880,10 @@ function PublishTaskImageProcessing.processRenderedPhotos(functionContext, expor
                 LrFileUtils.delete(filePath)
             end -- end if not existingPwImageId
         else
+            -- Lightroom refused to render: keep its reason in the log, not only in the failure dialog
+            log:warn("PublishTaskImageProcessing.processRenderedPhotos - render failed for "
+                .. tostring(lrPhoto:getFormattedMetadata("fileName"))
+                .. (isVideo and " (video)" or "") .. ": " .. tostring(pathOrMessage))
             rendition:uploadFailed(pathOrMessage or "Render failed")
         end
     end
@@ -949,6 +955,7 @@ function PublishTaskImageProcessing.processCloneSync(functionContext, exportCont
 
         local success, pathOrMessage = rendition:waitForRender()
         if not success then
+            log:warn("PublishTaskImageProcessing.processCloneSync - render failed: " .. tostring(pathOrMessage))
             rendition:renditionIsDone(false, pathOrMessage)
             return
         end
