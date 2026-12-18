@@ -609,12 +609,10 @@ function PublishTask.renamePublishedCollection(publishSettings, info)
     local newName = info.name
     local collection = info.publishedCollection
     local oldName = collection:getName()
-    local collectionSettings = nil
-    if collection:type() == "LrPublishedCollectionSet" then
-        collectionSettings = collection:getCollectionSetInfoSummary()
-    else
-        collectionSettings = collection:getCollectionInfoSummary()
-    end
+    local summary = (collection:type() == "LrPublishedCollectionSet")
+        and collection:getCollectionSetInfoSummary()
+        or collection:getCollectionInfoSummary()
+    local collectionSettings = summary.collectionSettings or {}
     local metaData = {}
     metaData.name = newName
     metaData.remoteId = remoteId
@@ -625,6 +623,8 @@ function PublishTask.renamePublishedCollection(publishSettings, info)
     else
         metaData.status = "public"
     end
+    -- un renommage ne doit changer que le nom de l'album (issue upstream #84)
+    metaData.renameOnly = true
     local serviceId = publishService.localIdentifier
     if string.sub(oldName, 1, 1) == "[" and string.sub(oldName, -1) == "]" then
         callStatus.statusMsg = LOC "$$$/Piwigo/PublishTask/CannotReNameSpecial=Cannot re-name a special collection"

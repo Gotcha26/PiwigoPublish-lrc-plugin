@@ -2045,6 +2045,8 @@ function PiwigoAPI.pwCategoriesSetinfo(propertyTable, info, metaData)
     local description = metaData.description or ""
     local status = metaData.status or "public"
     local imageOrder = metaData.imageOrder or ""
+    -- renameOnly : ne modifier que le nom (description, statut et ordre intacts côté Piwigo)
+    local renameOnly = metaData.renameOnly or false
 
     local params = { {
         name = "method",
@@ -2062,25 +2064,27 @@ function PiwigoAPI.pwCategoriesSetinfo(propertyTable, info, metaData)
             value = name
         })
     end
-    if propertyTable.syncAlbumDescriptions then
-        table.insert(params, {
-            name = "comment",
-            value = description
-        })
-    end
-    table.insert(params, {
-        name = "status",
-        value = status
-    })
-
-    if imageOrder ~= "" then
-        if PiwigoAPI.hasPiwigoPublishServerPlugin(propertyTable) then
+    if not renameOnly then
+        if propertyTable.syncAlbumDescriptions then
             table.insert(params, {
-                name = "image_order",
-                value = imageOrder
+                name = "comment",
+                value = description
             })
-        else
-            log:info("PiwigoAPI.pwCategoriesSetinfo - image_order requested but server plugin not available")
+        end
+        table.insert(params, {
+            name = "status",
+            value = status
+        })
+
+        if imageOrder ~= "" then
+            if PiwigoAPI.hasPiwigoPublishServerPlugin(propertyTable) then
+                table.insert(params, {
+                    name = "image_order",
+                    value = imageOrder
+                })
+            else
+                log:info("PiwigoAPI.pwCategoriesSetinfo - image_order requested but server plugin not available")
+            end
         end
     end
 
