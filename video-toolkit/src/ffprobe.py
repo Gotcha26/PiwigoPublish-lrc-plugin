@@ -35,6 +35,12 @@ class VideoInfo:
     color_transfer: str = ""    # e.g. "smpte2084" (PQ), "arib-std-b67" (HLG)
     color_primaries: str = ""   # e.g. "bt2020"
     color_space: str = ""       # e.g. "bt2020nc"
+    # width / height sont les dimensions d'AFFICHAGE (rotation et SAR appliqués), celles des
+    # images que ffmpeg décode et des variantes qu'il produit. Taille codée du flux et rotation
+    # d'affichage gardées à titre d'information (#45).
+    coded_width: int = 0
+    coded_height: int = 0
+    rotation: int = 0           # degrés, 0 / 90 / 180 / 270
 
     @property
     def is_hdr(self) -> bool:
@@ -176,11 +182,20 @@ def _parse_probe_data(path: str, data: dict) -> VideoInfo:
     if not video_stream:
         raise ProbeError(f"Aucun flux vidéo trouvé dans '{path}'")
 
-    # Dimensions
-    width = int(video_stream.get("width", 0))
-    height = int(video_stream.get("height", 0))
-    if width == 0 or height == 0:
+    # Dimensions : codées dans le flux, puis d'affichage (#45). Une vidéo de téléphone filmée à
+    # la verticale est un flux paysage avec une rotation d'affichage ; ffmpeg l'applique en
+    # décodant, la variante produite est donc en portrait.
+    coded_width = int(video_stream.get("width", 0))
+    coded_height = int(video_stream.get("height", 0))
+    if coded_width == 0 or coded_height == 0:
         raise ProbeError(f"Résolution invalide (0x0) pour '{path}'")
+    width, height = coded_width, coded_height
+    sar = _parse_ratio(video_stream.get("sample_aspect_ratio", ""))
+    if sar and sar != 1.0:
+        width = int(round(width * sar))
+    rotation = _stream_rotation(video_stream)
+    if rotation in (90, 270):
+        width, height = height, width
 
     # Durée : préférer format > stream
     duration = float(fmt.get("duration") or video_stream.get("duration") or 0)
@@ -232,7 +247,36 @@ def _parse_probe_data(path: str, data: dict) -> VideoInfo:
         color_transfer=color_transfer,
         color_primaries=color_primaries,
         color_space=color_space,
+        coded_width=coded_width,
+        coded_height=coded_height,
+        rotation=rotation,
     )
+
+
+def _stream_rotation(stream: dict) -> int:
+    """Rotation d'affichage du flux, ramenée à 0 / 90 / 180 / 270 : matrice d'affichage
+    (side_data_list, ffmpeg récent) ou ancien tag `rotate`."""
+    raw = None
+    for side in stream.get("side_data_list") or []:
+        if "rotation" in side:
+            raw = side.get("rotation")
+            break
+    if raw is None:
+        raw = (stream.get("tags") or {}).get("rotate")
+    try:
+        return int(round(float(raw))) % 360 if raw is not None else 0
+    except (TypeError, ValueError):
+        return 0
+
+
+def _parse_ratio(ratio_str: str) -> float:
+    """Parse '64:45' → 1.4222… ; 0.0 si absent, nul ou illisible ('0:1', 'N/A')."""
+    try:
+        num, den = str(ratio_str).split(":")
+        num, den = int(num), int(den)
+        return num / den if num > 0 and den > 0 else 0.0
+    except (ValueError, ZeroDivisionError):
+        return 0.0
 
 
 def _parse_fps(fps_str: str) -> float:
