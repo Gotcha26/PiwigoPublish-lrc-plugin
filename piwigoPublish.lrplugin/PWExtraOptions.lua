@@ -791,23 +791,25 @@ local function syncCurrentAlbumSortNow(service)
         return false
     end
 
-    local serverPluginAvailable = PiwigoAPI.hasPiwigoPublishServerPlugin(publishSettings, false)
-    if not serverPluginAvailable then
-        LrDialogs.message(
-            "Piwigo server plugin unavailable",
-            "The server method pwg.categories.setSortOrder is unavailable.\n" ..
-            "Set album sort order manually in Piwigo (Album -> Edit -> Sort order: Manual).",
-            "warning"
-        )
+    if not PiwigoAPI.login(publishSettings) then
+        LrDialogs.message("Sync Current Album Sort Now",
+            "Cannot connect to Piwigo at " .. tostring(publishSettings.host), "warning")
+        return false
     end
 
-    if serverPluginAvailable then
-        local orderStatus = PiwigoAPI.pwCategoriesSetSortOrder(publishSettings, categoryId, "rank ASC")
-        if not orderStatus.status then
-            LrDialogs.message("Unable to set album sort mode on Piwigo", orderStatus.statusMsg or "Unknown error",
-                "warning")
-            return false
-        end
+    local orderStatus = PiwigoAPI.setAlbumRankOrder(publishSettings, categoryId)
+    if not orderStatus.available then
+        LrDialogs.message(
+            "Album sort mode not set on Piwigo",
+            "Setting it needs an up-to-date Lightroom Companion plugin (Free edition is enough) " ..
+            "installed and active on your Piwigo server.\n" ..
+            "Without it, set album sort order manually in Piwigo (Album -> Edit -> Sort order: Manual).",
+            "warning"
+        )
+    elseif not orderStatus.status then
+        LrDialogs.message("Unable to set album sort mode on Piwigo", orderStatus.statusMsg or "Unknown error",
+            "warning")
+        return false
     end
     log:info("PWExtraOptions.syncCurrentAlbumSortNow - syncing sort order for category " ..
         tostring(categoryId) .. ", " .. #imageIdSequence .. " photos")

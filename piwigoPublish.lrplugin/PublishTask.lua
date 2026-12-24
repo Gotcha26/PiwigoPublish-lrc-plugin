@@ -105,13 +105,11 @@ function PublishTask.imposeSortOrderOnPublishedCollection(publishSettings, info,
         if categoryId then
             log:info("PublishTask.imposeSortOrderOnPublishedCollection - syncing sort order for category " ..
                 tostring(categoryId) .. ", " .. #finalSequence .. " photos")
-            -- If the companion server plugin is available, force album sorting to use rank first.
-            if PiwigoAPI.hasPiwigoPublishServerPlugin(publishSettings, false) then
-                local orderStatus = PiwigoAPI.pwCategoriesSetSortOrder(publishSettings, categoryId, "rank ASC")
-                if not orderStatus.status then
-                    log:info("PublishTask.imposeSortOrderOnPublishedCollection - unable to set image_order: " ..
-                        (orderStatus.statusMsg or "unknown error"))
-                end
+            -- If a server plugin can do it, make the album sort by rank first. A failure never blocks the ranks.
+            local orderStatus = PiwigoAPI.setAlbumRankOrder(publishSettings, categoryId)
+            if not orderStatus.status then
+                log:info("PublishTask.imposeSortOrderOnPublishedCollection - unable to set image_order: " ..
+                    (orderStatus.statusMsg or "unknown error"))
             end
 
             local callStatus = PiwigoAPI.pwImagesSetRank(publishSettings, categoryId, finalSequence)

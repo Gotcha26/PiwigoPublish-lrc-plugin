@@ -48,7 +48,11 @@ Publishing photos needs nothing extra on the server. Some features do:
 | --- | --- |
 | Video publishing | [***Lightroom Companion***](https://fr.piwigo.org/ext/index.php?eid=1088) with a **Pro** licence |
 | Server file renamed after a format change | ***Lightroom Companion*** (the Free edition is enough) |
-| Custom sort order synchronisation | The ***PiwigoPublish*** server plugin from the original project |
+| Custom sort order synchronisation | An up-to-date ***Lightroom Companion*** (the Free edition is enough), or the ***PiwigoPublish*** server plugin from the original project |
+
+### Synchronising the photo order
+
+Changing only the order of the photos does not make Lightroom send anything to Piwigo. After reordering, mark at least one photo of the collection to republish, then publish: the order of the whole album is sent.
 
 ### Publishing videos
 
