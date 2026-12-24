@@ -18,6 +18,12 @@ import = function(name)
 end
 local warnings = {}
 log = { info = function() end, warn = function(_, msg) warnings[#warnings + 1] = tostring(msg) end }
+-- LOC stub: English default text after "=", with ^1..^9 replaced by the arguments
+LOC = function(s, ...)
+    local args = { ... }
+    local text = s:match("^%$%$%$/[^=]*=(.*)$") or s
+    return (text:gsub("%^(%d)", function(n) return tostring(args[tonumber(n)]) end))
+end
 JSON = dofile("piwigoPublish.lrplugin/JSON.lua")
 utils = dofile("piwigoPublish.lrplugin/utils.lua")
 prefs = {}

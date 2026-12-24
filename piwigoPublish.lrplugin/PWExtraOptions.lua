@@ -116,7 +116,7 @@ local function setAlbumCoverFromSelection(service)
     }
     local postResponse = PiwigoAPI.httpPostMultiPart(publishSettings, params)
     if not postResponse.status then
-        LrDialogs.message(LOC "$$$/Piwigo/PiwigoAPI/UnableSetCoverPhoto=Unable to set cover photo" .. " -" .. postResponse.statusMsg)
+        LrDialogs.message(LOC "$$$/Piwigo/PiwigoAPI/UnableSetCoverPhoto=Unable to set cover photo" .. " - " .. postResponse.statusMsg)
         return false
     end
 
@@ -202,7 +202,7 @@ local function sendMetadataForSelection(service)
 
         local callStatus = PiwigoAPI.updateMetadata(publishSettings, lrPhoto, metaData)
         if not callStatus.status then
-            LrDialogs.message(LOC "$$$/Piwigo/PublishTaskImageProcessing/UnableSetMetadataUploaded=Unable to set metadata for uploaded photo" .. " -" .. callStatus.statusMsg)
+            LrDialogs.message(LOC "$$$/Piwigo/PublishTaskImageProcessing/UnableSetMetadataUploaded=Unable to set metadata for uploaded photo" .. " - " .. callStatus.statusMsg)
         end
     end
 
@@ -469,7 +469,7 @@ local function resyncAlbumWithPiwigo(service)
     end
 
     if #extraKnown == 0 and #extraUnknown == 0 and #missing == 0 then
-        LrDialogs.message(LOC "$$$/Piwigo/PWExtraOptions/ResyncAlbum=Resync Album" .. " -" .. collName, LOC "$$$/Piwigo/PWExtraOptions/AlbumCollectionSync=Album and collection are in sync.\n\n" .. header, "info")
+        LrDialogs.message(LOC "$$$/Piwigo/PWExtraOptions/ResyncAlbum=Resync Album" .. " - " .. collName, LOC "$$$/Piwigo/PWExtraOptions/AlbumCollectionSync=Album and collection are in sync.\n\n" .. header, "info")
         return true
     end
 
@@ -492,7 +492,7 @@ local function resyncAlbumWithPiwigo(service)
     end
 
     if #reports > 0 then
-        LrDialogs.message(LOC "$$$/Piwigo/PWExtraOptions/ResyncAlbum=Resync Album" .. " -" .. collName, table.concat(reports, "\n\n"), allOk and "info" or "warning")
+        LrDialogs.message(LOC "$$$/Piwigo/PWExtraOptions/ResyncAlbum=Resync Album" .. " - " .. collName, table.concat(reports, "\n\n"), allOk and "info" or "warning")
     end
     return allOk
 end
@@ -529,7 +529,7 @@ removeExtraPhotos = function(publishSettings, catalog, service, useCollection, c
         actionVerb, otherVerb = otherVerb, nil
     end
 
-    local choice = LrDialogs.confirm(LOC "$$$/Piwigo/PWExtraOptions/ResyncAlbum=Resync Album" .. " -" .. collName, table.concat(summary, "\n"), actionVerb,
+    local choice = LrDialogs.confirm(LOC "$$$/Piwigo/PWExtraOptions/ResyncAlbum=Resync Album" .. " - " .. collName, table.concat(summary, "\n"), actionVerb,
         LOC "$$$/Piwigo/PWExtraOptions/Skip=Skip", otherVerb)
     if choice == "cancel" then
         return true, nil
@@ -661,7 +661,7 @@ fixMissingPhotos = function(publishSettings, catalog, service, collName, catId, 
     end
     for _, n in ipairs(notes) do table.insert(summary, "\n" .. n) end
 
-    local choice = LrDialogs.confirm(LOC "$$$/Piwigo/PWExtraOptions/ResyncAlbum=Resync Album" .. " -" .. collName .. " " .. LOC "$$$/Piwigo/PWExtraOptions/MissingPhotos=- missing photos",
+    local choice = LrDialogs.confirm(LOC "$$$/Piwigo/PWExtraOptions/ResyncAlbum=Resync Album" .. " - " .. collName .. " " .. LOC "$$$/Piwigo/PWExtraOptions/MissingPhotos=- missing photos",
         table.concat(summary, "\n"), LOC "$$$/Piwigo/PWExtraOptions/Fix=Fix" .. " " .. (#toReattach + #toRepublish) .. " " .. LOC "$$$/Piwigo/PWExtraOptions/PhotoS=photo(s)", LOC "$$$/Piwigo/PWExtraOptions/Skip=Skip")
     if choice ~= "ok" then
         return true, nil
@@ -886,7 +886,7 @@ local function checkImageFormats(service)
 
     local listStatus = PiwigoAPI.listFormatMismatches(publishSettings, ids)
     if not listStatus.status then
-        LrDialogs.message(title, LOC "$$$/Piwigo/PWExtraOptions/CannotReadImageFormats=Cannot read image formats from Piwigo" .. " -" .. tostring(listStatus.statusMsg), "warning")
+        LrDialogs.message(title, LOC "$$$/Piwigo/PWExtraOptions/CannotReadImageFormats=Cannot read image formats from Piwigo" .. " - " .. tostring(listStatus.statusMsg), "warning")
         return false
     end
     local mismatches = listStatus.images

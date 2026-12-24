@@ -833,7 +833,7 @@ function PublishTaskImageProcessing.processRenderedPhotos(functionContext, expor
                         return PiwigoAPI.updateMetadata(propertyTable, lrPhoto, metaData)
                     end)
                     if not callStatus.status then
-                        LrDialogs.message(LOC "$$$/Piwigo/PublishTaskImageProcessing/UnableSetMetadataUploaded=Unable to set metadata for uploaded photo" .. " -" .. callStatus.statusMsg)
+                        LrDialogs.message(LOC "$$$/Piwigo/PublishTaskImageProcessing/UnableSetMetadataUploaded=Unable to set metadata for uploaded photo" .. " - " .. callStatus.statusMsg)
                     end
                 else
                     local sourcePhotoName = lrPhoto:getFormattedMetadata("fileName")

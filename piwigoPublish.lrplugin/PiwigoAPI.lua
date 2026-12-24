@@ -133,7 +133,7 @@ local function describeNetworkError(httpHeaders)
         return nil
     end
     local err = httpHeaders and httpHeaders.error or {}
-    return LOC "$$$/Piwigo/PiwigoAPI/ServerUnreachable=Server unreachable" .. " -" .. tostring(err.errorCode or err.nativeCode or LOC "$$$/Piwigo/PiwigoAPI/NoResponse=no response") ..
+    return LOC "$$$/Piwigo/PiwigoAPI/ServerUnreachable=Server unreachable" .. " - " .. tostring(err.errorCode or err.nativeCode or LOC "$$$/Piwigo/PiwigoAPI/NoResponse=no response") ..
         (err.name and (", " .. tostring(err.name)) or "")
 end
 
@@ -423,7 +423,7 @@ local function pwGetSessionStatus(propertyTable)
     -- #50: this reply tells whether the server prints PHP output around its JSON
     reportServerNoise(propertyTable.host, getResponse)
     if getResponse.errorMessage or (not getResponse.response) then
-        LrDialogs.message(LOC "$$$/Piwigo/PiwigoAPI/CannotGetUserStatus=Cannot get user status from Piwigo" .. " -" .. (getResponse.errorMessage or LOC "$$$/Piwigo/PiwigoAPI/UnknownError=Unknown error"))
+        LrDialogs.message(LOC "$$$/Piwigo/PiwigoAPI/CannotGetUserStatus=Cannot get user status from Piwigo" .. " - " .. (getResponse.errorMessage or LOC "$$$/Piwigo/PiwigoAPI/UnknownError=Unknown error"))
         return false
     end
     if getResponse.status == "ok" then
@@ -1696,7 +1696,7 @@ function PiwigoAPI.getInfos(propertyTable)
         log:info("PiwigoAPI.getInfos - Params\n" .. utils.serialiseForLog(Params))
         log:info("PiwigoAPI.getInfos - headers\n" .. utils.serialiseForLog(headers))
         log:info("PiwigoAPI.getInfos - getResponse\n" .. utils.serialiseForLog(getResponse))
-        LrDialogs.message(LOC "$$$/Piwigo/PiwigoAPI/PiwigoapiGetinfosCannotGet=PiwigoAPI.getInfos - Cannot get host information from Piwigo" .. " -" ..
+        LrDialogs.message(LOC "$$$/Piwigo/PiwigoAPI/PiwigoapiGetinfosCannotGet=PiwigoAPI.getInfos - Cannot get host information from Piwigo" .. " - " ..
             (getResponse.errorMessage or LOC "$$$/Piwigo/PiwigoAPI/UnknownError=Unknown error"))
         return false
     end
@@ -1719,7 +1719,7 @@ function PiwigoAPI.getInfos(propertyTable)
         log:info("PiwigoAPI.getInfos - Params\n" .. utils.serialiseForLog(Params))
         log:info("PiwigoAPI.getInfos - headers\n" .. utils.serialiseForLog(headers))
         log:info("PiwigoAPI.getInfos - getResponse\n" .. utils.serialiseForLog(getResponse))
-        rtnStatus.message = LOC "$$$/Piwigo/PiwigoAPI/CannotGetHostInformation=Cannot get host information from Piwigo" .. " -" ..
+        rtnStatus.message = LOC "$$$/Piwigo/PiwigoAPI/CannotGetHostInformation=Cannot get host information from Piwigo" .. " - " ..
             ((getResponse.status .. " - " .. (getResponse.errorMessage or LOC "$$$/Piwigo/PiwigoAPI/UnknownError=Unknown error")) or LOC "$$$/Piwigo/PiwigoAPI/UnknownError=Unknown error")
     end
 
@@ -1845,7 +1845,7 @@ function PiwigoAPI.importAlbums(propertyTable)
     end
     LrFunctionContext.callWithContext("importAlbumStructure", function(context)
         local progressScope = LrDialogs.showModalProgressDialog({
-            title = LOC "$$$/Piwigo/PiwigoAPI/ImportAlbums=Import albums" .. " -" .. statusData.numAlbums .. " " .. LOC "$$$/Piwigo/PiwigoAPI/Process2=to process",
+            title = LOC "$$$/Piwigo/PiwigoAPI/ImportAlbums=Import albums" .. " - " .. statusData.numAlbums .. " " .. LOC "$$$/Piwigo/PiwigoAPI/Process2=to process",
             caption = LOC "$$$/Piwigo/PiwigoAPI/Starting=Starting" .. "...",
             width = 300,
             cannotCancel = false,
@@ -3074,7 +3074,7 @@ function PiwigoAPI.updateGallery(propertyTable, exportFilename, metaData)
             if getResponse.errorMessage or (not getResponse.response) then
                 log:info("PiwigoAPI.updateGallery - params \n" .. utils.serialiseForLog(params))
                 log:info("PiwigoAPI.updateGallery - getResponse\n" .. utils.serialiseForLog(getResponse))
-                callStatus.statusMsg = LOC "$$$/Piwigo/PiwigoAPI/CannotFinaliseUpload=Cannot finalise upload" .. " -" .. metaData.fileName .. " " .. LOC "$$$/Piwigo/PiwigoAPI/Piwigo3=to Piwigo" .. " -" ..
+                callStatus.statusMsg = LOC "$$$/Piwigo/PiwigoAPI/CannotFinaliseUpload=Cannot finalise upload" .. " - " .. metaData.fileName .. " " .. LOC "$$$/Piwigo/PiwigoAPI/Piwigo3=to Piwigo" .. " - " ..
                     (getResponse.errorMessage or LOC "$$$/Piwigo/PiwigoAPI/UnknownError=Unknown error")
                 LrDialogs.message(callStatus.statusMsg)
                 return callStatus
@@ -3113,7 +3113,7 @@ function PiwigoAPI.updateGallery(propertyTable, exportFilename, metaData)
                     end
                 else
                     log:info("PiwigoAPI.updateGallery - params \n" .. utils.serialiseForLog(params))
-                    callStatus.statusMsg = LOC "$$$/Piwigo/PiwigoAPI/CannotFinaliseUpload=Cannot finalise upload" .. " -" .. metaData.fileName .. " " .. LOC "$$$/Piwigo/PiwigoAPI/Piwigo3=to Piwigo" .. " -" ..
+                    callStatus.statusMsg = LOC "$$$/Piwigo/PiwigoAPI/CannotFinaliseUpload=Cannot finalise upload" .. " - " .. metaData.fileName .. " " .. LOC "$$$/Piwigo/PiwigoAPI/Piwigo3=to Piwigo" .. " - " ..
                         (getResponse.errorMessage or LOC "$$$/Piwigo/PiwigoAPI/UnknownError=Unknown error")
                     LrDialogs.message(callStatus.statusMsg)
                     return callStatus
@@ -3138,8 +3138,8 @@ function PiwigoAPI.updateGallery(propertyTable, exportFilename, metaData)
         if netErr then
             statusDes = netErr .. " (" .. tostring(propertyTable.host) .. ")"
         end
-        LrDialogs.message(LOC "$$$/Piwigo/PiwigoAPI/CannotUpload=Cannot upload" .. " -" .. metaData.fileName .. " " .. LOC "$$$/Piwigo/PiwigoAPI/Piwigo3=to Piwigo" .. " -" .. status, statusDes)
-        callStatus.statusMsg = LOC "$$$/Piwigo/PiwigoAPI/CannotUpload=Cannot upload" .. " -" .. metaData.fileName .. " " .. LOC "$$$/Piwigo/PiwigoAPI/Piwigo3=to Piwigo" .. " -" .. status .. ", " .. statusDes
+        LrDialogs.message(LOC "$$$/Piwigo/PiwigoAPI/CannotUpload=Cannot upload" .. " - " .. metaData.fileName .. " " .. LOC "$$$/Piwigo/PiwigoAPI/Piwigo3=to Piwigo" .. " - " .. status, statusDes)
+        callStatus.statusMsg = LOC "$$$/Piwigo/PiwigoAPI/CannotUpload=Cannot upload" .. " - " .. metaData.fileName .. " " .. LOC "$$$/Piwigo/PiwigoAPI/Piwigo3=to Piwigo" .. " - " .. status .. ", " .. statusDes
     end
     return callStatus
 end
@@ -3274,7 +3274,7 @@ function PiwigoAPI.updateMetadata(propertyTable, lrPhoto, metaData)
     -- now update Piwigo
     local postResponse = PiwigoAPI.httpPostMultiPart(propertyTable, params)
     if not postResponse.status then
-        callStatus.statusMsg = LOC "$$$/Piwigo/PiwigoAPI/UnableSetMetadata=Unable to set metadata" .. " -" .. postResponse.statusMsg
+        callStatus.statusMsg = LOC "$$$/Piwigo/PiwigoAPI/UnableSetMetadata=Unable to set metadata" .. " - " .. postResponse.statusMsg
         return callStatus
     end
     callStatus.status = true
@@ -3410,7 +3410,7 @@ function PiwigoAPI.pwImagesSetRank(publishSettings, categoryId, imageIdSequence)
         callStatus.status = true
         log:info("PiwigoAPI.pwImagesSetRank - success for category " .. tostring(categoryId))
     else
-        callStatus.statusMsg = LOC "$$$/Piwigo/PiwigoAPI/PiwigoapiPwimagessetrank=PiwigoAPI.pwImagesSetRank" .. " -" .. (postResponse.statusMsg or LOC "$$$/Piwigo/PiwigoAPI/UnknownError2=unknown error")
+        callStatus.statusMsg = LOC "$$$/Piwigo/PiwigoAPI/PiwigoapiPwimagessetrank=PiwigoAPI.pwImagesSetRank" .. " - " .. (postResponse.statusMsg or LOC "$$$/Piwigo/PiwigoAPI/UnknownError2=unknown error")
         log:info(callStatus.statusMsg)
     end
 
@@ -3553,7 +3553,7 @@ function PiwigoAPI.addComment(publishSettings, metaData)
 
     local postResponse = PiwigoAPI.httpPostMultiPart(publishSettings, params)
     if not postResponse.status then
-        LrDialogs.message(LOC "$$$/Piwigo/PiwigoAPI/UnableAddComment=Unable to add comment" .. " -" .. postResponse.statusMsg)
+        LrDialogs.message(LOC "$$$/Piwigo/PiwigoAPI/UnableAddComment=Unable to add comment" .. " - " .. postResponse.statusMsg)
         return false
     end
     LrDialogs.message(LOC "$$$/Piwigo/PiwigoAPI/CommentAddedPiwigo=Comment added to Piwigo" .. postResponse.statusMsg)
@@ -3750,7 +3750,7 @@ function PiwigoAPI.setAlbumCover(publishService)
     local postResponse = PiwigoAPI.httpPostMultiPart(publishSettings, params)
 
     if not postResponse.status then
-        LrDialogs.message(LOC "$$$/Piwigo/PiwigoAPI/UnableSetCoverPhoto=Unable to set cover photo" .. " -" .. postResponse.statusMsg)
+        LrDialogs.message(LOC "$$$/Piwigo/PiwigoAPI/UnableSetCoverPhoto=Unable to set cover photo" .. " - " .. postResponse.statusMsg)
         return false
     end
 
@@ -4407,7 +4407,7 @@ function PiwigoAPI.listFormatMismatches(propertyTable, imageIds)
             end
         else
             callStatus.status = false
-            callStatus.statusMsg = LOC "$$$/Piwigo/PiwigoAPI/Listformatmismatches=listFormatMismatches" .. " -" .. (getResponse.errorMessage or LOC "$$$/Piwigo/PiwigoAPI/UnknownError2=unknown error")
+            callStatus.statusMsg = LOC "$$$/Piwigo/PiwigoAPI/Listformatmismatches=listFormatMismatches" .. " - " .. (getResponse.errorMessage or LOC "$$$/Piwigo/PiwigoAPI/UnknownError2=unknown error")
             log:info("PiwigoAPI." .. callStatus.statusMsg)
             return callStatus
         end
