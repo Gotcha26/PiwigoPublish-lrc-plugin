@@ -7,7 +7,15 @@
 ]]
 
 -- Lightroom / plugin globals stubs
-import = function() return {} end
+-- import 'LrPrefs'.prefsForPlugin() gives the live plug-in prefs: `livePrefs` when a test sets it,
+-- the global `prefs` otherwise
+livePrefs = nil
+import = function(name)
+    if name == "LrPrefs" then
+        return { prefsForPlugin = function() return livePrefs or prefs end }
+    end
+    return {}
+end
 local warnings = {}
 log = { info = function() end, warn = function(_, msg) warnings[#warnings + 1] = tostring(msg) end }
 JSON = dofile("piwigoPublish.lrplugin/JSON.lua")
@@ -300,6 +308,18 @@ end
 notify(HOST_A, HTML_WARNING)
 LrDialogs.message = realMessage
 check("prefs: marked before the dialog", markedWhenShown, true)
+
+-- the mark goes to the live plug-in prefs, read at each call as PWConnectionManager and
+-- PWStatusManager do (#16), not to the global captured when the plug-in started
+prefs = {}
+livePrefs = {}
+dialogs = {}
+notify(HOST_A, HTML_WARNING)
+check("prefs: mark written to the live prefs",
+    type(livePrefs.serverNoiseShown) == "table" and next(livePrefs.serverNoiseShown) ~= nil, true)
+check("prefs: start-up global left alone", prefs.serverNoiseShown, nil)
+check("prefs: live prefs, one notice", notices(), 1)
+livePrefs = nil
 
 -- *************************************************
 -- wiring: replies go through the real call sites with a stubbed LrHttp

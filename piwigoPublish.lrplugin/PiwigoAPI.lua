@@ -176,6 +176,9 @@ function PiwigoAPI.notifyServerNoise(host, noiseText)
     if type(noiseText) == "string" then
         text = utils.stripHtml((noiseText:sub(1, 4000):gsub("\239\187\191", ""))) or ""
     end
+    -- the live plug-in prefs, read at each call as PWConnectionManager and PWStatusManager do (#16):
+    -- callbacks can run in separate Lua environments, the global captured at start-up is not shared
+    local prefs = import 'LrPrefs'.prefsForPlugin()
     local shown = prefs.serverNoiseShown
     local alreadyShown = type(shown) == "table" and shown[key] ~= nil
     if (text ~= "") == alreadyShown then
