@@ -218,6 +218,10 @@ end
 local function updateExistingAlbum(publishSettings, info, metaData, thisCat)
     local collectionSettings = info.collectionSettings
     local piwigoPrivate = (thisCat.status == "private")
+    -- a toggle is consumed by this save, whatever the decision: the read-back below realigns the
+    -- recorded shown value, so a later save does not take it for a fresh toggle
+    local toggled = collectionSettings.albumPrivateShown ~= nil and
+        (collectionSettings.albumPrivate == true) ~= (collectionSettings.albumPrivateShown == true)
     local decision = PiwigoAPI.decideAlbumStatus(collectionSettings.albumPrivate,
         collectionSettings.albumPrivateShown, thisCat.status)
     log:info("PublishTask.updateExistingAlbum - album " .. tostring(metaData.remoteId) .. ": private wanted=" ..
@@ -241,7 +245,7 @@ local function updateExistingAlbum(publishSettings, info, metaData, thisCat)
         collectionSettings.albumPrivate = piwigoPrivate
         collectionSettings.albumPrivateShown = piwigoPrivate
     end
-    if decision ~= "none" then
+    if decision ~= "none" or toggled then
         syncVisibilityQuietly(publishSettings, info.publishService, metaData.remoteId,
             { collection = info.publishedCollection, settings = collectionSettings })
     end

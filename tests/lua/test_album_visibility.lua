@@ -132,6 +132,18 @@ p = plan(tree, {
 })
 check("plan: cascade up to parents", planText(p), "1=public 2=public")
 
+-- the value recorded when the dialog was opened (albumPrivateShown) must follow Piwigo too,
+-- or a later save would take the leftover difference for a fresh toggle
+p = plan({ { id = 1, status = "private" } },
+    { { remoteId = 1, albumPrivate = true, albumPrivateShown = false } })
+check("plan: stale shown value is rewritten", planText(p), "1=private")
+p = plan({ { id = 1, status = "private" } },
+    { { remoteId = 1, albumPrivate = true, albumPrivateShown = true } })
+check("plan: shown value already right", #p, 0)
+p = plan({ { id = 1, status = "public" } },
+    { { remoteId = 1, albumPrivate = false, albumPrivateShown = nil } })
+check("plan: shown value never recorded is left alone", #p, 0)
+
 check("plan: empty inputs", #plan({}, {}), 0)
 check("plan: nil inputs", #plan(nil, nil), 0)
 
@@ -566,6 +578,8 @@ local function scenario(storeFirst)
     c("5 setInfo still called", #piwigo.setInfoRequests, requestsBefore + 1)
     c("5 no status sent", lastSetInfo().status, nil)
     c("5 Rome private in Lightroom", w.rome.settings.albumPrivate, true)
+    -- the toggle is consumed: a later save without a dialog must not see it as a fresh toggle
+    c("5 Rome: shown value follows", w.rome.settings.albumPrivateShown, true)
     c("5 no dialog", #lr.messages, 0)
 
     -- 6. a new album asked public, created under a private album: Piwigo creates it private

@@ -2255,9 +2255,11 @@ end
 -- *************************************************
 -- Which local "Album is Private" settings no longer match Piwigo (pure).
 --   allCats     : flat list from pwg.categories.getAdminList (items with id, status)
---   localAlbums : array of { remoteId = <string or number>, albumPrivate = <boolean or nil> }
+--   localAlbums : array of { remoteId = <string or number>, albumPrivate = <boolean or nil>,
+--                 albumPrivateShown = <boolean or nil> }
 -- Returns an array of { index = <i in localAlbums>, albumPrivate = <boolean, Piwigo's value> } for
--- the entries whose album is in allCats and whose local value differs (nil counts as public).
+-- the entries whose album is in allCats and whose local value differs (nil counts as public), or
+-- whose recorded shown value differs (nil = never recorded, left alone).
 -- Entries whose album is not in allCats are left alone.
 function PiwigoAPI.planVisibilitySync(allCats, localAlbums)
     local privateById = {} -- album id (string) -> true / false
@@ -2272,8 +2274,14 @@ function PiwigoAPI.planVisibilitySync(allCats, localAlbums)
         if album.remoteId ~= nil then
             piwigoPrivate = privateById[tostring(album.remoteId)]
         end
-        if piwigoPrivate ~= nil and (album.albumPrivate == true) ~= piwigoPrivate then
-            plan[#plan + 1] = { index = i, albumPrivate = piwigoPrivate }
+        if piwigoPrivate ~= nil then
+            local valueStale = (album.albumPrivate == true) ~= piwigoPrivate
+            -- the value recorded when the dialog was opened follows Piwigo too: a leftover
+            -- difference would pass for a fresh toggle at the next save
+            local shownStale = album.albumPrivateShown ~= nil and (album.albumPrivateShown == true) ~= piwigoPrivate
+            if valueStale or shownStale then
+                plan[#plan + 1] = { index = i, albumPrivate = piwigoPrivate }
+            end
         end
     end
     return plan
@@ -2347,7 +2355,11 @@ function PiwigoAPI.syncAlbumVisibility(propertyTable, publishService, albumId, l
                 name = coll:getName(),
                 remoteId = remoteId,
             }
-            localAlbums[#localAlbums + 1] = { remoteId = remoteId, albumPrivate = settings.albumPrivate }
+            localAlbums[#localAlbums + 1] = {
+                remoteId = remoteId,
+                albumPrivate = settings.albumPrivate,
+                albumPrivateShown = settings.albumPrivateShown,
+            }
         end
     end
     local function visit(container)
