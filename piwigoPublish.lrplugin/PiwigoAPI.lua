@@ -29,16 +29,99 @@ local PiwigoAPI = {}
 -- *************************************************
 
 -- *************************************************
--- Strip PHP warnings/notices that Piwigo servers sometimes prepend to JSON responses.
--- Finds the first '{' or '[' and returns the substring from there.
-local function stripPhpWarnings(body)
-    if not body then return body end
-    local j = body:find("[{%[]")
-    if j and j > 1 then
-        log:warn("PiwigoAPI - stripped " .. (j-1) .. " bytes of PHP output before JSON")
-        return body:sub(j)
+-- #50: a server that displays PHP warnings (display_errors on, deprecations raised by a Piwigo
+-- plugin or theme under a newer PHP) prints them before or after the JSON of its ws.php replies.
+local SALVAGE_MAX_STARTS = 10 -- candidate starts tried in a noisy body (bounds the work on a pathological one)
+local NOISE_LOG_MAX = 300     -- bytes of discarded text written to the log
+local NOISE_NOTICE_MAX = 500  -- bytes of discarded text shown in the notice
+local REPLY_EXCERPT_MAX = 200 -- bytes of an undecodable reply quoted in an error message
+
+-- *************************************************
+-- First `max` bytes of text, never leaving a multi-byte UTF-8 character cut in half.
+local function excerpt(text, max)
+    if #text <= max then
+        return text
     end
-    return body
+    local cut = text:sub(1, max):gsub("[\192-\255][\128-\191]*$", "")
+    return cut .. "..."
+end
+
+-- *************************************************
+-- Decode `text`, which starts with a JSON value, ignoring whatever follows that value.
+-- Returns the decoded table and the position in `text` of the trailing text (nil when there is none).
+-- Uses its own JSON.lua instance, so the shared `JSON` object keeps rejecting trailing text.
+local lenientJson
+local function decodeLeadingJson(text)
+    if not lenientJson then
+        lenientJson = JSON:new()
+        lenientJson.onTrailingGarbage = function(self, _, location, parsedValue)
+            self.trailingAt = location
+            return parsedValue
+        end
+    end
+    lenientJson.trailingAt = nil
+    local ok, value = pcall(lenientJson.decode, lenientJson, text)
+    if ok and type(value) == "table" then
+        return value, lenientJson.trailingAt
+    end
+    return nil
+end
+
+-- *************************************************
+-- Decode a ws.php reply even when PHP output surrounds the JSON. Never raises.
+-- Returns the decoded table, plus the discarded text when there was some.
+-- Returns nil when body is not a string, is empty, or holds nothing decodable.
+function PiwigoAPI.decodeJsonTolerant(body)
+    if type(body) ~= "string" or body == "" then
+        return nil
+    end
+    -- usual case: a clean reply
+    local ok, decoded = pcall(JSON.decode, JSON, body)
+    if ok and type(decoded) == "table" then
+        return decoded
+    end
+    -- look for the reply inside the PHP output. ws.php?format=json always answers with an object
+    -- holding "stat": that key is required here, so that neither a JSON-looking fragment of a
+    -- warning nor an inner object of a reply cut short is taken for the reply.
+    local searchFrom = 1
+    for _ = 1, SALVAGE_MAX_STARTS do
+        local startAt = body:find('{"', searchFrom, true)
+        if not startAt then
+            break
+        end
+        local candidate, trailingAt = decodeLeadingJson(body:sub(startAt))
+        if candidate and candidate.stat ~= nil then
+            local noise = body:sub(1, startAt - 1)
+            if trailingAt then
+                local after = body:sub(startAt + trailingAt - 1)
+                noise = (noise ~= "" and (noise .. "\n") or "") .. after
+            end
+            log:warn("PiwigoAPI.decodeJsonTolerant - ignored " .. #noise ..
+                " bytes of non-JSON output around the reply: " .. excerpt(utils.redactString(noise), NOISE_LOG_MAX))
+            return candidate, noise
+        end
+        searchFrom = startAt + 1
+    end
+    return nil
+end
+
+-- *************************************************
+-- Text for the user/log about a reply that decodeJsonTolerant could not decode.
+-- The beginning of what the server printed is quoted after SERVER_OUTPUT_MARK: that part is not
+-- Piwigo speaking, PiwigoAPI.isSessionRejected leaves it out (it searches lowercased text: keep
+-- the mark in lower case).
+local SERVER_OUTPUT_MARK = " - server output: "
+local function describeUndecodableReply(body)
+    if type(body) ~= "string" or body:match("^%s*$") then
+        return "Empty reply from the server"
+    end
+    local text = excerpt(utils.redactString(utils.stripHtml(body:sub(1, 2000))), REPLY_EXCERPT_MAX)
+    local what = "The server reply is not JSON"
+    if body:match("^%s*<") then
+        what = "The server returned HTML/PHP output instead of JSON " ..
+            "(check that the display of PHP errors is turned off on the host)"
+    end
+    return what .. (text ~= "" and (SERVER_OUTPUT_MARK .. text) or "")
 end
 
 -- *************************************************
@@ -52,6 +135,99 @@ local function describeNetworkError(httpHeaders)
     local err = httpHeaders and httpHeaders.error or {}
     return LOC "$$$/Piwigo/PiwigoAPI/ServerUnreachable=Server unreachable" .. " -" .. tostring(err.errorCode or err.nativeCode or LOC "$$$/Piwigo/PiwigoAPI/NoResponse=no response") ..
         (err.name and (", " .. tostring(err.name)) or "")
+end
+
+-- *************************************************
+-- Failure text of a call whose reply is not a Piwigo "ok": Piwigo's own message when the reply
+-- was decoded (`decoded` is the result of decodeJsonTolerant), else what is known about the
+-- transport or about the undecodable body.
+local function replyFailureMessage(decoded, httpResponse, httpHeaders)
+    if decoded and decoded.message then
+        return decoded.message
+    end
+    local netErr = describeNetworkError(httpHeaders)
+    if netErr then
+        return netErr
+    end
+    if decoded then
+        return "" -- a Piwigo reply without a message: nothing more is known
+    end
+    local status = tonumber(httpHeaders.status)
+    local text = describeUndecodableReply(httpResponse)
+    if status < 200 or status > 299 then
+        text = "HTTP error " .. tostring(status) .. " - " .. text
+    end
+    return text
+end
+
+-- *************************************************
+-- #50: tell the user, once per server, that it prints PHP output around its API replies.
+-- `noiseText` is the text discarded by decodeJsonTolerant (nil when the reply was clean).
+-- The state lives in prefs.serverNoiseShown, a table keyed by host: a host is marked when the
+-- notice is shown and unmarked as soon as a reply is clean again, so a later regression is reported.
+-- Returns true when the notice is shown.
+function PiwigoAPI.notifyServerNoise(host, noiseText)
+    if utils.nilOrEmpty(host) then
+        return false
+    end
+    local key = string.lower(tostring(host))
+    -- readable part of the noise: no UTF-8 BOM, no HTML tags. Nothing left counts as no noise.
+    local text = ""
+    if type(noiseText) == "string" then
+        text = utils.stripHtml((noiseText:sub(1, 4000):gsub("\239\187\191", ""))) or ""
+    end
+    -- the live plug-in prefs, read at each call as PWConnectionManager and PWStatusManager do (#16):
+    -- callbacks can run in separate Lua environments, the global captured at start-up is not shared
+    local prefs = import 'LrPrefs'.prefsForPlugin()
+    local shown = prefs.serverNoiseShown
+    local alreadyShown = type(shown) == "table" and shown[key] ~= nil
+    if (text ~= "") == alreadyShown then
+        return false -- nothing new: still noisy and already told, or still clean
+    end
+
+    -- LrPrefs only persists the assignment of a top-level key: copy, change the copy, assign it back
+    local updated = {}
+    if type(shown) == "table" then
+        for k, v in pairs(shown) do
+            updated[k] = v
+        end
+    end
+    if text == "" then
+        updated[key] = nil
+        prefs.serverNoiseShown = updated
+        log:info("PiwigoAPI.notifyServerNoise - " .. key .. " no longer prints PHP output into its replies")
+        return false
+    end
+    updated[key] = true
+    prefs.serverNoiseShown = updated -- marked before the dialog: whatever happens next, no second notice
+    log:warn("PiwigoAPI.notifyServerNoise - " .. key .. " prints PHP output into its replies, user notified")
+
+    local info = "Server: " .. tostring(host) .. "\n\n" ..
+        "Connecting and publishing still work: the plugin ignores this extra text.\n\n" ..
+        "The problem is on the server side (a Piwigo plugin, a theme, or the PHP version in use) and is " ..
+        "worth fixing there, for instance by updating the faulty extension or by turning off the display " ..
+        "of PHP errors.\n\n" ..
+        "Beginning of the text received:\n" .. excerpt(utils.redactString(text), NOISE_NOTICE_MAX) .. "\n\n" ..
+        "This notice will not be shown again for this server, unless the warnings stop and come back."
+    -- in its own task: the connection being checked (and the login lock held meanwhile, #16) must
+    -- not wait for the user to close the dialog
+    LrTasks.startAsyncTask(function()
+        LrDialogs.message("The Piwigo server prints warnings into its API replies", info, "info")
+    end)
+    return true
+end
+
+-- *************************************************
+-- #50: run the notice above on a reply of pwg.session.getStatus (`getResponse` comes from httpGet).
+-- Protected: an informative notice must never break a connection.
+local function reportServerNoise(host, getResponse)
+    if type(getResponse.response) ~= "table" then
+        return -- nothing decoded: nothing is known about what the server prints
+    end
+    local ok, err = pcall(PiwigoAPI.notifyServerNoise, host, getResponse.noise)
+    if not ok then
+        log:warn("PiwigoAPI.notifyServerNoise - failed: " .. tostring(err))
+    end
 end
 
 -- *************************************************
@@ -90,27 +266,28 @@ local function httpGet(url, params, headers)
         getResponse.status = "error"
         getResponse.errorMessage = string.format(LOC "$$$/Piwigo/PiwigoAPI/HttpErrorS=HTTP error %s", tostring(statusCode))
         -- Piwigo mirrors its API error code in the HTTP status: keep its message when the body is JSON
-        local okDecode, errBody = pcall(JSON.decode, JSON, stripPhpWarnings(body))
-        if okDecode and type(errBody) == "table" and errBody.message then
+        local errBody = PiwigoAPI.decodeJsonTolerant(body)
+        if errBody and errBody.message then
             getResponse.errorMessage = getResponse.errorMessage .. " - " .. tostring(errBody.message)
         end
         getResponse.response = nil
         return getResponse
     end
 
-    -- Try decoding JSON
-    body = stripPhpWarnings(body)
-    local decoded = JSON:decode(body)
+    -- Decode the JSON, ignoring PHP output printed around it (#50)
+    local decoded, noise = PiwigoAPI.decodeJsonTolerant(body)
     if not decoded then
         log:info("PWAPI.httpGet - calling " .. utils.redactString(getUrl))
         log:info("PWAPI.httpGet - headers are " .. utils.serialiseForLog(headers))
         log:info("PWAPI.httpGet - httpHeaders\n" .. utils.serialiseForLog(hdrs))
         log:info("PWAPI.httpGet - httpResponse\n" .. utils.serialiseForLog(body))
         getResponse.status = "error"
-        getResponse.errorMessage = LOC "$$$/Piwigo/PiwigoAPI/FailedParseJsonColon=Failed to parse JSON:" .. " " .. utils.serialiseForLog(body)
+        getResponse.errorMessage = describeUndecodableReply(body)
         getResponse.response = nil
         return getResponse
     end
+    -- text discarded around the JSON, nil when the reply was clean (see PiwigoAPI.notifyServerNoise)
+    getResponse.noise = noise
 
     -- Piwigo API uses its own status
     if decoded.stat == "fail" or decoded.status == "fail" then
@@ -119,7 +296,7 @@ local function httpGet(url, params, headers)
         log:info("PWAPI.httpGet - httpHeaders\n" .. utils.serialiseForLog(hdrs))
         log:info("PWAPI.httpGet - httpResponse\n" .. utils.serialiseForLog(body))
         getResponse.status = "error"
-        getResponse.errorMessage = decoded.err .. " - " .. decoded.message
+        getResponse.errorMessage = tostring(decoded.err) .. " - " .. tostring(decoded.message)
         getResponse.response = decoded
         return getResponse
     end
@@ -150,7 +327,7 @@ local function httpPost(propertyTable, params, headers)
     if (httpHeaders.status == 201) or (httpHeaders.status == 200) then
         -- successful connection to Piwigo
         -- Now check login result
-        local rtnBody = JSON:decode(stripPhpWarnings(httpResponse))
+        local rtnBody = PiwigoAPI.decodeJsonTolerant(httpResponse)
         if rtnBody and rtnBody.stat == "ok" then
             -- login ok - store session cookies
             local cookies = {}
@@ -174,7 +351,7 @@ local function httpPost(propertyTable, params, headers)
             propertyTable.cookieHeader = table.concat(propertyTable.cookies, "; ")
             propertyTable.Connected = true
         else
-            LrDialogs.message(LOC "$$$/Piwigo/PiwigoAPI/CannotLogPiwigo=Cannot log in to Piwigo" .. " -", (rtnBody and (tostring(rtnBody.err) .. ", " .. tostring(rtnBody.message)) or LOC "$$$/Piwigo/PiwigoAPI/UnknownError=Unknown error"))
+            LrDialogs.message(LOC "$$$/Piwigo/PiwigoAPI/CannotLogPiwigo=Cannot log in to Piwigo" .. " -", (rtnBody and (tostring(rtnBody.err) .. ", " .. tostring(rtnBody.message)) or describeUndecodableReply(httpResponse)))
             return false
         end
     else
@@ -243,6 +420,8 @@ local function pwGetSessionStatus(propertyTable)
         }
     end
     local getResponse = httpGet(propertyTable.pwurl, Params, headers)
+    -- #50: this reply tells whether the server prints PHP output around its JSON
+    reportServerNoise(propertyTable.host, getResponse)
     if getResponse.errorMessage or (not getResponse.response) then
         LrDialogs.message(LOC "$$$/Piwigo/PiwigoAPI/CannotGetUserStatus=Cannot get user status from Piwigo" .. " -" .. (getResponse.errorMessage or LOC "$$$/Piwigo/PiwigoAPI/UnknownError=Unknown error"))
         return false
@@ -592,9 +771,10 @@ local function vps_fixRemoteIdMismatchesAndUpdateDets(catalog, propertyTable, pu
 end
 
 -- *************************************************
-local function vps_createMissingPiwigoAlbumsFromIssues(catalog, propertyTable, publishService, lrIndexByPath,
+local function vps_createMissingPiwigoAlbumsFromIssues(context, catalog, propertyTable, publishService, lrIndexByPath,
                                                        lrIndexById, pwIndexByPath, issues)
     -- create Piwigo albums identified in issues.missingRemote
+    -- context: the caller's LrFunctionContext, which owns the progress scope (removed if an error is raised)
 
     local missing = issues.missingRemote
     -- Sort paths top-down so parents are created before children
@@ -1080,8 +1260,11 @@ function PiwigoAPI.validatePiwigoStructure(propertyTable)
     local issues = validatePublishAgainstPiwigo(lrIndexByPath, pwIndexByPath)
 
     -- now process any issues
-    local numCreated, numFailed = vps_createMissingPiwigoAlbumsFromIssues(catalog, propertyTable, publishService,
-        lrIndexByPath, lrIndexById, pwIndexByPath, issues)
+    local numCreated, numFailed
+    LrFunctionContext.callWithContext("createMissingPiwigoAlbums", function(context)
+        numCreated, numFailed = vps_createMissingPiwigoAlbumsFromIssues(context, catalog, propertyTable,
+            publishService, lrIndexByPath, lrIndexById, pwIndexByPath, issues)
+    end)
     local numFixed = vps_fixRemoteIdMismatchesAndUpdateDets(catalog, propertyTable, publishService, lrIndexByPath,
         lrIndexById, pwIndexByPath, issues)
     local numSpecial = vps_fixSpecialCollections(catalog, propertyTable, publishService, lrIndexByPath, lrIndexById,
@@ -1319,6 +1502,8 @@ function PiwigoAPI.pwSessionCheck(propertyTable, cookieHeader)
     local pwurl = propertyTable.host .. "/ws.php?format=json"
     local getResponse = httpGet(pwurl, { { name = "method", value = "pwg.session.getStatus" } },
         { ["Cookie"] = cookieHeader })
+    -- #50: same notice as at login (shown from its own task: this check still never blocks on a dialog)
+    reportServerNoise(propertyTable.host, getResponse)
     if getResponse.errorMessage or getResponse.status ~= "ok" or type(getResponse.response) ~= "table" then
         return false
     end
@@ -1368,14 +1553,14 @@ function PiwigoAPI.pwConnect(propertyTable)
     if httpOK then
         -- successful connection to Piwigo
         -- Now check login result
-        -- Decode JSON safely
-        local ok, rtnBody = pcall(JSON.decode, JSON, stripPhpWarnings(httpResponse))
-        if not ok or type(rtnBody) ~= "table" then
+        -- Decode JSON safely, ignoring PHP output printed around it (#50)
+        local rtnBody = PiwigoAPI.decodeJsonTolerant(httpResponse)
+        if not rtnBody then
             log:info("PiwigoAPI.pwConnect - connecting to " .. propertyTable.pwurl)
             log:info("PiwigoAPI.pwConnect - body:\n" .. utils.serialiseForLog(body))
             log:info("PiwigoAPI.pwConnect - response headers:\n" .. utils.serialiseForLog(httpHeaders))
             log:info("PiwigoAPI.pwConnect - response body:\n" .. utils.redactString(tostring(httpResponse)))
-            LrDialogs.message(LOC "$$$/Piwigo/PiwigoAPI/CannotLogPiwigo=Cannot log in to Piwigo", LOC "$$$/Piwigo/PiwigoAPI/InvalidUnreadableServerResponse=Invalid or unreadable server response")
+            LrDialogs.message(LOC "$$$/Piwigo/PiwigoAPI/CannotLogPiwigo=Cannot log in to Piwigo", describeUndecodableReply(httpResponse))
             return false
         end
         if rtnBody and rtnBody.stat == "ok" then
@@ -1562,32 +1747,34 @@ function PiwigoAPI.getCommentInfos(propertyTable)
             ["Cookie"] = propertyTable.cookieHeader
         }
     end
+    -- httpGet returns an envelope { status, response, errorMessage }: Piwigo's reply is in `response`
     local getResponse = httpGet(propertyTable.pwurl, Params, headers)
-    if (not getResponse.response) then
-        log:info("PiwigoAPI.getCommentInfos - Params\n" .. utils.serialiseForLog(Params))
-        log:info("PiwigoAPI.getCommentInfos - headers\n" .. utils.serialiseForLog(headers))
-        log:info("PiwigoAPI.getCommentInfos - getResponse\n" .. utils.serialiseForLog(getResponse))
-        LrDialogs.message(LOC "$$$/Piwigo/PiwigoAPI/CannotGetCommentsInformation=Cannot get comments information from  Piwigo - Unknown error")
-        return rtnStatus
-    end
-    if getResponse.stat == "ok" then
+    local reply = getResponse.response
+    if getResponse.status == "ok" and type(reply) == "table" and type(reply.result) == "table" then
         rtnStatus.status = true
         rtnStatus.commentsEnabled = true
-        rtnStatus.summary = getResponse.result.summary
-        rtnStatus.comments = getResponse.result.comments
-        log:info("PiwigoAPI.getComments - comments are enabled")
-    else
-        if getResponse.stat == "fail" and getResponse.err == 403 and getResponse.message == "Comments are disabled" then
-            rtnStatus.message = getResponse.message
-            log:info("PiwigoAPI.getComments - comments are disabled")
-        else
-            log:info("PiwigoAPI.getComments - Params\n" .. utils.serialiseForLog(Params))
-            log:info("PiwigoAPI.getComments - headers\n" .. utils.serialiseForLog(headers))
-            log:info("PiwigoAPI.getComments - getResponse\n" .. utils.serialiseForLog(getResponse))
-            rtnStatus.message = LOC "$$$/Piwigo/PiwigoAPI/CannotGetCommentsInformation2=Cannot get comments information from  Piwigo" .. " -" ..
-                ((getResponse.stat .. " " .. LOC "$$$/Piwigo/PiwigoAPI/Error=- Error" .. getResponse.err .. "- " .. getResponse.errorMessage) or LOC "$$$/Piwigo/PiwigoAPI/UnknownError=Unknown error")
-        end
+        rtnStatus.summary = reply.result.summary
+        rtnStatus.comments = reply.result.comments
+        log:info("PiwigoAPI.getCommentInfos - comments are enabled")
+        return rtnStatus
     end
+
+    local errorText = getResponse.errorMessage or LOC "$$$/Piwigo/PiwigoAPI/UnknownError=Unknown error"
+    -- Piwigo answers "Comments are disabled" as an HTTP 403, so httpGet has no `response` to give:
+    -- its message is only in errorMessage. That is an answer to the question, not a failure.
+    local disabledMsg = "Comments are disabled"
+    if string.find(errorText, disabledMsg, 1, true) then
+        rtnStatus.status = true
+        rtnStatus.message = disabledMsg
+        log:info("PiwigoAPI.getCommentInfos - comments are disabled")
+        return rtnStatus
+    end
+
+    log:info("PiwigoAPI.getCommentInfos - Params\n" .. utils.serialiseForLog(Params))
+    log:info("PiwigoAPI.getCommentInfos - headers\n" .. utils.serialiseForLog(headers))
+    log:info("PiwigoAPI.getCommentInfos - getResponse\n" .. utils.serialiseForLog(getResponse))
+    rtnStatus.message = LOC "$$$/Piwigo/PiwigoAPI/CannotGetCommentsInformation2=Cannot get comments information from  Piwigo" .. " - " .. errorText
+    LrDialogs.message(LOC "$$$/Piwigo/PiwigoAPI/CannotGetCommentsInformation2=Cannot get comments information from  Piwigo", errorText)
     return rtnStatus
 end
 
@@ -1830,7 +2017,7 @@ function PiwigoAPI.pwCategoriesMove(propertyTable, info, thisCat, newCat, callSt
 
     local parseResp
     if httpResponse then
-        parseResp = JSON:decode(stripPhpWarnings(httpResponse))
+        parseResp = PiwigoAPI.decodeJsonTolerant(httpResponse)
     end
     if httpHeaders.status == 201 or httpHeaders.status == 200 then
         if parseResp and parseResp.stat == "ok" then
@@ -1838,11 +2025,11 @@ function PiwigoAPI.pwCategoriesMove(propertyTable, info, thisCat, newCat, callSt
             callStatus.statusMsg = ""
         else
             callStatus.status = false
-            callStatus.statusMsg = (parseResp and parseResp.message) or ""
+            callStatus.statusMsg = replyFailureMessage(parseResp, httpResponse, httpHeaders)
         end
     else
         callStatus.status = false
-        callStatus.statusMsg = (parseResp and parseResp.message) or describeNetworkError(httpHeaders) or ""
+        callStatus.statusMsg = replyFailureMessage(parseResp, httpResponse, httpHeaders)
     end
 
     return callStatus
@@ -1868,7 +2055,7 @@ function PiwigoAPI.pwCategoriesAdd(propertyTable, info, metaData, callStatus)
     -- check role is admin level
     if propertyTable.userStatus ~= "webmaster" then
         callStatus.statusMsg = LOC "$$$/Piwigo/PiwigoAPI/PiwigoapiPwcategoriesaddUserNeeds=PiwigoAPI:pwCategoriesAdd - User needs webmaster role on piwigo gallery at" .. " " ..
-            propertyTable.host .. " " .. LOC "$$$/Piwigo/PiwigoAPI/ReorderAlbums=to reorder albums"
+            propertyTable.host .. " to create albums"
         return callStatus
     end
 
@@ -1950,7 +2137,7 @@ function PiwigoAPI.pwCategoriesDelete(propertyTable, info, metaData, callStatus)
     -- check role is admin level
     if propertyTable.userStatus ~= "webmaster" then
         callStatus.statusMsg = LOC "$$$/Piwigo/PiwigoAPI/PiwigoapiPwcategoriesdeleteUserNeeds=PiwigoAPI:pwCategoriesDelete - User needs webmaster role on piwigo gallery at" .. " " ..
-            propertyTable.host .. " " .. LOC "$$$/Piwigo/PiwigoAPI/ReorderAlbums=to reorder albums"
+            propertyTable.host .. " to delete albums"
         return callStatus
     end
 
@@ -1999,7 +2186,7 @@ function PiwigoAPI.pwCategoriesDelete(propertyTable, info, metaData, callStatus)
 
     local parseResp
     if httpResponse then
-        parseResp = JSON:decode(stripPhpWarnings(httpResponse))
+        parseResp = PiwigoAPI.decodeJsonTolerant(httpResponse)
     end
     if httpHeaders.status == 201 or httpHeaders.status == 200 then
         if parseResp and parseResp.stat == "ok" then
@@ -2007,18 +2194,72 @@ function PiwigoAPI.pwCategoriesDelete(propertyTable, info, metaData, callStatus)
             callStatus.statusMsg = ""
         else
             callStatus.status = false
-            callStatus.statusMsg = (parseResp and parseResp.message) or ""
+            callStatus.statusMsg = replyFailureMessage(parseResp, httpResponse, httpHeaders)
         end
     else
         callStatus.status = false
-        callStatus.statusMsg = (parseResp and parseResp.message) or describeNetworkError(httpHeaders) or ""
+        callStatus.statusMsg = replyFailureMessage(parseResp, httpResponse, httpHeaders)
     end
     return callStatus
 end
 
 -- *************************************************
+-- Parameters of a pwg.categories.setInfo call (pure: no HTTP, no Lightroom call).
+-- Piwigo only changes the fields it receives, so what is left out stays as it is:
+--   name        : when not empty
+--   comment     : when the service synchronises album descriptions
+--   status      : ONLY when metaData.status is given (#49). A status that differs from Piwigo's
+--                 cascades: "private" to every sub-album, "public" to every parent album. The
+--                 caller must therefore give it only when the user really asked for a change.
+--   image_order : when requested and the piwigoPublish server plugin is there (serverPluginAvailable)
+-- metaData.renameOnly sends the name alone (#47).
+function PiwigoAPI.categorySetInfoParams(propertyTable, metaData, serverPluginAvailable)
+    local name = metaData.name or ""
+    local imageOrder = metaData.imageOrder or ""
+
+    local params = { {
+        name = "method",
+        value = "pwg.categories.setInfo"
+    }, {
+        name = "category_id",
+        value = tostring(metaData.remoteId)
+    }, {
+        name = "pwg_token",
+        value = propertyTable.token
+    } }
+    if name ~= "" then
+        table.insert(params, {
+            name = "name",
+            value = name
+        })
+    end
+    if not metaData.renameOnly then
+        if propertyTable.syncAlbumDescriptions then
+            table.insert(params, {
+                name = "comment",
+                value = metaData.description or ""
+            })
+        end
+        if metaData.status ~= nil and metaData.status ~= "" then
+            table.insert(params, {
+                name = "status",
+                value = metaData.status
+            })
+        end
+        if imageOrder ~= "" and serverPluginAvailable then
+            table.insert(params, {
+                name = "image_order",
+                value = imageOrder
+            })
+        end
+    end
+    return params
+end
+
+-- *************************************************
 function PiwigoAPI.pwCategoriesSetinfo(propertyTable, info, metaData)
     -- Set info on category - change name etc
+    -- The album's status (visibility) is sent only when metaData.status is set: see categorySetInfoParams
 
     log:info("PiwigoAPI.pwCategoriesSetinfo")
     local callStatus = {}
@@ -2035,58 +2276,23 @@ function PiwigoAPI.pwCategoriesSetinfo(propertyTable, info, metaData)
 
     -- check role is admin level
     if propertyTable.userStatus ~= "webmaster" then
-        callStatus.statusMsg = LOC "$$$/Piwigo/PiwigoAPI/PiwigoapiPwcategoriesmoveUserNeeds=PiwigoAPI:pwCategoriesMove - User needs webmaster role on piwigo gallery at" .. " " ..
-            propertyTable.host .. " " .. LOC "$$$/Piwigo/PiwigoAPI/ReorderAlbums=to reorder albums"
+        callStatus.statusMsg = "PiwigoAPI.pwCategoriesSetinfo - " ..
+            LOC "$$$/Piwigo/PiwigoAPI/UserNeedsWebmasterRole=User needs webmaster role on piwigo gallery at" .. " " ..
+            propertyTable.host .. " to update albums"
         return callStatus
     end
 
     local remoteId = metaData.remoteId
-    local name = metaData.name or ""
-    local description = metaData.description or ""
-    local status = metaData.status or "public"
-    local imageOrder = metaData.imageOrder or ""
-    -- renameOnly : ne modifier que le nom (description, statut et ordre intacts côté Piwigo)
-    local renameOnly = metaData.renameOnly or false
 
-    local params = { {
-        name = "method",
-        value = "pwg.categories.setInfo"
-    }, {
-        name = "category_id",
-        value = tostring(remoteId)
-    }, {
-        name = "pwg_token",
-        value = propertyTable.token
-    } }
-    if name ~= "" then
-        table.insert(params, {
-            name = "name",
-            value = name
-        })
-    end
-    if not renameOnly then
-        if propertyTable.syncAlbumDescriptions then
-            table.insert(params, {
-                name = "comment",
-                value = description
-            })
-        end
-        table.insert(params, {
-            name = "status",
-            value = status
-        })
-
-        if imageOrder ~= "" then
-            if PiwigoAPI.hasPiwigoPublishServerPlugin(propertyTable) then
-                table.insert(params, {
-                    name = "image_order",
-                    value = imageOrder
-                })
-            else
-                log:info("PiwigoAPI.pwCategoriesSetinfo - image_order requested but server plugin not available")
-            end
+    -- the server plugin is only looked up (HTTP) when an image order is actually requested
+    local serverPluginAvailable = false
+    if not metaData.renameOnly and (metaData.imageOrder or "") ~= "" then
+        serverPluginAvailable = PiwigoAPI.hasPiwigoPublishServerPlugin(propertyTable) and true or false
+        if not serverPluginAvailable then
+            log:info("PiwigoAPI.pwCategoriesSetinfo - image_order requested but server plugin not available")
         end
     end
+    local params = PiwigoAPI.categorySetInfoParams(propertyTable, metaData, serverPluginAvailable)
 
     local httpResponse, httpHeaders = LrHttp.postMultipart(propertyTable.pwurl, params, {
         headers = {
@@ -2098,26 +2304,20 @@ function PiwigoAPI.pwCategoriesSetinfo(propertyTable, info, metaData)
 
     local body
     if httpResponse then
-        body = JSON:decode(stripPhpWarnings(httpResponse))
+        body = PiwigoAPI.decodeJsonTolerant(httpResponse)
     end
-    if httpHeaders.status == 201 or httpHeaders.status == 200 then
-        if body and body.stat == "ok" then
-            callStatus.status = true
-            callStatus.statusMsg = ""
-        else
-            log:info("PiwigoAPI.pwCategoriesSetinfo - params \n" .. utils.serialiseForLog(params))
-            log:info("PiwigoAPI.pwCategoriesSetinfo - httpHeaders\n" .. utils.serialiseForLog(httpHeaders))
-            log:info("PiwigoAPI.pwCategoriesSetinfo - httpResponse\n" .. utils.serialiseForLog(httpResponse))
-            callStatus.status = false
-            callStatus.statusMsg = LOC "$$$/Piwigo/PiwigoAPI/Category=Category" .. " " .. tostring(remoteId) .. " - " .. ((body and body.message) or "")
-        end
+    if (httpHeaders.status == 201 or httpHeaders.status == 200) and body and body.stat == "ok" then
+        callStatus.status = true
+        callStatus.statusMsg = ""
     else
         log:info("PiwigoAPI.pwCategoriesSetinfo - params \n" .. utils.serialiseForLog(params))
         log:info("PiwigoAPI.pwCategoriesSetinfo - httpHeaders\n" .. utils.serialiseForLog(httpHeaders))
         log:info("PiwigoAPI.pwCategoriesSetinfo - httpResponse\n" .. utils.serialiseForLog(httpResponse))
         callStatus.status = false
+        -- callers show this text as it is: never end on the dash, even when Piwigo gave no reason
+        local reason = replyFailureMessage(body, httpResponse, httpHeaders)
         callStatus.statusMsg = LOC "$$$/Piwigo/PiwigoAPI/Category=Category" .. " " .. tostring(remoteId) .. " - " ..
-            ((body and body.message) or describeNetworkError(httpHeaders) or "")
+            (reason ~= "" and reason or LOC "$$$/Piwigo/PiwigoAPI/UnknownError2=unknown error")
     end
 
     return callStatus
@@ -2155,7 +2355,7 @@ function PiwigoAPI.pwCategoriesSetSortOrder(propertyTable, categoryId, imageOrde
 
     local body
     if httpResponse then
-        body = JSON:decode(stripPhpWarnings(httpResponse))
+        body = PiwigoAPI.decodeJsonTolerant(httpResponse)
     end
 
     if httpHeaders.status == 200 or httpHeaders.status == 201 then
@@ -2190,7 +2390,7 @@ function PiwigoAPI.pwCategoriesSetSortOrder(propertyTable, categoryId, imageOrde
     callStatus.status = false
     if httpHeaders.status == 200 or httpHeaders.status == 201 then
         callStatus.statusMsg = LOC "$$$/Piwigo/PiwigoAPI/PwgCategoriesSetsortorderFailedColon=pwg.categories.setSortOrder failed:" .. " " ..
-            tostring((body and (body.message or body.err)) or LOC "$$$/Piwigo/PiwigoAPI/UnknownError2=unknown error")
+            tostring((body and (body.message or body.err or LOC "$$$/Piwigo/PiwigoAPI/UnknownError2=unknown error")) or describeUndecodableReply(httpResponse))
         log:info("PiwigoAPI.pwCategoriesSetSortOrder - " .. callStatus.statusMsg)
     else
         callStatus.statusMsg = LOC "$$$/Piwigo/PiwigoAPI/Http=HTTP" .. " " .. tostring(httpHeaders.status) ..
@@ -2198,6 +2398,214 @@ function PiwigoAPI.pwCategoriesSetSortOrder(propertyTable, categoryId, imageOrde
         log:info("PiwigoAPI.pwCategoriesSetSortOrder - " .. callStatus.statusMsg)
     end
 
+    return callStatus
+end
+
+-- *************************************************
+-- A L B U M   V I S I B I L I T Y   (#49)
+-- Piwigo cascades an album's status (core set_cat_status): a private album makes all its
+-- sub-albums private, a public album makes all its parent albums public, and an album created or
+-- moved under a private album becomes private. The "Album is Private" setting of a collection
+-- (collectionSettings.albumPrivate) is only a copy of that status: it must never be sent back
+-- unless the user changed it, and it has to be read back after anything that can cascade.
+-- *************************************************
+
+-- *************************************************
+-- What to do with an album's status when its collection settings are saved (pure).
+--   desiredPrivate : collectionSettings.albumPrivate as the dialog was closed
+--   shownPrivate   : what the dialog showed when it was opened (collectionSettings.albumPrivateShown),
+--                    nil when unknown
+--   piwigoStatus   : the album's status on Piwigo right now, "private" or "public"
+-- Returns:
+--   "none"  : the wanted value already is Piwigo's - send no status
+--   "send"  : it differs from Piwigo's and the user toggled the checkbox - send the status
+--   "adopt" : it differs from Piwigo's but the user did not toggle - the local setting is stale:
+--             send no status and align the local setting on Piwigo
+function PiwigoAPI.decideAlbumStatus(desiredPrivate, shownPrivate, piwigoStatus)
+    local desired = (desiredPrivate == true)
+    local toggled = (shownPrivate ~= nil) and (desired ~= (shownPrivate == true))
+    if piwigoStatus ~= "private" and piwigoStatus ~= "public" then
+        -- Piwigo's status is unknown: nothing to adopt, and a status only goes out on a real toggle
+        return toggled and "send" or "none"
+    end
+    if desired == (piwigoStatus == "private") then
+        return "none"
+    end
+    return toggled and "send" or "adopt"
+end
+
+-- *************************************************
+-- Which local "Album is Private" settings no longer match Piwigo (pure).
+--   allCats     : flat list from pwg.categories.getAdminList (items with id, status)
+--   localAlbums : array of { remoteId = <string or number>, albumPrivate = <boolean or nil>,
+--                 albumPrivateShown = <boolean or nil> }
+-- Returns an array of { index = <i in localAlbums>, albumPrivate = <boolean, Piwigo's value> } for
+-- the entries whose album is in allCats and whose local value differs (nil counts as public), or
+-- whose recorded shown value differs (nil = never recorded, left alone).
+-- Entries whose album is not in allCats are left alone.
+function PiwigoAPI.planVisibilitySync(allCats, localAlbums)
+    local privateById = {} -- album id (string) -> true / false
+    for _, cat in ipairs(allCats or {}) do
+        if cat.id ~= nil and (cat.status == "private" or cat.status == "public") then
+            privateById[tostring(cat.id)] = (cat.status == "private")
+        end
+    end
+    local plan = {}
+    for i, album in ipairs(localAlbums or {}) do
+        local piwigoPrivate = nil
+        if album.remoteId ~= nil then
+            piwigoPrivate = privateById[tostring(album.remoteId)]
+        end
+        if piwigoPrivate ~= nil then
+            local valueStale = (album.albumPrivate == true) ~= piwigoPrivate
+            -- the value recorded when the dialog was opened follows Piwigo too: a leftover
+            -- difference would pass for a fresh toggle at the next save
+            local shownStale = album.albumPrivateShown ~= nil and (album.albumPrivateShown == true) ~= piwigoPrivate
+            if valueStale or shownStale then
+                plan[#plan + 1] = { index = i, albumPrivate = piwigoPrivate }
+            end
+        end
+    end
+    return plan
+end
+
+-- *************************************************
+-- Reads Piwigo's visibility back into the collections of ONE publish service, after something
+-- that can cascade (status sent, album created, album moved).
+--   albumId : the Piwigo album that was changed; the whole tree of its root ancestor is read,
+--             which is everything the cascade can reach
+--   live    : optional { collection = info.publishedCollection, settings = info.collectionSettings }
+--             of a collection dialog being saved. Lightroom may store that table after the
+--             callback returns, which would overwrite what is written here: it is aligned too.
+-- Only albumPrivate and albumPrivateShown change; every other setting is written back as it was.
+-- Never shows a dialog. Returns { status, statusMsg, changed = <number of collections realigned> }.
+-- It yields (HTTP, catalog): callers protect it with LrTasks.pcall, never plain pcall.
+function PiwigoAPI.syncAlbumVisibility(propertyTable, publishService, albumId, live)
+    local callStatus = { status = false, statusMsg = "", changed = 0 }
+    local function fail(msg)
+        callStatus.statusMsg = msg
+        log:info("PiwigoAPI.syncAlbumVisibility - " .. msg)
+        return callStatus
+    end
+
+    if utils.nilOrEmpty(albumId) or not publishService then
+        return fail("no album or no publish service")
+    end
+    if not PiwigoAPI.login(propertyTable) then
+        return fail("cannot connect to Piwigo")
+    end
+
+    -- 1. the album, then the whole tree of its root ancestor
+    local ok, allCats, errorText = PiwigoAPI.pwCategoriesGet(propertyTable, albumId, true)
+    if not ok then
+        return fail("cannot read album " .. tostring(albumId) .. " from Piwigo: " .. tostring(errorText))
+    end
+    local rootId = nil
+    for _, cat in ipairs(allCats or {}) do
+        if tostring(cat.id) == tostring(albumId) then
+            -- uppercats is the path of album ids from the root, e.g. "16,28,31"
+            rootId = string.match(tostring(cat.uppercats or ""), "%d+") or tostring(albumId)
+            break
+        end
+    end
+    if not rootId then
+        return fail("album " .. tostring(albumId) .. " not found on Piwigo")
+    end
+    if rootId ~= tostring(albumId) then
+        ok, allCats, errorText = PiwigoAPI.pwCategoriesGet(propertyTable, rootId, true)
+        if not ok then
+            return fail("cannot read album tree " .. rootId .. " from Piwigo: " .. tostring(errorText))
+        end
+    end
+    local statusById = {} -- album id (string) -> "private" / "public"
+    for _, cat in ipairs(allCats or {}) do
+        statusById[tostring(cat.id)] = cat.status
+    end
+
+    -- 2. the collections and sets of this service linked to an album of that tree. A special
+    --    collection "[Photos in X ]" carries the album id of its set and is handled like the others.
+    local entries = {}     -- { coll, isSet, settings, name, remoteId }
+    local localAlbums = {} -- same indexes: { remoteId, albumPrivate }
+    local function add(coll, isSet)
+        local remoteId = coll:getRemoteId()
+        if not utils.nilOrEmpty(remoteId) and statusById[tostring(remoteId)] ~= nil then
+            local settings = readAlbumSettings(coll, isSet)
+            entries[#entries + 1] = {
+                coll = coll,
+                isSet = isSet,
+                settings = settings,
+                name = coll:getName(),
+                remoteId = remoteId,
+            }
+            localAlbums[#localAlbums + 1] = {
+                remoteId = remoteId,
+                albumPrivate = settings.albumPrivate,
+                albumPrivateShown = settings.albumPrivateShown,
+            }
+        end
+    end
+    local function visit(container)
+        for _, coll in ipairs(container:getChildCollections() or {}) do
+            add(coll, false)
+        end
+        for _, set in ipairs(container:getChildCollectionSets() or {}) do
+            add(set, true)
+            visit(set)
+        end
+    end
+    visit(publishService)
+
+    -- 3. one catalog write for everything that differs
+    local plan = PiwigoAPI.planVisibilitySync(allCats, localAlbums)
+    local catalogBusy = false
+    if #plan > 0 then
+        local catalog = LrApplication.activeCatalog()
+        local writeResult = catalog:withWriteAccessDo("Update Piwigo album visibility", function()
+            for _, change in ipairs(plan) do
+                local entry = entries[change.index]
+                entry.settings.albumPrivate = change.albumPrivate
+                entry.settings.albumPrivateShown = change.albumPrivate
+                if entry.isSet then
+                    entry.coll:setCollectionSetSettings(entry.settings)
+                else
+                    entry.coll:setCollectionSettings(entry.settings)
+                end
+            end
+        end, { timeout = 120 })
+        if writeResult == "aborted" then
+            -- the catalog stayed locked for the whole timeout: nothing was written
+            catalogBusy = true
+        else
+            for _, change in ipairs(plan) do
+                local entry = entries[change.index]
+                log:info("PiwigoAPI.syncAlbumVisibility - " .. tostring(entry.name) .. " (album " ..
+                    tostring(entry.remoteId) .. ") is " .. (change.albumPrivate and "private" or "public") ..
+                    " on Piwigo, collection setting realigned")
+            end
+            callStatus.changed = #plan
+        end
+    end
+
+    -- 4. the settings table of the dialog being saved
+    if live and live.settings then
+        local liveId = live.collection and live.collection:getRemoteId() or nil
+        if utils.nilOrEmpty(liveId) then
+            -- a remote id written a moment ago may not be readable yet: it is the album just handled
+            liveId = albumId
+        end
+        local liveStatus = statusById[tostring(liveId)]
+        if liveStatus == "private" or liveStatus == "public" then
+            live.settings.albumPrivate = (liveStatus == "private")
+            live.settings.albumPrivateShown = live.settings.albumPrivate
+        end
+    end
+
+    if catalogBusy then
+        return fail("catalog busy, " .. #plan .. " collection(s) not realigned")
+    end
+    callStatus.status = true
+    log:info("PiwigoAPI.syncAlbumVisibility - album " .. tostring(albumId) .. " (tree " .. rootId .. "): " ..
+        #entries .. " collection(s) checked, " .. callStatus.changed .. " realigned")
     return callStatus
 end
 
@@ -2454,6 +2862,11 @@ end
 -- #16: true when a failed callStatus means "session lost" (401 / rejected pwg_token)
 function PiwigoAPI.isSessionRejected(callStatus)
     local msg = string.lower(tostring(callStatus and callStatus.statusMsg or ""))
+    -- #50: the quoted output of an undecodable reply (a PHP error "on line 401") says nothing about the session
+    local quotedAt = string.find(msg, SERVER_OUTPUT_MARK, 1, true)
+    if quotedAt then
+        msg = string.sub(msg, 1, quotedAt - 1)
+    end
     -- "401" only as a whole number (not inside an image id such as 14012)
     local padded = " " .. msg .. " "
     return string.find(msg, "token", 1, true) ~= nil
@@ -2608,10 +3021,8 @@ function PiwigoAPI.updateGallery(propertyTable, exportFilename, metaData)
     })
 
     if httpHeaders.status == 201 or httpHeaders.status == 200 then
-        local rv, response = pcall(function()
-            return JSON:decode(stripPhpWarnings(httpResponse))
-        end)
-        if not (rv) then
+        local response = PiwigoAPI.decodeJsonTolerant(httpResponse)
+        if not response then
             log:info("PiwigoAPI.updateGallery - params \n" .. utils.serialiseForLog(params))
             log:info("PiwigoAPI.updateGallery - httpHeaders\n" .. utils.serialiseForLog(httpHeaders))
             log:info("PiwigoAPI.updateGallery - httpResponse\n" .. utils.serialiseForLog(httpResponse))
@@ -2626,9 +3037,10 @@ function PiwigoAPI.updateGallery(propertyTable, exportFilename, metaData)
                     LOC "$$$/Piwigo/PiwigoAPI/AddConfUploadForm=2. Add: $conf['upload_form_all_types'] = true;\n" ..
                     LOC "$$$/Piwigo/PiwigoAPI/AddVideoExtensionsConf=3. Add video extensions to $conf['file_ext']")
             else
-                callStatus.statusMsg = LOC "$$$/Piwigo/PiwigoAPI/UploadFailedInvalidJson=Upload failed - Invalid JSON response" .. " -" .. tostring(httpResponse)
+                local why = describeUndecodableReply(httpResponse)
+                callStatus.statusMsg = LOC "$$$/Piwigo/PiwigoAPI/UploadFailedInvalidJson=Upload failed - Invalid JSON response" .. " - " .. why
                 LrDialogs.message(LOC "$$$/Piwigo/PiwigoAPI/CannotUpload=Cannot upload" .. " " .. LrPathUtils.leafName(exportFilename) ..
-                    " " .. LOC "$$$/Piwigo/PiwigoAPI/PiwigoInvalidJsonResponse=to Piwigo - Invalid JSON response" .. " -" .. tostring(httpResponse))
+                    " " .. LOC "$$$/Piwigo/PiwigoAPI/PiwigoInvalidJsonResponse=to Piwigo - Invalid JSON response" .. " - " .. why)
             end
             return callStatus
         end
@@ -2905,7 +3317,7 @@ function PiwigoAPI.deletePhoto(propertyTable, pwCatID, pwImageID, callStatus)
 
     local body
     if httpResponse then
-        body = JSON:decode(stripPhpWarnings(httpResponse))
+        body = PiwigoAPI.decodeJsonTolerant(httpResponse)
     end
 
     if httpHeaders.status == 201 or httpHeaders.status == 200 then
@@ -2919,7 +3331,7 @@ function PiwigoAPI.deletePhoto(propertyTable, pwCatID, pwImageID, callStatus)
             log:info("PiwigoAPI.deletePhoto - httpResponse \n" .. utils.serialiseForLog(httpResponse))
             log:info("PiwigoAPI.deletePhoto - httpHeaders \n" .. utils.serialiseForLog(httpHeaders))
             callStatus.status = false
-            callStatus.statusMsg = (body and body.message) or ""
+            callStatus.statusMsg = replyFailureMessage(body, httpResponse, httpHeaders)
         end
     else
         log:info("PiwigoAPI.deletePhoto - propertyTable \n " ..
@@ -2928,7 +3340,7 @@ function PiwigoAPI.deletePhoto(propertyTable, pwCatID, pwImageID, callStatus)
         log:info("PiwigoAPI.deletePhoto - httpResponse \n" .. utils.serialiseForLog(httpResponse))
         log:info("PiwigoAPI.deletePhoto - httpHeaders \n" .. utils.serialiseForLog(httpHeaders))
         callStatus.status = false
-        callStatus.statusMsg = (body and body.message) or describeNetworkError(httpHeaders) or ""
+        callStatus.statusMsg = replyFailureMessage(body, httpResponse, httpHeaders)
     end
     return callStatus
 end
@@ -3149,11 +3561,12 @@ function PiwigoAPI.addComment(publishSettings, metaData)
 end
 
 -- *************************************************
-function PiwigoAPI.specialCollections(propertyTable)
+local function createSpecialCollections(context, propertyTable)
     -- create special collections to allow photos to be published to Piwigo albums with sub albums
     -- for each publishedCollectionSet look for child collection with name format
     -- [Photos in collectionname]
     -- if missing, create it using the same remoteId as the publishedCollectionSet uses
+    -- context: the caller's LrFunctionContext, which owns the progress scope (removed if an error is raised)
 
     log:info("PiwigoAPI.specialCollections")
 
@@ -3203,6 +3616,15 @@ function PiwigoAPI.specialCollections(propertyTable)
     progressScope:done()
     LrDialogs.message(LOC "$$$/Piwigo/PiwigoAPI/CreateSpecialCollections=Create Special Collections", string.format(LOC "$$$/Piwigo/PiwigoAPI/SCollectionSetsProcessed=%s collection sets processed", #allSets))
     return true
+end
+
+-- *************************************************
+function PiwigoAPI.specialCollections(propertyTable)
+    local rv
+    LrFunctionContext.callWithContext("createSpecialCollections", function(context)
+        rv = createSpecialCollections(context, propertyTable)
+    end)
+    return rv
 end
 
 -- *************************************************
@@ -3471,7 +3893,7 @@ function PiwigoAPI.httpPostMultiPart(propertyTable, params)
 
     local body
     if httpResponse then
-        body = JSON:decode(stripPhpWarnings(httpResponse))
+        body = PiwigoAPI.decodeJsonTolerant(httpResponse)
     end
     if httpHeaders then
         postHeaders.status = httpHeaders.status
@@ -3484,7 +3906,9 @@ function PiwigoAPI.httpPostMultiPart(propertyTable, params)
         log:info("PiwigoAPI.httpPostMultiPart - httpHeaders \n" .. utils.serialiseForLog(httpHeaders))
         postResponse.status = false
         if postHeaders.status then
-            postResponse.statusMsg = tostring(postHeaders.status) .. " - " .. tostring(postHeaders.statusDesc)
+            -- an HTTP reply that is not JSON (#50): HTTP status first, as before, then what was received
+            postResponse.statusMsg = tostring(postHeaders.status) .. " - " .. tostring(postHeaders.statusDesc) ..
+                " - " .. describeUndecodableReply(httpResponse)
         else
             -- no HTTP status: network error reported by LrHttp (httpHeaders.error)
             local netErr = httpHeaders and httpHeaders.error or {}
@@ -4118,10 +4542,15 @@ function PiwigoAPI.uploadVideoChunked(propertyTable, filePath, metaData, chunkSi
             return callStatus
         end
 
-        local ok, body = pcall(function() return JSON:decode(stripPhpWarnings(httpResponse)) end)
-        if not ok or not body or body.stat ~= "ok" then
+        local body = PiwigoAPI.decodeJsonTolerant(httpResponse)
+        if not body or body.stat ~= "ok" then
             fh:close()
-            local msg = (body and body.message) or tostring(httpResponse)
+            local msg
+            if body then
+                msg = tostring(body.message or httpResponse)
+            else
+                msg = describeUndecodableReply(httpResponse)
+            end
             callStatus.statusMsg = LOC "$$$/Piwigo/PiwigoAPI/UploadvideochunkedApiErrorChunk=uploadVideoChunked - API error on chunk" .. " " .. chunkIdx .. ": " .. msg
             log:info("PiwigoAPI." .. callStatus.statusMsg)
             return callStatus
