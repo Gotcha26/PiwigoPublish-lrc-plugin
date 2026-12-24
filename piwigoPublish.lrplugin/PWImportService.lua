@@ -124,8 +124,10 @@ local function processSmartCollectionQueue(smartColls, publishService, propertyT
         oldPubPhotos = extra.pubphotos or {}
     end
     if #oldPubPhotos == 0 then
+        -- nothing to link for this smart collection: move on to the next one, so that the queue
+        -- reaches its end (progress scope ended, completion message)
         releasePublishLock(serviceId)
-        return
+        return processSmartCollectionQueue(smartColls, publishService, propertyTable, index + 1, progressScope, stats)
     end
 
     log:info("processSmartCollectionQueue - processing smart collection " ..
