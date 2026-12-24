@@ -592,9 +592,10 @@ local function vps_fixRemoteIdMismatchesAndUpdateDets(catalog, propertyTable, pu
 end
 
 -- *************************************************
-local function vps_createMissingPiwigoAlbumsFromIssues(catalog, propertyTable, publishService, lrIndexByPath,
+local function vps_createMissingPiwigoAlbumsFromIssues(context, catalog, propertyTable, publishService, lrIndexByPath,
                                                        lrIndexById, pwIndexByPath, issues)
     -- create Piwigo albums identified in issues.missingRemote
+    -- context: the caller's LrFunctionContext, which owns the progress scope (removed if an error is raised)
 
     local missing = issues.missingRemote
     -- Sort paths top-down so parents are created before children
@@ -1080,8 +1081,11 @@ function PiwigoAPI.validatePiwigoStructure(propertyTable)
     local issues = validatePublishAgainstPiwigo(lrIndexByPath, pwIndexByPath)
 
     -- now process any issues
-    local numCreated, numFailed = vps_createMissingPiwigoAlbumsFromIssues(catalog, propertyTable, publishService,
-        lrIndexByPath, lrIndexById, pwIndexByPath, issues)
+    local numCreated, numFailed
+    LrFunctionContext.callWithContext("createMissingPiwigoAlbums", function(context)
+        numCreated, numFailed = vps_createMissingPiwigoAlbumsFromIssues(context, catalog, propertyTable,
+            publishService, lrIndexByPath, lrIndexById, pwIndexByPath, issues)
+    end)
     local numFixed = vps_fixRemoteIdMismatchesAndUpdateDets(catalog, propertyTable, publishService, lrIndexByPath,
         lrIndexById, pwIndexByPath, issues)
     local numSpecial = vps_fixSpecialCollections(catalog, propertyTable, publishService, lrIndexByPath, lrIndexById,
@@ -1562,32 +1566,34 @@ function PiwigoAPI.getCommentInfos(propertyTable)
             ["Cookie"] = propertyTable.cookieHeader
         }
     end
+    -- httpGet returns an envelope { status, response, errorMessage }: Piwigo's reply is in `response`
     local getResponse = httpGet(propertyTable.pwurl, Params, headers)
-    if (not getResponse.response) then
-        log:info("PiwigoAPI.getCommentInfos - Params\n" .. utils.serialiseForLog(Params))
-        log:info("PiwigoAPI.getCommentInfos - headers\n" .. utils.serialiseForLog(headers))
-        log:info("PiwigoAPI.getCommentInfos - getResponse\n" .. utils.serialiseForLog(getResponse))
-        LrDialogs.message("Cannot get comments information from  Piwigo - Unknown error")
-        return rtnStatus
-    end
-    if getResponse.stat == "ok" then
+    local reply = getResponse.response
+    if getResponse.status == "ok" and type(reply) == "table" and type(reply.result) == "table" then
         rtnStatus.status = true
         rtnStatus.commentsEnabled = true
-        rtnStatus.summary = getResponse.result.summary
-        rtnStatus.comments = getResponse.result.comments
-        log:info("PiwigoAPI.getComments - comments are enabled")
-    else
-        if getResponse.stat == "fail" and getResponse.err == 403 and getResponse.message == "Comments are disabled" then
-            rtnStatus.message = getResponse.message
-            log:info("PiwigoAPI.getComments - comments are disabled")
-        else
-            log:info("PiwigoAPI.getComments - Params\n" .. utils.serialiseForLog(Params))
-            log:info("PiwigoAPI.getComments - headers\n" .. utils.serialiseForLog(headers))
-            log:info("PiwigoAPI.getComments - getResponse\n" .. utils.serialiseForLog(getResponse))
-            rtnStatus.message = "Cannot get comments information from  Piwigo - " ..
-                ((getResponse.stat .. " - Error" .. getResponse.err .. "- " .. getResponse.errorMessage) or "Unknown error")
-        end
+        rtnStatus.summary = reply.result.summary
+        rtnStatus.comments = reply.result.comments
+        log:info("PiwigoAPI.getCommentInfos - comments are enabled")
+        return rtnStatus
     end
+
+    local errorText = getResponse.errorMessage or "Unknown error"
+    -- Piwigo answers "Comments are disabled" as an HTTP 403, so httpGet has no `response` to give:
+    -- its message is only in errorMessage. That is an answer to the question, not a failure.
+    local disabledMsg = "Comments are disabled"
+    if string.find(errorText, disabledMsg, 1, true) then
+        rtnStatus.status = true
+        rtnStatus.message = disabledMsg
+        log:info("PiwigoAPI.getCommentInfos - comments are disabled")
+        return rtnStatus
+    end
+
+    log:info("PiwigoAPI.getCommentInfos - Params\n" .. utils.serialiseForLog(Params))
+    log:info("PiwigoAPI.getCommentInfos - headers\n" .. utils.serialiseForLog(headers))
+    log:info("PiwigoAPI.getCommentInfos - getResponse\n" .. utils.serialiseForLog(getResponse))
+    rtnStatus.message = "Cannot get comments information from Piwigo - " .. errorText
+    LrDialogs.message("Cannot get comments information from Piwigo", errorText)
     return rtnStatus
 end
 
@@ -1868,7 +1874,7 @@ function PiwigoAPI.pwCategoriesAdd(propertyTable, info, metaData, callStatus)
     -- check role is admin level
     if propertyTable.userStatus ~= "webmaster" then
         callStatus.statusMsg = "PiwigoAPI:pwCategoriesAdd - User needs webmaster role on piwigo gallery at " ..
-            propertyTable.host .. " to reorder albums"
+            propertyTable.host .. " to create albums"
         return callStatus
     end
 
@@ -1950,7 +1956,7 @@ function PiwigoAPI.pwCategoriesDelete(propertyTable, info, metaData, callStatus)
     -- check role is admin level
     if propertyTable.userStatus ~= "webmaster" then
         callStatus.statusMsg = "PiwigoAPI:pwCategoriesDelete - User needs webmaster role on piwigo gallery at " ..
-            propertyTable.host .. " to reorder albums"
+            propertyTable.host .. " to delete albums"
         return callStatus
     end
 
@@ -2035,8 +2041,8 @@ function PiwigoAPI.pwCategoriesSetinfo(propertyTable, info, metaData)
 
     -- check role is admin level
     if propertyTable.userStatus ~= "webmaster" then
-        callStatus.statusMsg = "PiwigoAPI:pwCategoriesMove - User needs webmaster role on piwigo gallery at " ..
-            propertyTable.host .. " to reorder albums"
+        callStatus.statusMsg = "PiwigoAPI.pwCategoriesSetinfo - User needs webmaster role on piwigo gallery at " ..
+            propertyTable.host .. " to update albums"
         return callStatus
     end
 
