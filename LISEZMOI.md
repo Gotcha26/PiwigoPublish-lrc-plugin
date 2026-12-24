@@ -48,7 +48,7 @@ Publier des photos ne demande rien de plus sur le serveur. Certaines fonctions, 
 | --- | --- |
 | Publication de vidéos | [***Lightroom Companion***](https://fr.piwigo.org/ext/index.php?eid=1088) avec une licence **Pro** |
 | Renommage du fichier serveur après un changement de format | ***Lightroom Companion*** (l'édition Free suffit) |
-| Synchronisation de l'ordre de tri personnalisé | Le plugin serveur ***PiwigoPublish*** du projet d'origine |
+| Synchronisation de l'ordre de tri personnalisé | ***Lightroom Companion*** à jour (l'édition Free suffit), ou le plugin serveur ***PiwigoPublish*** du projet d'origine |
 
 ### Publier des vidéos
 

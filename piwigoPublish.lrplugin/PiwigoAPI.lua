@@ -4316,6 +4316,33 @@ function PiwigoAPI.getServerVideoSupport(propertyTable)
 end
 
 -- *************************************************
+-- Does the server companion announce `method` in getConfig's companion.capabilities?
+-- Returns supported, definitive, errorMessage. `definitive` is false after a transient network or
+-- 5xx failure: the answer is then unknown and must not be cached. A Piwigo API error that kept its
+-- message (e.g. unknown method on a server without the companion) is a definitive "no".
+local function companionAnnounces(propertyTable, method)
+    local headers = {}
+    if propertyTable.cookieHeader ~= nil then
+        headers = { ["Cookie"] = propertyTable.cookieHeader }
+    end
+    local cfgResponse = httpGet(propertyTable.pwurl, { { name = "method", value = "pwg.companion.getConfig" } }, headers)
+    local supported = false
+    if cfgResponse.status == "ok" and cfgResponse.response and type(cfgResponse.response.result) == "table" then
+        local comp = cfgResponse.response.result.companion
+        if type(comp) == "table" and type(comp.capabilities) == "table" then
+            for _, name in ipairs(comp.capabilities) do
+                if name == method then
+                    supported = true
+                end
+            end
+        end
+    end
+    local definitive = cfgResponse.status == "ok"
+        or string.find(tostring(cfgResponse.errorMessage or ""), " - ", 1, true) ~= nil
+    return supported, definitive, cfgResponse.errorMessage
+end
+
+-- *************************************************
 function PiwigoAPI.getFormatAlignSupport(propertyTable)
     -- #14: true when the server companion announces pwg.companion.alignImageFormat
     -- in getConfig's companion.capabilities. Cached in propertyTable._formatAlignSupport
@@ -4323,35 +4350,55 @@ function PiwigoAPI.getFormatAlignSupport(propertyTable)
     if propertyTable._formatAlignSupport ~= nil then
         return propertyTable._formatAlignSupport
     end
-    local supported = false
-    local headers = {}
-    if propertyTable.cookieHeader ~= nil then
-        headers = { ["Cookie"] = propertyTable.cookieHeader }
-    end
-    local cfgResponse = httpGet(propertyTable.pwurl, { { name = "method", value = "pwg.companion.getConfig" } }, headers)
-    if cfgResponse.status == "ok" and cfgResponse.response and type(cfgResponse.response.result) == "table" then
-        local comp = cfgResponse.response.result.companion
-        if type(comp) == "table" and type(comp.capabilities) == "table" then
-            for _, name in ipairs(comp.capabilities) do
-                if name == "pwg.companion.alignImageFormat" then
-                    supported = true
-                end
-            end
-        end
-    end
+    local supported, definitive, errorMessage = companionAnnounces(propertyTable, "pwg.companion.alignImageFormat")
     log:info("PiwigoAPI.getFormatAlignSupport - " .. tostring(supported))
-    -- Cache only a definitive answer: success, or a Piwigo API error that kept its message
-    -- (e.g. unknown method on a server without the companion). A transient network or 5xx
-    -- failure is not cached, so one hiccup does not disable alignment for the whole batch.
-    local definitive = cfgResponse.status == "ok"
-        or string.find(tostring(cfgResponse.errorMessage or ""), " - ", 1, true) ~= nil
+    -- only a definitive answer is cached, so one hiccup does not disable alignment for the whole batch
     if definitive then
         propertyTable._formatAlignSupport = supported
     else
-        log:info("PiwigoAPI.getFormatAlignSupport - transient failure, not cached: " ..
-            tostring(cfgResponse.errorMessage))
+        log:info("PiwigoAPI.getFormatAlignSupport - transient failure, not cached: " .. tostring(errorMessage))
     end
     return supported
+end
+
+-- *************************************************
+function PiwigoAPI.setAlbumRankOrder(propertyTable, categoryId)
+    -- #55: makes Piwigo sort an album by rank, without which the ranks sent by pwImagesSetRank do
+    -- not show. Lightroom Companion does it when it announces the method (and writes nothing when
+    -- the album is already sorted that way), else the upstream server plugin if it is there.
+    -- Not cached: called once per published collection, and the companion may have been updated since.
+    -- Returns { status, statusMsg, available }; available = false when no server plugin can do it.
+    if not PiwigoAPI.login(propertyTable) then
+        return { status = false, statusMsg = "setAlbumRankOrder - cannot connect to piwigo", available = false }
+    end
+
+    if companionAnnounces(propertyTable, "pwg.companion.setAlbumImageOrder") then
+        local callStatus = PiwigoAPI.withTokenRetry(propertyTable, "sort album " .. tostring(categoryId), function()
+            local postResp = PiwigoAPI.httpPostMultiPart(propertyTable, {
+                { name = "method",      value = "pwg.companion.setAlbumImageOrder" },
+                { name = "category_id", value = tostring(categoryId) },
+                { name = "image_order", value = "rank ASC" },
+                { name = "pwg_token",   value = propertyTable.token },
+            })
+            if not postResp.status then
+                return { status = false, statusMsg = "setAlbumImageOrder - failed: " .. (postResp.statusMsg or "") }
+            end
+            local res = type(postResp.result) == "table" and postResp.result or {}
+            log:info("PiwigoAPI.setAlbumRankOrder - album " .. tostring(categoryId) .. ": changed=" ..
+                tostring(res.changed) .. " previous order=" .. tostring(res.old_image_order))
+            return { status = true, statusMsg = "" }
+        end)
+        callStatus.available = true
+        return callStatus
+    end
+
+    if PiwigoAPI.hasPiwigoPublishServerPlugin(propertyTable, false) then
+        local callStatus = PiwigoAPI.pwCategoriesSetSortOrder(propertyTable, categoryId, "rank ASC")
+        callStatus.available = true
+        return callStatus
+    end
+
+    return { status = false, statusMsg = "no server plugin can set the album sort order", available = false }
 end
 
 -- *************************************************
