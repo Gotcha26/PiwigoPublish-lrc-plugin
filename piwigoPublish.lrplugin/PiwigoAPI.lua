@@ -2017,8 +2017,62 @@ function PiwigoAPI.pwCategoriesDelete(propertyTable, info, metaData, callStatus)
 end
 
 -- *************************************************
+-- Parameters of a pwg.categories.setInfo call (pure: no HTTP, no Lightroom call).
+-- Piwigo only changes the fields it receives, so what is left out stays as it is:
+--   name        : when not empty
+--   comment     : when the service synchronises album descriptions
+--   status      : ONLY when metaData.status is given (#49). A status that differs from Piwigo's
+--                 cascades: "private" to every sub-album, "public" to every parent album. The
+--                 caller must therefore give it only when the user really asked for a change.
+--   image_order : when requested and the piwigoPublish server plugin is there (serverPluginAvailable)
+-- metaData.renameOnly sends the name alone (#47).
+function PiwigoAPI.categorySetInfoParams(propertyTable, metaData, serverPluginAvailable)
+    local name = metaData.name or ""
+    local imageOrder = metaData.imageOrder or ""
+
+    local params = { {
+        name = "method",
+        value = "pwg.categories.setInfo"
+    }, {
+        name = "category_id",
+        value = tostring(metaData.remoteId)
+    }, {
+        name = "pwg_token",
+        value = propertyTable.token
+    } }
+    if name ~= "" then
+        table.insert(params, {
+            name = "name",
+            value = name
+        })
+    end
+    if not metaData.renameOnly then
+        if propertyTable.syncAlbumDescriptions then
+            table.insert(params, {
+                name = "comment",
+                value = metaData.description or ""
+            })
+        end
+        if metaData.status ~= nil and metaData.status ~= "" then
+            table.insert(params, {
+                name = "status",
+                value = metaData.status
+            })
+        end
+        if imageOrder ~= "" and serverPluginAvailable then
+            table.insert(params, {
+                name = "image_order",
+                value = imageOrder
+            })
+        end
+    end
+    return params
+end
+
+-- *************************************************
 function PiwigoAPI.pwCategoriesSetinfo(propertyTable, info, metaData)
     -- Set info on category - change name etc
+    -- The album's status (visibility) is sent only when metaData.status is set: see categorySetInfoParams
 
     log:info("PiwigoAPI.pwCategoriesSetinfo")
     local callStatus = {}
@@ -2041,52 +2095,16 @@ function PiwigoAPI.pwCategoriesSetinfo(propertyTable, info, metaData)
     end
 
     local remoteId = metaData.remoteId
-    local name = metaData.name or ""
-    local description = metaData.description or ""
-    local status = metaData.status or "public"
-    local imageOrder = metaData.imageOrder or ""
-    -- renameOnly : ne modifier que le nom (description, statut et ordre intacts côté Piwigo)
-    local renameOnly = metaData.renameOnly or false
 
-    local params = { {
-        name = "method",
-        value = "pwg.categories.setInfo"
-    }, {
-        name = "category_id",
-        value = tostring(remoteId)
-    }, {
-        name = "pwg_token",
-        value = propertyTable.token
-    } }
-    if name ~= "" then
-        table.insert(params, {
-            name = "name",
-            value = name
-        })
-    end
-    if not renameOnly then
-        if propertyTable.syncAlbumDescriptions then
-            table.insert(params, {
-                name = "comment",
-                value = description
-            })
-        end
-        table.insert(params, {
-            name = "status",
-            value = status
-        })
-
-        if imageOrder ~= "" then
-            if PiwigoAPI.hasPiwigoPublishServerPlugin(propertyTable) then
-                table.insert(params, {
-                    name = "image_order",
-                    value = imageOrder
-                })
-            else
-                log:info("PiwigoAPI.pwCategoriesSetinfo - image_order requested but server plugin not available")
-            end
+    -- the server plugin is only looked up (HTTP) when an image order is actually requested
+    local serverPluginAvailable = false
+    if not metaData.renameOnly and (metaData.imageOrder or "") ~= "" then
+        serverPluginAvailable = PiwigoAPI.hasPiwigoPublishServerPlugin(propertyTable) and true or false
+        if not serverPluginAvailable then
+            log:info("PiwigoAPI.pwCategoriesSetinfo - image_order requested but server plugin not available")
         end
     end
+    local params = PiwigoAPI.categorySetInfoParams(propertyTable, metaData, serverPluginAvailable)
 
     local httpResponse, httpHeaders = LrHttp.postMultipart(propertyTable.pwurl, params, {
         headers = {
@@ -2198,6 +2216,214 @@ function PiwigoAPI.pwCategoriesSetSortOrder(propertyTable, categoryId, imageOrde
         log:info("PiwigoAPI.pwCategoriesSetSortOrder - " .. callStatus.statusMsg)
     end
 
+    return callStatus
+end
+
+-- *************************************************
+-- A L B U M   V I S I B I L I T Y   (#49)
+-- Piwigo cascades an album's status (core set_cat_status): a private album makes all its
+-- sub-albums private, a public album makes all its parent albums public, and an album created or
+-- moved under a private album becomes private. The "Album is Private" setting of a collection
+-- (collectionSettings.albumPrivate) is only a copy of that status: it must never be sent back
+-- unless the user changed it, and it has to be read back after anything that can cascade.
+-- *************************************************
+
+-- *************************************************
+-- What to do with an album's status when its collection settings are saved (pure).
+--   desiredPrivate : collectionSettings.albumPrivate as the dialog was closed
+--   shownPrivate   : what the dialog showed when it was opened (collectionSettings.albumPrivateShown),
+--                    nil when unknown
+--   piwigoStatus   : the album's status on Piwigo right now, "private" or "public"
+-- Returns:
+--   "none"  : the wanted value already is Piwigo's - send no status
+--   "send"  : it differs from Piwigo's and the user toggled the checkbox - send the status
+--   "adopt" : it differs from Piwigo's but the user did not toggle - the local setting is stale:
+--             send no status and align the local setting on Piwigo
+function PiwigoAPI.decideAlbumStatus(desiredPrivate, shownPrivate, piwigoStatus)
+    local desired = (desiredPrivate == true)
+    local toggled = (shownPrivate ~= nil) and (desired ~= (shownPrivate == true))
+    if piwigoStatus ~= "private" and piwigoStatus ~= "public" then
+        -- Piwigo's status is unknown: nothing to adopt, and a status only goes out on a real toggle
+        return toggled and "send" or "none"
+    end
+    if desired == (piwigoStatus == "private") then
+        return "none"
+    end
+    return toggled and "send" or "adopt"
+end
+
+-- *************************************************
+-- Which local "Album is Private" settings no longer match Piwigo (pure).
+--   allCats     : flat list from pwg.categories.getAdminList (items with id, status)
+--   localAlbums : array of { remoteId = <string or number>, albumPrivate = <boolean or nil>,
+--                 albumPrivateShown = <boolean or nil> }
+-- Returns an array of { index = <i in localAlbums>, albumPrivate = <boolean, Piwigo's value> } for
+-- the entries whose album is in allCats and whose local value differs (nil counts as public), or
+-- whose recorded shown value differs (nil = never recorded, left alone).
+-- Entries whose album is not in allCats are left alone.
+function PiwigoAPI.planVisibilitySync(allCats, localAlbums)
+    local privateById = {} -- album id (string) -> true / false
+    for _, cat in ipairs(allCats or {}) do
+        if cat.id ~= nil and (cat.status == "private" or cat.status == "public") then
+            privateById[tostring(cat.id)] = (cat.status == "private")
+        end
+    end
+    local plan = {}
+    for i, album in ipairs(localAlbums or {}) do
+        local piwigoPrivate = nil
+        if album.remoteId ~= nil then
+            piwigoPrivate = privateById[tostring(album.remoteId)]
+        end
+        if piwigoPrivate ~= nil then
+            local valueStale = (album.albumPrivate == true) ~= piwigoPrivate
+            -- the value recorded when the dialog was opened follows Piwigo too: a leftover
+            -- difference would pass for a fresh toggle at the next save
+            local shownStale = album.albumPrivateShown ~= nil and (album.albumPrivateShown == true) ~= piwigoPrivate
+            if valueStale or shownStale then
+                plan[#plan + 1] = { index = i, albumPrivate = piwigoPrivate }
+            end
+        end
+    end
+    return plan
+end
+
+-- *************************************************
+-- Reads Piwigo's visibility back into the collections of ONE publish service, after something
+-- that can cascade (status sent, album created, album moved).
+--   albumId : the Piwigo album that was changed; the whole tree of its root ancestor is read,
+--             which is everything the cascade can reach
+--   live    : optional { collection = info.publishedCollection, settings = info.collectionSettings }
+--             of a collection dialog being saved. Lightroom may store that table after the
+--             callback returns, which would overwrite what is written here: it is aligned too.
+-- Only albumPrivate and albumPrivateShown change; every other setting is written back as it was.
+-- Never shows a dialog. Returns { status, statusMsg, changed = <number of collections realigned> }.
+-- It yields (HTTP, catalog): callers protect it with LrTasks.pcall, never plain pcall.
+function PiwigoAPI.syncAlbumVisibility(propertyTable, publishService, albumId, live)
+    local callStatus = { status = false, statusMsg = "", changed = 0 }
+    local function fail(msg)
+        callStatus.statusMsg = msg
+        log:info("PiwigoAPI.syncAlbumVisibility - " .. msg)
+        return callStatus
+    end
+
+    if utils.nilOrEmpty(albumId) or not publishService then
+        return fail("no album or no publish service")
+    end
+    if not PiwigoAPI.login(propertyTable) then
+        return fail("cannot connect to Piwigo")
+    end
+
+    -- 1. the album, then the whole tree of its root ancestor
+    local ok, allCats, errorText = PiwigoAPI.pwCategoriesGet(propertyTable, albumId, true)
+    if not ok then
+        return fail("cannot read album " .. tostring(albumId) .. " from Piwigo: " .. tostring(errorText))
+    end
+    local rootId = nil
+    for _, cat in ipairs(allCats or {}) do
+        if tostring(cat.id) == tostring(albumId) then
+            -- uppercats is the path of album ids from the root, e.g. "16,28,31"
+            rootId = string.match(tostring(cat.uppercats or ""), "%d+") or tostring(albumId)
+            break
+        end
+    end
+    if not rootId then
+        return fail("album " .. tostring(albumId) .. " not found on Piwigo")
+    end
+    if rootId ~= tostring(albumId) then
+        ok, allCats, errorText = PiwigoAPI.pwCategoriesGet(propertyTable, rootId, true)
+        if not ok then
+            return fail("cannot read album tree " .. rootId .. " from Piwigo: " .. tostring(errorText))
+        end
+    end
+    local statusById = {} -- album id (string) -> "private" / "public"
+    for _, cat in ipairs(allCats or {}) do
+        statusById[tostring(cat.id)] = cat.status
+    end
+
+    -- 2. the collections and sets of this service linked to an album of that tree. A special
+    --    collection "[Photos in X ]" carries the album id of its set and is handled like the others.
+    local entries = {}     -- { coll, isSet, settings, name, remoteId }
+    local localAlbums = {} -- same indexes: { remoteId, albumPrivate }
+    local function add(coll, isSet)
+        local remoteId = coll:getRemoteId()
+        if not utils.nilOrEmpty(remoteId) and statusById[tostring(remoteId)] ~= nil then
+            local settings = readAlbumSettings(coll, isSet)
+            entries[#entries + 1] = {
+                coll = coll,
+                isSet = isSet,
+                settings = settings,
+                name = coll:getName(),
+                remoteId = remoteId,
+            }
+            localAlbums[#localAlbums + 1] = {
+                remoteId = remoteId,
+                albumPrivate = settings.albumPrivate,
+                albumPrivateShown = settings.albumPrivateShown,
+            }
+        end
+    end
+    local function visit(container)
+        for _, coll in ipairs(container:getChildCollections() or {}) do
+            add(coll, false)
+        end
+        for _, set in ipairs(container:getChildCollectionSets() or {}) do
+            add(set, true)
+            visit(set)
+        end
+    end
+    visit(publishService)
+
+    -- 3. one catalog write for everything that differs
+    local plan = PiwigoAPI.planVisibilitySync(allCats, localAlbums)
+    local catalogBusy = false
+    if #plan > 0 then
+        local catalog = LrApplication.activeCatalog()
+        local writeResult = catalog:withWriteAccessDo("Update Piwigo album visibility", function()
+            for _, change in ipairs(plan) do
+                local entry = entries[change.index]
+                entry.settings.albumPrivate = change.albumPrivate
+                entry.settings.albumPrivateShown = change.albumPrivate
+                if entry.isSet then
+                    entry.coll:setCollectionSetSettings(entry.settings)
+                else
+                    entry.coll:setCollectionSettings(entry.settings)
+                end
+            end
+        end, { timeout = 120 })
+        if writeResult == "aborted" then
+            -- the catalog stayed locked for the whole timeout: nothing was written
+            catalogBusy = true
+        else
+            for _, change in ipairs(plan) do
+                local entry = entries[change.index]
+                log:info("PiwigoAPI.syncAlbumVisibility - " .. tostring(entry.name) .. " (album " ..
+                    tostring(entry.remoteId) .. ") is " .. (change.albumPrivate and "private" or "public") ..
+                    " on Piwigo, collection setting realigned")
+            end
+            callStatus.changed = #plan
+        end
+    end
+
+    -- 4. the settings table of the dialog being saved
+    if live and live.settings then
+        local liveId = live.collection and live.collection:getRemoteId() or nil
+        if utils.nilOrEmpty(liveId) then
+            -- a remote id written a moment ago may not be readable yet: it is the album just handled
+            liveId = albumId
+        end
+        local liveStatus = statusById[tostring(liveId)]
+        if liveStatus == "private" or liveStatus == "public" then
+            live.settings.albumPrivate = (liveStatus == "private")
+            live.settings.albumPrivateShown = live.settings.albumPrivate
+        end
+    end
+
+    if catalogBusy then
+        return fail("catalog busy, " .. #plan .. " collection(s) not realigned")
+    end
+    callStatus.status = true
+    log:info("PiwigoAPI.syncAlbumVisibility - album " .. tostring(albumId) .. " (tree " .. rootId .. "): " ..
+        #entries .. " collection(s) checked, " .. callStatus.changed .. " realigned")
     return callStatus
 end
 
