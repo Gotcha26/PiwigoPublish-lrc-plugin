@@ -209,5 +209,40 @@ check("structure: no undefined global `context` read", undefinedReads.context, n
 check("structure: summary counts the album", contains(dialogs[1], "Albums created on Piwigo: 1,"), true)
 check("structure: summary counts no failure", contains(dialogs[1], "Albums unable to create: 0 "), true)
 
+-- *************************************************
+-- 2 (same defect). progress scope of "Create Special Collections"
+-- *************************************************
+-- One collection set in the publish service: specialCollections creates its "[Photos in ... ]" collection
+local tripsSet = fakeNode(201, "Trips")
+tripsSet.type = function() return "LrPublishedCollectionSet" end
+tripsSet.getRemoteId = function() return 7 end
+service = fakeNode(1, "Piwigo", { tripsSet }, {})
+service.type = function() return "LrPublishService" end
+local specials = {}
+PiwigoAPI.createPublishCollection = function(_, _, _, name, remoteId)
+    specials[#specials + 1] = name .. " -> " .. tostring(remoteId)
+    return {}
+end
+
+undefinedReads = {}
+setmetatable(_G, { __index = function(_, k) undefinedReads[k] = true end })
+dialogs, contexts, scopes = {}, {}, {}
+ok, err = pcall(PiwigoAPI.specialCollections, { host = HOST })
+setmetatable(_G, nil)
+
+check("special: no error raised", ok and "none" or tostring(err), "none")
+check("special: collection created with the set's album", specials[1], "[Photos in Trips ] -> 7")
+check("special: one progress scope", #scopes, 1)
+scopeContext = scopes[1] and scopes[1].functionContext
+check("special: scope bound to a function context", scopeContext ~= nil, true)
+check("special: bound to the context opened for it", scopeContext, contexts[#contexts])
+check("special: no undefined global `context` read", undefinedReads.context, nil)
+check("special: summary", contains(dialogs[#dialogs], "1 collection sets processed"), true)
+
+-- an error raised while creating a collection still reaches the caller
+PiwigoAPI.createPublishCollection = function() error("catalog busy", 0) end
+ok, err = pcall(PiwigoAPI.specialCollections, { host = HOST })
+check("special: error reaches the caller", ok and "none" or tostring(err), "catalog busy")
+
 print(string.format("%d checks, %d failure(s)", total, failures))
 os.exit(failures == 0 and 0 or 1)

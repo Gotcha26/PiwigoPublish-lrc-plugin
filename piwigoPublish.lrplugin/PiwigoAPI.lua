@@ -3155,11 +3155,12 @@ function PiwigoAPI.addComment(publishSettings, metaData)
 end
 
 -- *************************************************
-function PiwigoAPI.specialCollections(propertyTable)
+local function createSpecialCollections(context, propertyTable)
     -- create special collections to allow photos to be published to Piwigo albums with sub albums
     -- for each publishedCollectionSet look for child collection with name format
     -- [Photos in collectionname]
     -- if missing, create it using the same remoteId as the publishedCollectionSet uses
+    -- context: the caller's LrFunctionContext, which owns the progress scope (removed if an error is raised)
 
     log:info("PiwigoAPI.specialCollections")
 
@@ -3209,6 +3210,15 @@ function PiwigoAPI.specialCollections(propertyTable)
     progressScope:done()
     LrDialogs.message("Create Special Collections", string.format("%s collection sets processed", #allSets))
     return true
+end
+
+-- *************************************************
+function PiwigoAPI.specialCollections(propertyTable)
+    local rv
+    LrFunctionContext.callWithContext("createSpecialCollections", function(context)
+        rv = createSpecialCollections(context, propertyTable)
+    end)
+    return rv
 end
 
 -- *************************************************

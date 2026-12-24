@@ -543,27 +543,34 @@ local function importService(propertyTable, thisService, impService, serviceInde
     local smartColls = {}
     local stdColls = {}
 
-    local progressScope = LrProgressScope {
-        title = "Cloning Collections...",
-        caption = "Starting...",
-        functionContext = context,
-    }
-
     stats.collectionsCloned = 0
-    -- build collection structure
-    createTree(nodes, parentSet, thisService, created, childrenIndex, statusData, propertyTable, pwDetails, stdColls,
-        smartColls, progressScope, stats)
+    -- build collection structure; the function context owns the progress scope (removed if createTree raises)
+    LrFunctionContext.callWithContext("cloneCollections", function(context)
+        local progressScope = LrProgressScope {
+            title = "Cloning Collections...",
+            caption = "Starting...",
+            functionContext = context,
+        }
+        createTree(nodes, parentSet, thisService, created, childrenIndex, statusData, propertyTable, pwDetails,
+            stdColls, smartColls, progressScope, stats)
+        progressScope:done()
+    end)
 
-    progressScope:done()
     stats.imagesCloned = 0
-    progressScope = LrProgressScope {
+    -- No function context for this scope: with smart collections it is handed to
+    -- processSmartCollectionQueue, which ends it from a later task, after this function has returned.
+    local progressScope = LrProgressScope {
         title = "Cloning Images...",
         caption = "Starting...",
-        functionContext = context,
     }
 
-    -- add images
-    populateCollections(stdColls, smartColls, thisService, propertyTable, pwDetails, progressScope, stats)
+    -- add images; if this part raises, nothing else would end the scope
+    local ok, err = LrTasks.pcall(populateCollections, stdColls, smartColls, thisService, propertyTable, pwDetails,
+        progressScope, stats)
+    if not ok then
+        progressScope:done()
+        error(err, 0)
+    end
 
     return true
 end
