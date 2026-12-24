@@ -157,6 +157,59 @@ st = PiwigoAPI.pwCategoriesDelete(notWebmaster(), nil, { catToDelete = 12 }, {})
 checkRoleMessage("delete role", st, "pwCategoriesDelete", "to delete albums")
 
 -- *************************************************
+-- 3. pwCategoriesSetinfo: what the caller is told when Piwigo does not answer "ok"
+-- *************************************************
+-- callers show statusMsg as it is ("The Piwigo rename failed (<statusMsg>)"): it must give a reason
+local function setInfoFailure(body, headers)
+    httpReply.postMultipart = function() return body, headers end
+    local pt = { host = HOST, userName = "lr", userPW = "secret", pwurl = HOST .. "/ws.php?format=json",
+        userStatus = "webmaster", token = "tok", SessionCookie = "pwg_id=abc" }
+    local ok, res = pcall(PiwigoAPI.pwCategoriesSetinfo, pt, nil, { remoteId = 12, name = "Holidays", renameOnly = true })
+    if not ok then
+        return { statusMsg = "raised: " .. tostring(res) }
+    end
+    return res
+end
+local HTML_ERROR = '<br />\n<b>Fatal error</b>:  Uncaught Error: Call to undefined function foo() in ' ..
+    '<b>/var/www/plugins/bar/main.inc.php</b> on line <b>12</b><br />\n'
+
+-- success, for reference
+st = setInfoFailure('{"stat":"ok","result":null}', { status = 200 })
+check("setInfo ok: status", st.status, true)
+check("setInfo ok: no message", st.statusMsg, "")
+
+-- Piwigo's own refusal: its message, as before
+st = setInfoFailure('{"stat":"fail","err":403,"message":"Invalid security token"}', { status = 403 })
+check("setInfo refused: status", st.status, false)
+check("setInfo refused: Piwigo's message", st.statusMsg, "Category 12 - Invalid security token")
+
+-- HTTP 200 carrying PHP output instead of JSON
+st = setInfoFailure(HTML_ERROR, { status = 200 })
+check("setInfo html in 200: status", st.status, false)
+check("setInfo html in 200: names the album", contains(st.statusMsg, "Category 12 - "), true)
+check("setInfo html in 200: says what came back", contains(st.statusMsg, "HTML/PHP output instead of JSON"), true)
+check("setInfo html in 200: quotes the server", contains(st.statusMsg, "Call to undefined function foo()"), true)
+
+-- HTTP 500 with an HTML error page
+st = setInfoFailure(HTML_ERROR, { status = 500 })
+check("setInfo html in 500: status", st.status, false)
+check("setInfo html in 500: gives the HTTP status", contains(st.statusMsg, "Category 12 - HTTP error 500 - "), true)
+check("setInfo html in 500: quotes the server", contains(st.statusMsg, "Call to undefined function foo()"), true)
+
+-- HTTP 200 with nothing in it
+st = setInfoFailure("", { status = 200 })
+check("setInfo empty reply: message", st.statusMsg, "Category 12 - Empty reply from the server")
+
+-- a decoded refusal that gives no reason: say so instead of ending on the dash
+st = setInfoFailure('{"stat":"fail"}', { status = 200 })
+check("setInfo no reason: status", st.status, false)
+check("setInfo no reason: message", st.statusMsg, "Category 12 - unknown error")
+
+-- no HTTP reply at all
+st = setInfoFailure(nil, { error = { errorCode = "cannotFindHost", name = "Host not found" } })
+check("setInfo unreachable: message", st.statusMsg, "Category 12 - Server unreachable - cannotFindHost, Host not found")
+
+-- *************************************************
 -- 2. progress scope of "Check / link Piwigo Structure" when albums are missing on Piwigo
 -- *************************************************
 -- One collection in the publish service, no album on Piwigo: validatePiwigoStructure creates the

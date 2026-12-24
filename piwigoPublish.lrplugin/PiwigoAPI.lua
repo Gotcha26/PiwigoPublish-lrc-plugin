@@ -2305,24 +2305,17 @@ function PiwigoAPI.pwCategoriesSetinfo(propertyTable, info, metaData)
     if httpResponse then
         body = PiwigoAPI.decodeJsonTolerant(httpResponse)
     end
-    if httpHeaders.status == 201 or httpHeaders.status == 200 then
-        if body and body.stat == "ok" then
-            callStatus.status = true
-            callStatus.statusMsg = ""
-        else
-            log:info("PiwigoAPI.pwCategoriesSetinfo - params \n" .. utils.serialiseForLog(params))
-            log:info("PiwigoAPI.pwCategoriesSetinfo - httpHeaders\n" .. utils.serialiseForLog(httpHeaders))
-            log:info("PiwigoAPI.pwCategoriesSetinfo - httpResponse\n" .. utils.serialiseForLog(httpResponse))
-            callStatus.status = false
-            callStatus.statusMsg = "Category " .. tostring(remoteId) .. " - " .. ((body and body.message) or "")
-        end
+    if (httpHeaders.status == 201 or httpHeaders.status == 200) and body and body.stat == "ok" then
+        callStatus.status = true
+        callStatus.statusMsg = ""
     else
         log:info("PiwigoAPI.pwCategoriesSetinfo - params \n" .. utils.serialiseForLog(params))
         log:info("PiwigoAPI.pwCategoriesSetinfo - httpHeaders\n" .. utils.serialiseForLog(httpHeaders))
         log:info("PiwigoAPI.pwCategoriesSetinfo - httpResponse\n" .. utils.serialiseForLog(httpResponse))
         callStatus.status = false
-        callStatus.statusMsg = "Category " .. tostring(remoteId) .. " - " ..
-            ((body and body.message) or describeNetworkError(httpHeaders) or "")
+        -- callers show this text as it is: never end on the dash, even when Piwigo gave no reason
+        local reason = replyFailureMessage(body, httpResponse, httpHeaders)
+        callStatus.statusMsg = "Category " .. tostring(remoteId) .. " - " .. (reason ~= "" and reason or "unknown error")
     end
 
     return callStatus
