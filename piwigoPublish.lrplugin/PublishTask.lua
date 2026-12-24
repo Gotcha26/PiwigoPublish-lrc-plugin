@@ -191,6 +191,96 @@ local function initCollectionSettingsDefaults(collectionSettings)
             collectionSettings[key] = defaultVal
         end
     end
+    -- #49: remember what the dialog shows when it opens, to tell on save whether the user really
+    -- toggled "Album is Private" (PiwigoAPI.decideAlbumStatus). Overwritten at every dialog.
+    collectionSettings.albumPrivateShown = collectionSettings.albumPrivate
+end
+
+-- ************************************************
+-- Shared helpers for updateCollectionSettings / updateCollectionSetSettings (#49)
+-- Piwigo cascades an album's status: private goes down to every sub-album, public goes up to
+-- every parent album, and an album created or moved under a private album becomes private.
+-- ************************************************
+-- Reads Piwigo's album visibility back into the collections of this service (see
+-- PiwigoAPI.syncAlbumVisibility for `live`). Whatever precedes it on Piwigo is already done, so
+-- a failure is logged and never raised. LrTasks.pcall, not pcall: the call yields.
+local function syncVisibilityQuietly(publishSettings, publishService, albumId, live)
+    local ok, result = LrTasks.pcall(PiwigoAPI.syncAlbumVisibility, publishSettings, publishService, albumId, live)
+    if not ok then
+        log:info("PublishTask.syncVisibilityQuietly - album " .. tostring(albumId) .. " not read back: " ..
+            tostring(result))
+    end
+end
+
+-- ************************************************
+-- Saves the dialog of a collection or set whose album (thisCat, as read from Piwigo) already
+-- exists. Name and description are sent as before; the status only when the user toggled it.
+local function updateExistingAlbum(publishSettings, info, metaData, thisCat)
+    local collectionSettings = info.collectionSettings
+    local piwigoPrivate = (thisCat.status == "private")
+    local decision = PiwigoAPI.decideAlbumStatus(collectionSettings.albumPrivate,
+        collectionSettings.albumPrivateShown, thisCat.status)
+    log:info("PublishTask.updateExistingAlbum - album " .. tostring(metaData.remoteId) .. ": private wanted=" ..
+        tostring(collectionSettings.albumPrivate) .. ", shown=" .. tostring(collectionSettings.albumPrivateShown) ..
+        ", Piwigo status=" .. tostring(thisCat.status) .. " -> status decision: " .. decision)
+
+    metaData.status = nil
+    if decision == "send" then
+        metaData.status = collectionSettings.albumPrivate and "private" or "public"
+    elseif decision == "adopt" then
+        -- stale local value (a cascade that was never read back): Piwigo is right
+        collectionSettings.albumPrivate = piwigoPrivate
+        collectionSettings.albumPrivateShown = piwigoPrivate
+    end
+
+    local callStatus = PiwigoAPI.pwCategoriesSetinfo(publishSettings, info, metaData)
+
+    local statusRefused = (decision == "send") and not callStatus.status
+    if statusRefused and (thisCat.status == "private" or thisCat.status == "public") then
+        -- Lightroom must not keep showing a visibility that Piwigo did not take
+        collectionSettings.albumPrivate = piwigoPrivate
+        collectionSettings.albumPrivateShown = piwigoPrivate
+    end
+    if decision ~= "none" then
+        syncVisibilityQuietly(publishSettings, info.publishService, metaData.remoteId,
+            { collection = info.publishedCollection, settings = collectionSettings })
+    end
+
+    local nowText = collectionSettings.albumPrivate and "private" or "public"
+    if decision == "adopt" then
+        LrDialogs.message(
+            "Piwigo Album Visibility",
+            "The visibility stored in Lightroom for album " .. tostring(metaData.name) ..
+            " was out of date: this album is " .. nowText .. " on Piwigo.\n\n" ..
+            "Lightroom has been corrected. The album's visibility was not changed on Piwigo.\n" ..
+            "To change it, edit the album again and use the \"Album is Private\" checkbox.",
+            "info"
+        )
+    elseif statusRefused then
+        LrDialogs.message(
+            "Piwigo Album Visibility",
+            "The visibility of album " .. tostring(metaData.name) .. " could not be changed on Piwigo (" ..
+            (utils.nilOrEmpty(callStatus.statusMsg) and "unknown error" or callStatus.statusMsg) .. ").\n\n" ..
+            "This album is still " .. nowText .. ".",
+            "warning"
+        )
+    end
+    return callStatus
+end
+
+-- ************************************************
+-- After a new album was created on Piwigo for info.publishedCollection: reads the visibility back
+-- and returns the sentence to add to the creation message when Piwigo did not create the album
+-- as asked (an album created under a private album is private), "" otherwise.
+local function readBackNewAlbumVisibility(publishSettings, info, newCatId)
+    local collectionSettings = info.collectionSettings
+    local askedPrivate = (collectionSettings.albumPrivate == true)
+    syncVisibilityQuietly(publishSettings, info.publishService, newCatId,
+        { collection = info.publishedCollection, settings = collectionSettings })
+    if collectionSettings.albumPrivate == true and not askedPrivate then
+        return "\n\nThis album is private on Piwigo: an album created under a private album is always private."
+    end
+    return ""
 end
 
 -- ************************************************
@@ -336,6 +426,7 @@ function PublishTask.updateCollectionSettings(publishSettings, info)
     metaData.type = "collection"
     metaData.remoteId = remoteId
     metaData.description = collectionSettings.albumDescription or ""
+    -- status of a NEW album; for an existing album updateExistingAlbum decides whether to send one (#49)
     if collectionSettings.albumPrivate then
         metaData.status = "private"
     else
@@ -349,8 +440,7 @@ function PublishTask.updateCollectionSettings(publishSettings, info)
                 publishSettings.host)
             return nil
         end
-        CallStatus = PiwigoAPI.pwCategoriesSetinfo(publishSettings, info, metaData)
-        return CallStatus
+        return updateExistingAlbum(publishSettings, info, metaData, thisCat)
     end
 
     -- create new album on Piwigo
@@ -372,9 +462,11 @@ function PublishTask.updateCollectionSettings(publishSettings, info)
             Collection:setRemoteId(callStatus.newCatId)
             Collection:setRemoteUrl(publishSettings.host .. "/index.php?/category/" .. callStatus.newCatId)
         end, { timeout = 120 })
+        local visibilityNote = readBackNewAlbumVisibility(publishSettings, info, callStatus.newCatId)
         LrDialogs.message(
             "New Piwigo Album",
-            "New Piwigo Album " .. metaData.name .. " created with Piwigo Cat Id " .. callStatus.newCatId,
+            "New Piwigo Album " .. metaData.name .. " created with Piwigo Cat Id " .. callStatus.newCatId ..
+            visibilityNote,
             "info"
         )
     end
@@ -468,6 +560,7 @@ function PublishTask.updateCollectionSetSettings(publishSettings, info)
     metaData.remoteId = remoteId
 
     metaData.description = collectionSettings.albumDescription or ""
+    -- status of a NEW album; for an existing album updateExistingAlbum decides whether to send one (#49)
     if collectionSettings.albumPrivate then
         metaData.status = "private"
     else
@@ -489,8 +582,7 @@ function PublishTask.updateCollectionSetSettings(publishSettings, info)
                 publishSettings.host)
             return nil
         end
-        CallStatus = PiwigoAPI.pwCategoriesSetinfo(publishSettings, info, metaData)
-        return CallStatus
+        return updateExistingAlbum(publishSettings, info, metaData, thisCat)
     end
 
     -- create new album on Piwigo
@@ -511,9 +603,10 @@ function PublishTask.updateCollectionSetSettings(publishSettings, info)
             Collection:setRemoteId(callStatus.newCatId)
             Collection:setRemoteUrl(publishSettings.host .. "/index.php?/category/" .. callStatus.newCatId)
         end, { timeout = 120 })
+        local visibilityNote = readBackNewAlbumVisibility(publishSettings, info, callStatus.newCatId)
         LrDialogs.message(
             "New Piwigo Album",
-            "New Piwigo Album " .. metaData.name .. " created with id " .. callStatus.newCatId,
+            "New Piwigo Album " .. metaData.name .. " created with id " .. callStatus.newCatId .. visibilityNote,
             "info"
         )
     end
@@ -588,6 +681,13 @@ function PublishTask.reparentPublishedCollection(publishSettings, info)
         LrErrors.throwUserError("Error moving album: " ..
             (utils.nilOrEmpty(callStatus.statusMsg) and "unknown error" or callStatus.statusMsg))
     end
+
+    -- #49: an album moved under a private album becomes private on Piwigo, with its sub-albums.
+    -- Read that back in a separate task: the move is done and must stand, and Lightroom reverts
+    -- it in the catalog if this callback throws (it has not moved the collection yet).
+    LrTasks.startAsyncTask(function()
+        syncVisibilityQuietly(publishSettings, publishService, myCat, nil)
+    end)
 end
 
 -- ************************************************
