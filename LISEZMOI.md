@@ -50,6 +50,10 @@ Publier des photos ne demande rien de plus sur le serveur. Certaines fonctions, 
 | Renommage du fichier serveur après un changement de format | ***Lightroom Companion*** (l'édition Free suffit) |
 | Synchronisation de l'ordre de tri personnalisé | ***Lightroom Companion*** à jour (l'édition Free suffit), ou le plugin serveur ***PiwigoPublish*** du projet d'origine |
 
+### Synchroniser l'ordre des photos
+
+Changer seulement l'ordre des photos ne déclenche aucun envoi vers Piwigo. Après avoir réordonné, marquez au moins une photo de la collection à republier, puis publiez : l'ordre de tout l'album est envoyé.
+
 ### Publier des vidéos
 
 1. Installez ***Lightroom Companion*** sur votre serveur et activez sa licence Pro.
